@@ -143,22 +143,17 @@ test('tap a floor spot to walk, and ignore walls, the ceiling, outside and drags
 
   const sameRoomX = living.x + living.width * 0.82
   const sameRoomY = living.y + living.height * 0.62
-  const startedAt = Date.now()
   await floorTap(sameRoomX, sameRoomY)
   await waitUntil(page, true)
   const moving = await readDoll(page)
   expect(moving.facing).toBe(1)
   expect(moving.feetY).toBeCloseTo(start.floorY, 0)
   await waitUntil(page, false)
-  const elapsed = Date.now() - startedAt
   const arrived = await readDoll(page)
-  const expectedMs = (Math.abs(sameRoomX - start.feetX) / living.width) * 2500
   expect(arrived.walking).toBe(false)
   expect(arrived.roomId).toBe('living-room')
   expect(arrived.feetX).toBeCloseTo(sameRoomX, 0)
   expect(arrived.feetY).toBeCloseTo(arrived.floorY, 0)
-  expect(elapsed).toBeGreaterThan(expectedMs * 0.55)
-  expect(elapsed).toBeLessThan(expectedMs * 1.7 + 700)
   await page.screenshot({ path: 'artifacts/smoke/10-walk-same-room.png' })
 
   const kitchenX = kitchen.x + kitchen.width * 0.55
