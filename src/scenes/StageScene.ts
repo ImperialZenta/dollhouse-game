@@ -2,14 +2,21 @@ import Phaser from 'phaser'
 import roomsJson from '../data/rooms.json'
 import dollJson from '../data/doll.json'
 import { placeDoll, type DollSnapshot } from '../doll/doll'
-import { createPlayerDoll, type PlayerDollView } from '../doll/PlayerDoll'
+import { createPlayerDoll, type DollPose, type PlayerDollView } from '../doll/PlayerDoll'
+import { floorSpotAt, sampleWalk, walkPath, walkSpeed, type Facing, type WalkPoint, type WalkSample } from '../doll/walk'
 import {
   colourToNumber,
   darken,
+  doorwaysFor,
+  doorwayAboveFloor,
   layoutHouse,
+  openDoorSides,
   parseRooms,
   placeHouse,
+  roomBackDepth,
   roomFloorDepth,
+  roomFloorLine,
+  roomSideWidth,
   type HousePlacement,
   type PixelRect,
   type RoomRecord,
@@ -81,6 +88,20 @@ interface ScreenPress {
   id: number
   x: number
   y: number
+  dragged?: boolean
+}
+
+interface DollPlace {
+  roomId: string
+  along: number
+  facing: Facing
+}
+
+interface WalkPlan {
+  points: WalkPoint[]
+  speed: number
+  elapsedMs: number
+  facing: Facing
 }
 
 export class StageScene extends Phaser.Scene {
@@ -104,6 +125,10 @@ export class StageScene extends Phaser.Scene {
   private tapHighlight: Phaser.GameObjects.Rectangle | null = null
   private highlightStartedAt = -1
   private playerDoll: PlayerDollView | null = null
+  private dollPlace: DollPlace | null = null
+  private dollHeightOfRoom = 0
+  private walkPlan: WalkPlan | null = null
+  private dragPress: ScreenPress | null = null
 
   private heldView: { scrollX: number; scrollY: number; zoom: number } | null = null
 
@@ -127,9 +152,10 @@ export class StageScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.onShutdown)
   }
 
-  update(time: number): void {
+  update(time: number, delta: number): void {
     this.updateGlide(time)
     this.updateHighlight(time)
+    this.updateWalk(delta)
     this.playerDoll?.applyIdle(time)
   }
 
@@ -250,6 +276,7 @@ export class StageScene extends Phaser.Scene {
 
     if (this.heldRoomId) {
       this.draggingId = null
+      this.dragPress = null
       this.flickSamples = []
       this.pinch = null
       this.buttonPress = null
@@ -268,7 +295,8 @@ export class StageScene extends Phaser.Scene {
     }
 
     this.glide = null
-    this.draggingId = pointer.id
+    this.draggingId = null
+    this.dragPress = { id: pointer.id, x: pointer.position.x, y: pointer.position.y, dragged: false }
     this.lastPointerX = pointer.position.x
     this.lastPointerY = pointer.position.y
     this.flickSamples = [{ x: pointer.position.x, y: pointer.position.y, time: pointer.event.timeStamp }]
@@ -289,10 +317,27 @@ export class StageScene extends Phaser.Scene {
     }
 
     if (this.pointersDown() > 1) {
+      this.dragPress = null
       this.stopDragging()
       this.beginPinch()
       this.updatePinch()
       return
+    }
+
+    if (this.dragPress && pointer.id === this.dragPress.id && pointer.isDown) {
+      this.flickSamples.push({ x: pointer.position.x, y: pointer.position.y, time: pointer.event.timeStamp })
+      if (this.flickSamples.length > 12) {
+        this.flickSamples.shift()
+      }
+      if (!this.dragPress.dragged) {
+        if (pointerTravel(this.dragPress, pointer) <= TAP_SLOP_CSS_PX) {
+          return
+        }
+        this.dragPress.dragged = true
+        this.draggingId = pointer.id
+        this.lastPointerX = this.dragPress.x
+        this.lastPointerY = this.dragPress.y
+      }
     }
 
     if (this.draggingId === null || pointer.id !== this.draggingId || !pointer.isDown || !this.boundsX || !this.boundsY) {
@@ -303,10 +348,6 @@ export class StageScene extends Phaser.Scene {
     const fingerDy = pointer.position.y - this.lastPointerY
     this.lastPointerX = pointer.position.x
     this.lastPointerY = pointer.position.y
-    this.flickSamples.push({ x: pointer.position.x, y: pointer.position.y, time: pointer.event.timeStamp })
-    if (this.flickSamples.length > 12) {
-      this.flickSamples.shift()
-    }
     const zoom = this.cameras.main.zoom
     this.cameras.main.scrollX = scrollAfterDrag(this.cameras.main.scrollX, fingerDx, zoom, this.boundsX)
     this.cameras.main.scrollY = scrollAfterDrag(this.cameras.main.scrollY, fingerDy, zoom, this.boundsY)
@@ -325,6 +366,7 @@ export class StageScene extends Phaser.Scene {
     if (this.heldRoomId) {
       if (this.roomPress && pointer.id === this.roomPress.id && pointerTravel(this.roomPress, pointer) <= TAP_SLOP_CSS_PX) {
         this.highlightHeldRoom(pointer)
+        this.tryWalk(pointer)
       }
       this.roomPress = null
       return
@@ -335,6 +377,17 @@ export class StageScene extends Phaser.Scene {
         this.pinch = null
       }
       return
+    }
+
+    if (this.dragPress && pointer.id === this.dragPress.id) {
+      const press = this.dragPress
+      this.dragPress = null
+      if (!press.dragged && pointerTravel(press, pointer) <= TAP_SLOP_CSS_PX) {
+        this.draggingId = null
+        this.flickSamples = []
+        this.tryWalk(pointer)
+        return
+      }
     }
 
     if (this.draggingId === null || pointer.id !== this.draggingId || !this.boundsX || !this.boundsY) {
@@ -376,6 +429,7 @@ export class StageScene extends Phaser.Scene {
   private beginPinch(): void {
     this.buttonPress = null
     this.roomPress = null
+    this.dragPress = null
     const down = this.downPointers()
     const first = down[0]
     const second = down[1]
@@ -449,6 +503,7 @@ export class StageScene extends Phaser.Scene {
     this.pinch = null
     this.buttonPress = null
     this.roomPress = null
+    this.dragPress = null
   }
 
   private pointersDown(): number {
@@ -501,10 +556,19 @@ export class StageScene extends Phaser.Scene {
       this.cameras.main.setZoom(frame ? frame.zoom : clampZoom(this.cameras.main.zoom || 1, this.zoomLimit))
       this.refreshBounds()
       this.drawFrame(placement)
+      const doors = doorwaysFor(placement.rooms)
       for (const placed of placement.rooms) {
-        this.drawRoom(placed.room, placed.rect)
+        this.drawRoom(placed.room, placed.rect, openDoorSides(doors, placed.room.id))
       }
-      this.playerDoll = createPlayerDoll(this, doll.stand, doll.colours)
+      for (const door of doors) {
+        if (door.gap.width <= 0 || door.gap.height <= 0) {
+          continue
+        }
+        this.add.rectangle(door.gap.x, door.gap.y, door.gap.width, door.gap.height, FLOOR_COLOUR).setOrigin(0, 0)
+      }
+      this.walkPlan = null
+      const stand = this.standDoll(placement, doll.stand)
+      this.playerDoll = createPlayerDoll(this, stand, doll.colours, this.dollPlace?.facing ?? 1)
       if (frame) {
         this.cameras.main.scrollX = frame.scrollX
         this.cameras.main.scrollY = frame.scrollY
@@ -601,18 +665,19 @@ export class StageScene extends Phaser.Scene {
     this.add.rectangle(house.x, bottomOfRooms, house.width, house.y + house.height - bottomOfRooms, FLOOR_COLOUR).setOrigin(0, 0)
   }
 
-  private drawRoom(room: RoomRecord, rect: PixelRect): void {
+  private drawRoom(room: RoomRecord, rect: PixelRect, doors: { left: boolean; right: boolean }): void {
     const colour = colourToNumber(room.colour)
     const wall = darken(colour, 0.34)
     const alpha = room.locked ? 0.45 : 1
-    const backDepth = Math.max(14, rect.height * 0.14)
-    const sideWidth = Math.max(12, Math.min(rect.width * 0.06, 36))
+    const backDepth = roomBackDepth(rect.height)
+    const sideWidth = roomSideWidth(rect.width)
     const floorDepth = roomFloorDepth(rect.height)
+    const doorTop = roomFloorLine(rect) - doorwayAboveFloor(rect.height)
 
     this.add.rectangle(rect.x, rect.y, rect.width, rect.height, colour, alpha).setOrigin(0, 0)
     this.add.rectangle(rect.x, rect.y, rect.width, backDepth, wall, alpha).setOrigin(0, 0)
-    this.add.rectangle(rect.x, rect.y, sideWidth, rect.height, wall, alpha).setOrigin(0, 0)
-    this.add.rectangle(rect.x + rect.width - sideWidth, rect.y, sideWidth, rect.height, wall, alpha).setOrigin(0, 0)
+    this.drawSideWall(rect.x, rect.y, sideWidth, rect.height, doorTop, doors.left, wall, alpha)
+    this.drawSideWall(rect.x + rect.width - sideWidth, rect.y, sideWidth, rect.height, doorTop, doors.right, wall, alpha)
     this.add.rectangle(rect.x, rect.y + rect.height - floorDepth, rect.width, floorDepth, wall, alpha).setOrigin(0, 0)
 
     if (room.locked) {
@@ -724,6 +789,178 @@ export class StageScene extends Phaser.Scene {
     button.strokeRoundedRect(rect.x, rect.y, rect.width, rect.height, 18)
     paintPadlock(button, rect.x + rect.width / 2, rect.y + rect.height / 2, rect.width * 0.5, this.heldRoomId !== null)
     this.lockButton = button
+  }
+
+  private drawSideWall(
+    x: number,
+    y: number,
+    width: number,
+    roomHeight: number,
+    doorTop: number,
+    open: boolean,
+    colour: number,
+    alpha: number,
+  ): void {
+    const height = open ? Math.max(0, doorTop - y) : roomHeight
+    if (width <= 0 || height <= 0) {
+      return
+    }
+    this.add.rectangle(x, y, width, height, colour, alpha).setOrigin(0, 0)
+  }
+
+  private standDoll(placement: HousePlacement, fresh: { roomId: string; feetX: number; feetY: number; floorY: number; height: number; roomHeight: number }) {
+    const homeFor = (roomId: string) => placement.rooms.find((placed) => placed.room.id === roomId)
+    if (!this.dollPlace || this.dollHeightOfRoom <= 0) {
+      const home = homeFor(fresh.roomId)
+      this.dollHeightOfRoom = fresh.roomHeight > 0 ? fresh.height / fresh.roomHeight : fresh.height
+      this.dollPlace = {
+        roomId: fresh.roomId,
+        along: home && home.rect.width > 0 ? (fresh.feetX - home.rect.x) / home.rect.width : 0.5,
+        facing: 1,
+      }
+    }
+
+    const home = homeFor(this.dollPlace.roomId) ?? homeFor(fresh.roomId)
+    if (!home) {
+      return fresh
+    }
+
+    const feetX = home.rect.x + this.dollPlace.along * home.rect.width
+    const feetY = roomFloorLine(home.rect)
+    return {
+      roomId: home.room.id,
+      feetX,
+      feetY,
+      floorY: feetY,
+      height: home.rect.height * this.dollHeightOfRoom,
+      roomHeight: home.rect.height,
+    }
+  }
+
+  private updateWalk(delta: number): void {
+    if (!this.walkPlan) {
+      return
+    }
+
+    this.walkPlan.elapsedMs += Math.max(0, delta)
+    const sample = sampleWalk(this.walkPlan.points, this.walkPlan.elapsedMs, this.walkPlan.speed, this.walkPlan.facing)
+    this.applySample(sample)
+    if (!sample.walking) {
+      this.walkPlan = null
+    }
+  }
+
+  private tryWalk(pointer: Phaser.Input.Pointer): void {
+    if (!this.placement || !this.dollPlace || !this.playerDoll) {
+      return
+    }
+
+    const zoom = this.cameras.main.zoom || 1
+    const worldX = worldUnderScreen(this.cameras.main.scrollX, pointer.position.x, this.scale.width, zoom)
+    const worldY = worldUnderScreen(this.cameras.main.scrollY, pointer.position.y, this.scale.height, zoom)
+    const feet = this.sampleFeet()
+    const home = this.placement.rooms.find((placed) => placed.room.id === feet.roomId)
+    if (!home) {
+      return
+    }
+
+    const spot = floorSpotAt(this.placement.rooms, worldX, worldY, home.room.level)
+    if (!spot) {
+      return
+    }
+    this.beginWalk(spot)
+  }
+
+  private beginWalk(spot: WalkPoint): void {
+    if (!this.placement || !this.dollPlace) {
+      return
+    }
+
+    const from = this.sampleFeet()
+    const under = this.placement.rooms.find(
+      (placed) => from.x >= placed.rect.x && from.x <= placed.rect.x + placed.rect.width && !placed.room.locked,
+    )
+    const named = this.placement.rooms.find((placed) => placed.room.id === from.roomId)
+    const width = (under ?? named)?.rect.width ?? 0
+    const points = walkPath(from, spot, this.placement.rooms)
+    const speed = walkSpeed(width)
+    const turned = sampleWalk(points, 0, speed, this.dollPlace.facing)
+    if (!turned.walking) {
+      this.walkPlan = null
+      this.applySample({ ...turned, walking: false })
+      return
+    }
+
+    this.walkPlan = { points, speed, elapsedMs: 0, facing: this.dollPlace.facing }
+    this.applySample(turned)
+  }
+
+  private sampleFeet(): WalkPoint {
+    const place = this.dollPlace
+    const placement = this.placement
+    if (!place || !placement) {
+      return { x: 0, y: 0, roomId: '' }
+    }
+    if (this.walkPlan) {
+      const sample = sampleWalk(this.walkPlan.points, this.walkPlan.elapsedMs, this.walkPlan.speed, this.walkPlan.facing)
+      return { x: sample.x, y: sample.y, roomId: sample.roomId }
+    }
+
+    const room = placement.rooms.find((placed) => placed.room.id === place.roomId)
+    if (!room) {
+      return { x: 0, y: 0, roomId: place.roomId }
+    }
+    return {
+      x: room.rect.x + place.along * room.rect.width,
+      y: roomFloorLine(room.rect),
+      roomId: room.room.id,
+    }
+  }
+
+  private applySample(sample: WalkSample): void {
+    const place = this.dollPlace
+    const placement = this.placement
+    const doll = this.playerDoll
+    if (!placement || !place || !doll) {
+      return
+    }
+
+    const room =
+      placement.rooms.find((placed) => placed.room.id === sample.roomId) ??
+      placement.rooms.find((placed) => placed.room.id === place.roomId)
+    if (!room || !(room.rect.width > 0)) {
+      return
+    }
+
+    this.dollPlace = {
+      roomId: room.room.id,
+      along: (sample.x - room.rect.x) / room.rect.width,
+      facing: sample.facing,
+    }
+    const pose: DollPose = {
+      feetX: sample.x,
+      feetY: sample.y,
+      floorY: roomFloorLine(room.rect),
+      roomId: room.room.id,
+      height: room.rect.height * this.dollHeightOfRoom,
+      roomHeight: room.rect.height,
+      facing: sample.facing,
+      walking: sample.walking,
+    }
+    doll.setPose(pose)
+  }
+
+  /** Read-only room rectangles for the dev stage hook. Gameplay does not call this. */
+  readRooms(): { id: string; level: string; locked: boolean; x: number; y: number; width: number; height: number }[] {
+    return (this.placement?.rooms ?? []).map((placed) => ({
+      id: placed.room.id,
+      level: placed.room.level,
+      locked: placed.room.locked,
+      x: placed.rect.x,
+      y: placed.rect.y,
+      width: placed.rect.width,
+      height: placed.rect.height,
+    }))
   }
 
   /** Read-only doll snapshot for the dev stage hook. Gameplay does not call this. */

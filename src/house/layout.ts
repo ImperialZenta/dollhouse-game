@@ -165,6 +165,100 @@ export function roomFloorLine(rect: PixelRect): number {
   return rect.y + rect.height - roomFloorDepth(rect.height)
 }
 
+/** The darker band across the top of a room. Taps here are the ceiling. */
+export function roomBackDepth(roomHeight: number): number {
+  return Math.max(14, roomHeight * 0.14)
+}
+
+/** The side wall thickness. Shared sides open below this into a doorway. */
+export function roomSideWidth(roomWidth: number): number {
+  return Math.max(12, Math.min(roomWidth * 0.06, 36))
+}
+
+/**
+ * How far a doorway rises above the floor line.
+ * The doll is about a third of the room, so the opening clears her head.
+ */
+export function doorwayAboveFloor(roomHeight: number): number {
+  return Math.max(0, roomHeight) * 0.42
+}
+
+export interface Doorway {
+  leftId: string
+  rightId: string
+  /** The sill between the two room rectangles, level with their floor bands. */
+  gap: PixelRect
+  /** The walkable opening, including the cuts through each shared side wall. */
+  opening: PixelRect
+  /** Middle of the gap. A path into the next room passes through this x. */
+  x: number
+  floorY: number
+}
+
+/** Doorways between unlocked rooms that share a level and sit next to each other. */
+export function doorwaysFor(rooms: readonly PlacedPixelRoom[]): Doorway[] {
+  const levels = new Set(rooms.map((placed) => placed.room.level))
+  const found: Doorway[] = []
+
+  for (const level of levels) {
+    const row = rooms
+      .filter((placed) => placed.room.level === level && !placed.room.locked)
+      .slice()
+      .sort((a, b) => a.rect.x - b.rect.x)
+
+    for (let index = 0; index < row.length - 1; index += 1) {
+      const left = row[index]
+      const right = row[index + 1]
+      if (!left || !right) {
+        continue
+      }
+
+      const gapStart = left.rect.x + left.rect.width
+      const gapWidth = right.rect.x - gapStart
+      const maxGap = Math.min(left.rect.width, right.rect.width) * 0.25
+      if (gapWidth < -1 || gapWidth > maxGap) {
+        continue
+      }
+
+      const floorLeft = roomFloorLine(left.rect)
+      const floorRight = roomFloorLine(right.rect)
+      const floorY = (floorLeft + floorRight) / 2
+      const top = Math.min(floorLeft - doorwayAboveFloor(left.rect.height), floorRight - doorwayAboveFloor(right.rect.height))
+      const bottom = Math.max(left.rect.y + left.rect.height, right.rect.y + right.rect.height)
+      const openLeft = left.rect.x + left.rect.width - roomSideWidth(left.rect.width)
+      const openRight = right.rect.x + roomSideWidth(right.rect.width)
+
+      found.push({
+        leftId: left.room.id,
+        rightId: right.room.id,
+        x: gapStart + gapWidth / 2,
+        floorY,
+        gap: {
+          x: gapStart,
+          y: floorY,
+          width: Math.max(gapWidth, 0),
+          height: Math.max(roomFloorDepth(left.rect.height), roomFloorDepth(right.rect.height)),
+        },
+        opening: {
+          x: openLeft,
+          y: top,
+          width: Math.max(0, openRight - openLeft),
+          height: Math.max(0, bottom - top),
+        },
+      })
+    }
+  }
+
+  return found
+}
+
+export function openDoorSides(doors: readonly Doorway[], roomId: string): { left: boolean; right: boolean } {
+  return {
+    left: doors.some((door) => door.rightId === roomId),
+    right: doors.some((door) => door.leftId === roomId),
+  }
+}
+
 function parseRoom(entry: unknown, index: number): RoomRecord {
   if (!isRecord(entry)) {
     throw new Error(`Room ${index + 1} in rooms.json must be an object`)

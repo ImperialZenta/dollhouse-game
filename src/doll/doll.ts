@@ -37,6 +37,9 @@ export interface DollSnapshot {
   height: number
   roomHeight: number
   sway: number
+  /** 1 faces right, -1 faces left. */
+  facing: 1 | -1
+  walking: boolean
 }
 
 const COLOUR_KEYS = ['skin', 'body', 'dress', 'hair'] as const
