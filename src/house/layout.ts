@@ -156,6 +156,15 @@ export function darken(colour: number, amount: number): number {
   return (red << 16) | (green << 8) | blue
 }
 
+/** The painted floor band inside a room. The doll stands on its top edge. */
+export function roomFloorDepth(roomHeight: number): number {
+  return Math.max(12, roomHeight * 0.1)
+}
+
+export function roomFloorLine(rect: PixelRect): number {
+  return rect.y + rect.height - roomFloorDepth(rect.height)
+}
+
 function parseRoom(entry: unknown, index: number): RoomRecord {
   if (!isRecord(entry)) {
     throw new Error(`Room ${index + 1} in rooms.json must be an object`)

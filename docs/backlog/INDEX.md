@@ -4,7 +4,7 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, and that is not blocked by a pending Foundational decision (FD-05 does not block).
 
-Draft: 4 · Ready: 23 · In Progress: 0 · Testing: 0 · Done: 7 · Estimated runs: 96
+Draft: 4 · Ready: 22 · In Progress: 0 · Testing: 1 · Done: 7 · Estimated runs: 96
 
 Running total (DH-001 to DH-006 and DH-034): 21 runs estimated, 7 actual, $38.48 list, 150 minutes of Andrew's time.
 
@@ -88,7 +88,7 @@ Give the child a doll of their own who walks wherever they tap.
 | ID | Title | Parent | Pri | State | Est | Depends on |
 |---|---|---|---|---|---|---|
 | **F-02.01** | **Doll in the house** | E-02 | | | 2 | |
-| DH-007 | See my doll standing in the house | F-02.01 | Must | Ready | 2 | DH-002 |
+| DH-007 | See my doll standing in the house | F-02.01 | Must | Testing | 2 | DH-002 |
 | **F-02.02** | **Tap to walk** | E-02 | | | 8 | |
 | DH-008 | Tap a spot and my doll walks there | F-02.02 | Must | Ready | 3 | DH-007, DH-003 |
 | DH-009 | Walk up and down between levels | F-02.02 | Must | Ready | 5 | DH-008 |

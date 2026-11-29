@@ -1,0 +1,12 @@
+{
+  "id": "player",
+  "roomId": "living-room",
+  "heightOfRoom": 0.333,
+  "standAt": 0.36,
+  "colours": {
+    "skin": "#e8b896",
+    "body": "#f4efe6",
+    "dress": "#c45c78",
+    "hair": "#6b4226"
+  }
+}

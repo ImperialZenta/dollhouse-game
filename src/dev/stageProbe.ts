@@ -1,4 +1,5 @@
 import type Phaser from 'phaser'
+import type { DollSnapshot } from '../doll/doll'
 
 export interface StageReadout {
   scrollX: number
@@ -9,20 +10,36 @@ export interface StageReadout {
   paused: boolean
 }
 
+export interface DollReadout {
+  doll: DollSnapshot | null
+  labels: string[]
+}
+
 interface CameraReader {
   readCamera: () => StageReadout
+}
+
+interface DollReader {
+  readDoll: () => DollSnapshot | null
+  readLabels: () => string[]
 }
 
 declare global {
   interface Window {
     __stage?: {
       read: () => StageReadout | null
+      readDoll: () => DollReadout | null
     }
   }
 }
 
 function isCameraReader(scene: Phaser.Scene): scene is Phaser.Scene & CameraReader {
   return typeof (scene as Partial<CameraReader>).readCamera === 'function'
+}
+
+function isDollReader(scene: Phaser.Scene): scene is Phaser.Scene & DollReader {
+  const reader = scene as Partial<DollReader>
+  return typeof reader.readDoll === 'function' && typeof reader.readLabels === 'function'
 }
 
 /**
@@ -37,6 +54,13 @@ export function installStageProbe(game: Phaser.Game): void {
         return null
       }
       return scene.readCamera()
+    },
+    readDoll: () => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isDollReader(scene)) {
+        return null
+      }
+      return { doll: scene.readDoll(), labels: scene.readLabels() }
     },
   }
 }
