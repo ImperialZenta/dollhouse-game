@@ -1,0 +1,37 @@
+import Phaser from 'phaser';
+import { StageScene } from './scenes/StageScene';
+
+function keepPageGesturesOffTheGame(): void {
+  const game = document.querySelector('#game');
+  if (!game) {
+    return;
+  }
+
+  const blockIfInsideGame = (event: Event) => {
+    const target = event.target;
+    if (target instanceof Node && game.contains(target)) {
+      event.preventDefault();
+    }
+  };
+
+  document.addEventListener('touchmove', blockIfInsideGame, { passive: false });
+  document.addEventListener('wheel', blockIfInsideGame, { passive: false });
+  document.addEventListener('gesturestart', blockIfInsideGame);
+  document.addEventListener('gesturechange', blockIfInsideGame);
+}
+
+keepPageGesturesOffTheGame();
+
+new Phaser.Game({
+  type: Phaser.AUTO,
+  parent: 'game',
+  backgroundColor: '#d9d3c7',
+  banner: false,
+  scale: {
+    mode: Phaser.Scale.RESIZE,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+    width: window.innerWidth,
+    height: window.innerHeight,
+  },
+  scene: [StageScene],
+});

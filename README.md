@@ -2,6 +2,28 @@
 
 A cozy landscape tablet dollhouse for children ages 5–10, where a child designs a house, dresses a doll, and welcomes visitors without timers, ads, or pressure.
 
+This is the grey-box alpha. The first screen is a full-window stage with a placeholder title. Game content JSON lives in `src/data/`.
+
+## Run it
+
+Use **Node 24** (`node -v` should report 24 or newer).
+
+```bash
+npm install
+npm run dev -- --host
+```
+
+The dev server prints a **Network** address, such as `http://192.168.1.20:5173`, as well as localhost. On the Android tablet, join the same Wi-Fi, open that network address in Chrome, and hold the tablet sideways. Dragging or pinching the stage should move the game, not the web page.
+
+For a production-style check:
+
+```bash
+npm run build
+npm run preview -- --host
+```
+
+`npm run lint` is a strict TypeScript check. `npm run build` runs that check, then writes the static site to `dist/`.
+
 ## Design docs
 
 - [Game concept](docs/01-game-concept.md)

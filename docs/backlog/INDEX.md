@@ -4,7 +4,7 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, and that is not blocked by a pending Foundational decision (FD-05 does not block).
 
-Draft: 4 · Ready: 29 · In Progress: 0 · Testing: 0 · Done: 0 · Estimated runs: 91
+Draft: 4 · Ready: 28 · In Progress: 0 · Testing: 0 · Done: 1 · Estimated runs: 91
 
 ## Foundational decisions
 
@@ -68,7 +68,7 @@ Render the dollhouse so the stage is set and players can explore it.
 | ID | Title | Parent | Pri | State | Est | Depends on |
 |---|---|---|---|---|---|---|
 | **F-01.01** | **House frame and setting** | E-01 | | | 4 | |
-| DH-001 | Open the game on the tablet | F-01.01 | Must | Ready | 2 | none |
+| DH-001 | Open the game on the tablet | F-01.01 | Must | Done | 2 | none |
 | DH-002 | See the two-level cutaway house | F-01.01 | Must | Ready | 2 | DH-001 |
 | **F-01.02** | **Zoom and room focus** | E-01 | | | 9 | |
 | DH-003 | Scroll around the dollhouse | F-01.02 | Must | Ready | 3 | DH-002 |
