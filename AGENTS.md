@@ -55,6 +55,8 @@ Any status change updates the story in its epic file, its row in docs/backlog/IN
 - Keep the game playable after every PR: small PRs, always a runnable build.
 - Landscape only. Touch targets at least 48 CSS px, 64 for main buttons. Dragging empty space scrolls the view; dragging a piece moves the piece.
 - Never rename or renumber an ID.
+- When creating or editing a skill or AGENTS.md, read .cursor/skills/writing-for-agents/SKILL.md.
+- When asked for a retrospective on a coding session, read .cursor/skills/retro/SKILL.md.
 
 ## Finish every run with
 
