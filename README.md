@@ -2,7 +2,7 @@
 
 A cozy landscape tablet dollhouse for children ages 5–10, where a child designs a house, dresses a doll, and welcomes visitors without timers, ads, or pressure.
 
-This is the grey-box alpha. The screen shows a two-level cutaway house: Living room and Kitchen downstairs, Bedroom upstairs, and a dimmed locked Reading Nook beside the Bedroom. The house is wider than the screen. Drag one finger across the house and the view slides with your finger. A quick flick glides for a moment, then stops. The view stops a little past either side of the house. Room names, colours, sizes and which slot is locked come from `src/data/rooms.json`.
+This is the grey-box alpha. The screen shows a two-level cutaway house: Living room and Kitchen downstairs, Bedroom upstairs, and a dimmed locked Reading Nook beside the Bedroom. The house is wider than the screen. Drag one finger across the house and the view slides with your finger. A quick flick glides for a moment, then stops. The view stops a little past either side of the house. Pinch two fingers apart to zoom in until one room fills most of the screen, or pinch them together until the whole house fits. The view does not zoom further than either of those. Room names, colours, sizes and which slot is locked come from `src/data/rooms.json`.
 
 ## Run it
 
@@ -13,7 +13,7 @@ npm install
 npm run dev -- --host
 ```
 
-The dev server prints a **Network** address, such as `http://192.168.1.20:5173`, as well as localhost. On the Android tablet, join the same Wi-Fi, open that network address in Chrome, and hold the tablet sideways. Dragging one finger slides the house. The web page itself should not scroll or bounce.
+The dev server prints a **Network** address, such as `http://192.168.1.20:5173`, as well as localhost. On the Android tablet, join the same Wi-Fi, open that network address in Chrome, and hold the tablet sideways. Dragging one finger slides the house. Pinch two fingers to zoom in and out. The web page itself should not scroll, bounce, or zoom.
 
 For a production-style check:
 

@@ -20,6 +20,11 @@ The README is created by DH-001 and is the source of truth for the exact command
 
 ## How to pick work
 
+Before starting a story:
+- Fetch the latest `main` and branch from it.
+- Read docs/backlog/INDEX.md from that ref.
+- Start only if the previous story's close-out PR is merged and the story's dependencies show Done there. Otherwise stop and report.
+
 1. Open docs/backlog/INDEX.md. It is the registry of epics, features and stories.
 2. Check the limits: In Progress must be 0 and Testing must hold fewer than 2 stories. If not, stop and say which limit stopped you.
 3. Take the first Ready story in INDEX.md order whose Depends on stories are all Done, and that is not blocked by a pending Foundational decision in INDEX.md (FD-05 does not block). Testing is not Done. Take exactly one story.

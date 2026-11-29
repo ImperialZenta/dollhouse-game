@@ -41,6 +41,38 @@ export function horizontalScrollBounds(
   return { min, max }
 }
 
+/**
+ * Scroll limits for one axis of a Phaser camera at any zoom.
+ *
+ * While the house is larger than the view, the camera may pass the outer wall
+ * by `edgeSlack`, and no further. Once the view can hold the whole house on
+ * this axis, the camera locks so the house stays fully on screen.
+ * At zoom 1, with the house wider than the view, this matches
+ * {@link horizontalScrollBounds}.
+ */
+export function cameraScrollBounds(
+  houseStart: number,
+  houseSize: number,
+  viewPixels: number,
+  zoom: number,
+  edgeSlack: number,
+): ScrollBounds {
+  const safeZoom = zoom > 0 ? zoom : 1
+  const viewWorld = viewPixels / safeZoom
+  const halfView = viewPixels / 2
+  const slack = Math.max(0, edgeSlack)
+
+  if (viewWorld >= houseSize) {
+    const locked = houseStart + houseSize / 2 - halfView
+    return { min: locked, max: locked }
+  }
+
+  return {
+    min: houseStart - slack - halfView + viewWorld / 2,
+    max: houseStart + houseSize + slack - halfView - viewWorld / 2,
+  }
+}
+
 export function clampScroll(scroll: number, bounds: ScrollBounds): number {
   return Math.min(bounds.max, Math.max(bounds.min, scroll))
 }
