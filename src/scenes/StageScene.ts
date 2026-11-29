@@ -1,11 +1,15 @@
 import Phaser from 'phaser'
 import roomsJson from '../data/rooms.json'
+import dollJson from '../data/doll.json'
+import { placeDoll, type DollSnapshot } from '../doll/doll'
+import { createPlayerDoll, type PlayerDollView } from '../doll/PlayerDoll'
 import {
   colourToNumber,
   darken,
   layoutHouse,
   parseRooms,
   placeHouse,
+  roomFloorDepth,
   type HousePlacement,
   type PixelRect,
   type RoomRecord,
@@ -99,6 +103,7 @@ export class StageScene extends Phaser.Scene {
   private roomPress: ScreenPress | null = null
   private tapHighlight: Phaser.GameObjects.Rectangle | null = null
   private highlightStartedAt = -1
+  private playerDoll: PlayerDollView | null = null
 
   private heldView: { scrollX: number; scrollY: number; zoom: number } | null = null
 
@@ -125,6 +130,7 @@ export class StageScene extends Phaser.Scene {
   update(time: number): void {
     this.updateGlide(time)
     this.updateHighlight(time)
+    this.playerDoll?.applyIdle(time)
   }
 
   private updateGlide(time: number): void {
@@ -471,12 +477,14 @@ export class StageScene extends Phaser.Scene {
   private drawHouse = (): void => {
     this.tapHighlight = null
     this.lockButton = null
+    this.playerDoll = null
     this.children.removeAll(true)
 
     try {
       const viewWidth = this.scale.width
       const viewHeight = this.scale.height
       const placement = placeHouse(layoutHouse(parseRooms(roomsJson)), viewWidth, viewHeight)
+      const doll = placeDoll(placement, dollJson)
       this.placement = placement
       this.zoomLimit = zoomLimits(
         viewWidth,
@@ -496,6 +504,7 @@ export class StageScene extends Phaser.Scene {
       for (const placed of placement.rooms) {
         this.drawRoom(placed.room, placed.rect)
       }
+      this.playerDoll = createPlayerDoll(this, doll.stand, doll.colours)
       if (frame) {
         this.cameras.main.scrollX = frame.scrollX
         this.cameras.main.scrollY = frame.scrollY
@@ -598,7 +607,7 @@ export class StageScene extends Phaser.Scene {
     const alpha = room.locked ? 0.45 : 1
     const backDepth = Math.max(14, rect.height * 0.14)
     const sideWidth = Math.max(12, Math.min(rect.width * 0.06, 36))
-    const floorDepth = Math.max(12, rect.height * 0.1)
+    const floorDepth = roomFloorDepth(rect.height)
 
     this.add.rectangle(rect.x, rect.y, rect.width, rect.height, colour, alpha).setOrigin(0, 0)
     this.add.rectangle(rect.x, rect.y, rect.width, backDepth, wall, alpha).setOrigin(0, 0)
@@ -715,6 +724,22 @@ export class StageScene extends Phaser.Scene {
     button.strokeRoundedRect(rect.x, rect.y, rect.width, rect.height, 18)
     paintPadlock(button, rect.x + rect.width / 2, rect.y + rect.height / 2, rect.width * 0.5, this.heldRoomId !== null)
     this.lockButton = button
+  }
+
+  /** Read-only doll snapshot for the dev stage hook. Gameplay does not call this. */
+  readDoll(): DollSnapshot | null {
+    return this.playerDoll?.read() ?? null
+  }
+
+  /** Room labels currently drawn. The dev stage hook uses this to confirm no meters. */
+  readLabels(): string[] {
+    const labels: string[] = []
+    this.children.each((child) => {
+      if (child instanceof Phaser.GameObjects.Text) {
+        labels.push(child.text)
+      }
+    })
+    return labels
   }
 
   /** Read-only camera snapshot for the dev stage hook. Gameplay does not call this. */

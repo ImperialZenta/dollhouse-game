@@ -16,7 +16,7 @@ A doll stands in the house.
 | **I want** | to see my doll standing in a room |
 | **So that** | the house feels lived in and I know who I am playing |
 
-**Parent:** F-02.01 · **Priority:** Must · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-002
+**Parent:** F-02.01 · **Priority:** Must · **State:** Done · **Estimate:** 2 · **Depends on:** DH-002
 
 **Estimate reason:** Low ambiguity, simple sprites on the existing scene, little feel, partly checkable by screenshot.
 
