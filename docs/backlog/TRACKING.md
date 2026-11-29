@@ -5,7 +5,7 @@ One row per Ready story, pre-filled at first commit with the estimate frozen the
 | Story | Estimate (frozen at Ready) | Actual runs | Gap | Retries / rework rounds | Andrew’s time (min) | Cursor cost ($) | Cycle time (hours) | PR | Agent | Why (for big gaps) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | DH-001 | 2 | 1 | -1 | 0 | 10 | $0.35 list / $0.00 charged | ~0.6 | https://github.com/ImperialZenta/dollhouse-game/pull/3 | | Came in under estimate: project setup was simpler than estimated; first calibration point for 2-run setup stories. Build cost not captured because the run was a Project thread. |
-| DH-002 | 2 | 1 | -1 | | | | | | bc-a390f99c-c31a-57e0-922b-43e70e72dfab | |
+| DH-002 | 2 | 1 | -1 | | | | | https://github.com/ImperialZenta/dollhouse-game/pull/5 | bc-a390f99c-c31a-57e0-922b-43e70e72dfab | |
 | DH-003 | 3 | | | | | | | | | |
 | DH-004 | 3 | | | | | | | | | |
 | DH-005 | 3 | | | | | | | | | |
