@@ -2,7 +2,7 @@
 
 A cozy landscape tablet dollhouse for children ages 5–10, where a child designs a house, dresses a doll, and welcomes visitors without timers, ads, or pressure.
 
-This is the grey-box alpha. The screen shows a two-level cutaway house: Living room and Kitchen downstairs, Bedroom upstairs, and a dimmed locked Reading Nook beside the Bedroom. The house is wider than the screen. Room names, colours, sizes and which slot is locked come from `src/data/rooms.json`.
+This is the grey-box alpha. The screen shows a two-level cutaway house: Living room and Kitchen downstairs, Bedroom upstairs, and a dimmed locked Reading Nook beside the Bedroom. The house is wider than the screen. Drag one finger across the house and the view slides with your finger. A quick flick glides for a moment, then stops. The view stops a little past either side of the house. Room names, colours, sizes and which slot is locked come from `src/data/rooms.json`.
 
 ## Run it
 
@@ -13,7 +13,7 @@ npm install
 npm run dev -- --host
 ```
 
-The dev server prints a **Network** address, such as `http://192.168.1.20:5173`, as well as localhost. On the Android tablet, join the same Wi-Fi, open that network address in Chrome, and hold the tablet sideways. Dragging or pinching the stage should move the game, not the web page.
+The dev server prints a **Network** address, such as `http://192.168.1.20:5173`, as well as localhost. On the Android tablet, join the same Wi-Fi, open that network address in Chrome, and hold the tablet sideways. Dragging one finger slides the house. The web page itself should not scroll or bounce.
 
 For a production-style check:
 
@@ -23,6 +23,29 @@ npm run preview -- --host
 ```
 
 `npm run lint` is a strict TypeScript check. `npm run build` runs that check, then writes the static site to `dist/`.
+
+### Troubleshooting
+
+If the tablet shows an older house, pull the latest code and install again, then start the dev server:
+
+```bash
+git pull
+npm install
+npm run dev -- --host
+```
+
+If the dev server says port 5173 is already in use, a previous Vite process is still holding it. The config sets `strictPort`, so Vite will not switch ports on its own. Find that process and stop it:
+
+```bash
+lsof -nP -iTCP:5173 -sTCP:LISTEN
+kill <pid>
+```
+
+Or leave it and start on a different port, then open the Network address that command prints:
+
+```bash
+npm run dev -- --host --port 5174
+```
 
 ## Design docs
 

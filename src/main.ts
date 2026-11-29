@@ -27,6 +27,10 @@ new Phaser.Game({
   parent: 'game',
   backgroundColor: '#d9d3c7',
   banner: false,
+  disableContextMenu: true,
+  input: {
+    activePointers: 2,
+  },
   scale: {
     mode: Phaser.Scale.RESIZE,
     autoCenter: Phaser.Scale.CENTER_BOTH,

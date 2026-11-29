@@ -98,9 +98,11 @@ Pinch from the whole house into one room, and hold a room steady.
 | **I want** | to slide the view across the house with one finger |
 | **So that** | I can notice what is happening in another room and go look |
 
-**Parent:** F-01.02 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-002
+**Parent:** F-01.02 · **Priority:** Must · **State:** Done · **Estimate:** 3 · **Depends on:** DH-002
 
 **Estimate reason:** Low ambiguity and one system (camera), but touch dragging fights the browser and the glide has to feel right; hard to check automatically.
+
+**Playtest note (story gap):** Pulling the latest code and freeing a stuck dev-server port are covered under Troubleshooting in the [README](../../README.md) Run it section. No extra setup tooling.
 
 ```gherkin
 Feature: DH-003 Scroll around the dollhouse
