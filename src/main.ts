@@ -22,7 +22,7 @@ function keepPageGesturesOffTheGame(): void {
 
 keepPageGesturesOffTheGame();
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: '#d9d3c7',
@@ -39,3 +39,9 @@ new Phaser.Game({
   },
   scene: [StageScene],
 });
+
+if (new URLSearchParams(window.location.search).has('stageHook')) {
+  void import('./dev/stageProbe').then(({ installStageProbe }) => {
+    installStageProbe(game);
+  });
+}

@@ -274,7 +274,7 @@ Automatic proof that scroll, zoom and room lock still work, so later stories are
 | **I want** | every build to prove scroll, zoom and room lock still work automatically |
 | **So that** | agents stop building throwaway checks and regressions are caught before my tablet playtest |
 
-**Parent:** F-01.04 · **Priority:** Must · **State:** Ready · **Estimate:** 5 · **Depends on:** DH-005
+**Parent:** F-01.04 · **Priority:** Must · **State:** Testing · **Estimate:** 5 · **Depends on:** DH-005
 
 **Estimate reason:** The prompt settles the tools and the gestures, but Vitest, Playwright and a CI browser are all new, across unit tests, a touch smoke, a dev-only hook, CI and docs, with little feel and the green run as the check.
 

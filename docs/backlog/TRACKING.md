@@ -33,7 +33,7 @@ One row per Ready story, pre-filled at first commit with the estimate frozen the
 | DH-031 | 2 | | | | | | | | | |
 | DH-032 | 1 | | | | | | | | | |
 | DH-033 | 1 | | | | | | | | | |
-| DH-034 | 5 | | | | | | | | | |
+| DH-034 | 5 | 1 | -4 | | | | | | bc-651bc530-ecbb-5cfd-9503-050cc769ae3b | The scroll, zoom and room-lock rules were already pure functions in src/house, so the harness could cover them in one run. |
 
 Notes:
 
