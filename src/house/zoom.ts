@@ -42,12 +42,19 @@ export function clampZoom(zoom: number, limits: ZoomLimits): number {
 /**
  * `startDistance` and `distance` are the pixel gaps between the two fingers.
  * Zooming is the ratio of those gaps, clamped to {@link zoomLimits}.
+ *
+ * Holding a room frames it edge to edge, which can sit closer than the
+ * closest pinch. A pinch that starts from that frame eases away from it
+ * instead of jumping back to the pinch limit. A pinch that starts inside
+ * the limits still stops at those limits.
  */
 export function zoomAfterPinch(startZoom: number, startDistance: number, distance: number, limits: ZoomLimits): number {
   if (!(startZoom > 0) || !(startDistance > 0) || !(distance > 0)) {
-    return clampZoom(startZoom, limits)
+    return startZoom > limits.max ? startZoom : clampZoom(startZoom, limits)
   }
-  return clampZoom(startZoom * (distance / startDistance), limits)
+  const scaled = startZoom * (distance / startDistance)
+  const ceiling = Math.max(limits.max, startZoom)
+  return Math.min(ceiling, Math.max(limits.min, scaled))
 }
 
 /** World position under a screen pixel, for one axis of a Phaser camera. */

@@ -179,11 +179,13 @@ Feature: DH-004 Pinch to zoom in and out
 | **I want** | to press a big lock button that keeps the view on one room |
 | **So that** | my small fingers can poke at things without the view drifting |
 
-**Parent:** F-01.02 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-003, DH-004
+**Parent:** F-01.02 · **Priority:** Must · **State:** Done · **Estimate:** 3 · **Depends on:** DH-003, DH-004
 
 **Estimate reason:** Medium ambiguity (which room is held), camera plus one button, little novelty, medium feel, hard to check automatically.
 
 **Note:** Assumption: the room nearest the middle of the screen is the one that is held.
+
+**Playtest note:** Andrew playtested the room lock on the Android tablet and it passed. He can lock a room with the padlock icon, the room locks into the browser frame, and he cannot move it out of view once locked. His 10 minutes was the playtest.
 
 ```gherkin
 Feature: DH-005 Hold a room in frame
