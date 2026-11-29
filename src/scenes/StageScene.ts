@@ -11,13 +11,22 @@ import {
   type RoomRecord,
 } from '../house/layout'
 import {
+  EDGE_OVERSCROLL_OF_NARROWEST_ROOM,
+  cameraScrollBounds,
   clampScroll,
   easeOutCubic,
   glideAfterFlick,
-  horizontalScrollBounds,
   scrollAfterDrag,
   type ScrollBounds,
 } from '../house/scroll'
+import {
+  clampZoom,
+  scrollKeepingWorldUnderScreen,
+  worldUnderScreen,
+  zoomAfterPinch,
+  zoomLimits,
+  type ZoomLimits,
+} from '../house/zoom'
 
 const FRAME_COLOUR = 0x6e5340
 const ROOF_COLOUR = 0x7d5a40
@@ -29,17 +38,41 @@ const FLICK_SAMPLE_MS = 90
 
 interface FlickSample {
   x: number
+  y: number
   time: number
+}
+
+interface PinchGesture {
+  ids: [number, number]
+  startZoom: number
+  startDistance: number
+  worldX: number
+  worldY: number
+}
+
+interface GlideState {
+  fromX: number
+  fromY: number
+  toX: number
+  toY: number
+  startedAt: number
+  durationX: number
+  durationY: number
 }
 
 export class StageScene extends Phaser.Scene {
   private placement: HousePlacement | null = null
-  private bounds: ScrollBounds | null = null
-  private focusFraction = 0.5
+  private boundsX: ScrollBounds | null = null
+  private boundsY: ScrollBounds | null = null
+  private zoomLimit: ZoomLimits = { min: 1, max: 1 }
+  private focusFractionX = 0.5
+  private focusFractionY = 0.5
   private draggingId: number | null = null
   private lastPointerX = 0
+  private lastPointerY = 0
   private flickSamples: FlickSample[] = []
-  private glide: { from: number; to: number; startedAt: number; duration: number } | null = null
+  private glide: GlideState | null = null
+  private pinch: PinchGesture | null = null
 
   constructor() {
     super('stage')
@@ -57,7 +90,7 @@ export class StageScene extends Phaser.Scene {
   }
 
   update(time: number): void {
-    if (!this.glide || !this.bounds) {
+    if (!this.glide) {
       return
     }
 
@@ -65,18 +98,21 @@ export class StageScene extends Phaser.Scene {
       this.glide.startedAt = time
     }
 
-    const t = Math.min(1, (time - this.glide.startedAt) / this.glide.duration)
-    this.cameras.main.scrollX = this.glide.from + (this.glide.to - this.glide.from) * easeOutCubic(t)
-    this.cameras.main.scrollY = 0
-    if (t >= 1) {
-      this.cameras.main.scrollX = this.glide.to
+    const elapsed = time - this.glide.startedAt
+    const tx = this.glide.durationX <= 0 ? 1 : Math.min(1, elapsed / this.glide.durationX)
+    const ty = this.glide.durationY <= 0 ? 1 : Math.min(1, elapsed / this.glide.durationY)
+    this.cameras.main.scrollX = this.glide.fromX + (this.glide.toX - this.glide.fromX) * easeOutCubic(tx)
+    this.cameras.main.scrollY = this.glide.fromY + (this.glide.toY - this.glide.fromY) * easeOutCubic(ty)
+    if (tx >= 1 && ty >= 1) {
+      this.cameras.main.scrollX = this.glide.toX
+      this.cameras.main.scrollY = this.glide.toY
       this.glide = null
     }
   }
 
   private onResize = (): void => {
     this.rememberFocus()
-    this.stopDragging()
+    this.stopGestures()
     this.drawHouse()
   }
 
@@ -89,62 +125,162 @@ export class StageScene extends Phaser.Scene {
   }
 
   private onPointerDown = (pointer: Phaser.Input.Pointer): void => {
-    if (!this.bounds || pointer.button !== 0) {
+    if (!this.boundsX || !this.boundsY || pointer.button !== 0) {
       return
     }
 
     if (this.pointersDown() > 1) {
       this.stopDragging()
+      this.beginPinch()
+      return
+    }
+
+    if (this.pinch) {
       return
     }
 
     this.glide = null
     this.draggingId = pointer.id
     this.lastPointerX = pointer.position.x
-    this.flickSamples = [{ x: pointer.position.x, time: pointer.event.timeStamp }]
+    this.lastPointerY = pointer.position.y
+    this.flickSamples = [{ x: pointer.position.x, y: pointer.position.y, time: pointer.event.timeStamp }]
   }
 
   private onPointerMove = (pointer: Phaser.Input.Pointer): void => {
-    if (this.draggingId === null || pointer.id !== this.draggingId || !pointer.isDown || !this.bounds) {
+    if (this.pinch) {
+      this.updatePinch()
       return
     }
 
     if (this.pointersDown() > 1) {
       this.stopDragging()
+      this.beginPinch()
+      this.updatePinch()
+      return
+    }
+
+    if (this.draggingId === null || pointer.id !== this.draggingId || !pointer.isDown || !this.boundsX || !this.boundsY) {
       return
     }
 
     const fingerDx = pointer.position.x - this.lastPointerX
+    const fingerDy = pointer.position.y - this.lastPointerY
     this.lastPointerX = pointer.position.x
-    this.flickSamples.push({ x: pointer.position.x, time: pointer.event.timeStamp })
+    this.lastPointerY = pointer.position.y
+    this.flickSamples.push({ x: pointer.position.x, y: pointer.position.y, time: pointer.event.timeStamp })
     if (this.flickSamples.length > 12) {
       this.flickSamples.shift()
     }
-    this.cameras.main.scrollX = scrollAfterDrag(this.cameras.main.scrollX, fingerDx, this.cameras.main.zoom, this.bounds)
-    this.cameras.main.scrollY = 0
+    const zoom = this.cameras.main.zoom
+    this.cameras.main.scrollX = scrollAfterDrag(this.cameras.main.scrollX, fingerDx, zoom, this.boundsX)
+    this.cameras.main.scrollY = scrollAfterDrag(this.cameras.main.scrollY, fingerDy, zoom, this.boundsY)
   }
 
   private onPointerUp = (pointer: Phaser.Input.Pointer): void => {
-    if (this.draggingId === null || pointer.id !== this.draggingId || !this.bounds) {
+    if (this.pinch) {
+      if (!this.pinchPointers()) {
+        this.pinch = null
+      }
       return
     }
 
-    this.flickSamples.push({ x: pointer.position.x, time: pointer.event.timeStamp })
-    const velocity = fingerVelocity(this.flickSamples, pointer.event.timeStamp)
-    const glide = glideAfterFlick(this.cameras.main.scrollX, velocity, this.cameras.main.zoom, this.bounds)
+    if (this.draggingId === null || pointer.id !== this.draggingId || !this.boundsX || !this.boundsY) {
+      return
+    }
+
+    this.flickSamples.push({ x: pointer.position.x, y: pointer.position.y, time: pointer.event.timeStamp })
+    const zoom = this.cameras.main.zoom
+    const glideX = glideAfterFlick(
+      this.cameras.main.scrollX,
+      fingerVelocity(this.flickSamples, pointer.event.timeStamp, 'x'),
+      zoom,
+      this.boundsX,
+    )
+    const glideY = glideAfterFlick(
+      this.cameras.main.scrollY,
+      fingerVelocity(this.flickSamples, pointer.event.timeStamp, 'y'),
+      zoom,
+      this.boundsY,
+    )
     this.draggingId = null
     this.flickSamples = []
-    if (!glide) {
+    if (!glideX && !glideY) {
       this.glide = null
       return
     }
 
     this.glide = {
-      from: this.cameras.main.scrollX,
-      to: glide.to,
+      fromX: this.cameras.main.scrollX,
+      fromY: this.cameras.main.scrollY,
+      toX: glideX ? glideX.to : this.cameras.main.scrollX,
+      toY: glideY ? glideY.to : this.cameras.main.scrollY,
       startedAt: -1,
-      duration: glide.durationMs,
+      durationX: glideX ? glideX.durationMs : 0,
+      durationY: glideY ? glideY.durationMs : 0,
     }
+  }
+
+  private beginPinch(): void {
+    const down = this.downPointers()
+    const first = down[0]
+    const second = down[1]
+    if (!first || !second) {
+      return
+    }
+
+    const zoom = this.cameras.main.zoom || 1
+    const midX = (first.position.x + second.position.x) / 2
+    const midY = (first.position.y + second.position.y) / 2
+    const distance = Math.hypot(first.position.x - second.position.x, first.position.y - second.position.y)
+    this.pinch = {
+      ids: [first.id, second.id],
+      startZoom: zoom,
+      startDistance: Math.max(distance, 1),
+      worldX: worldUnderScreen(this.cameras.main.scrollX, midX, this.scale.width, zoom),
+      worldY: worldUnderScreen(this.cameras.main.scrollY, midY, this.scale.height, zoom),
+    }
+    this.glide = null
+  }
+
+  private updatePinch(): void {
+    const pair = this.pinchPointers()
+    if (!pair || !this.pinch) {
+      this.pinch = null
+      return
+    }
+
+    const [first, second] = pair
+    const midX = (first.position.x + second.position.x) / 2
+    const midY = (first.position.y + second.position.y) / 2
+    const distance = Math.hypot(first.position.x - second.position.x, first.position.y - second.position.y)
+    const zoom = zoomAfterPinch(this.pinch.startZoom, this.pinch.startDistance, distance, this.zoomLimit)
+    this.cameras.main.setZoom(zoom)
+    this.refreshBounds()
+    if (!this.boundsX || !this.boundsY) {
+      return
+    }
+
+    this.cameras.main.scrollX = clampScroll(
+      scrollKeepingWorldUnderScreen(this.pinch.worldX, midX, this.scale.width, zoom),
+      this.boundsX,
+    )
+    this.cameras.main.scrollY = clampScroll(
+      scrollKeepingWorldUnderScreen(this.pinch.worldY, midY, this.scale.height, zoom),
+      this.boundsY,
+    )
+  }
+
+  private pinchPointers(): [Phaser.Input.Pointer, Phaser.Input.Pointer] | null {
+    if (!this.pinch) {
+      return null
+    }
+
+    const first = this.pointerById(this.pinch.ids[0])
+    const second = this.pointerById(this.pinch.ids[1])
+    if (!first || !second || !first.isDown || !second.isDown) {
+      return null
+    }
+    return [first, second]
   }
 
   private stopDragging(): void {
@@ -153,14 +289,32 @@ export class StageScene extends Phaser.Scene {
     this.glide = null
   }
 
+  private stopGestures(): void {
+    this.stopDragging()
+    this.pinch = null
+  }
+
   private pointersDown(): number {
-    let count = 0
+    return this.downPointers().length
+  }
+
+  private downPointers(): Phaser.Input.Pointer[] {
+    const down: Phaser.Input.Pointer[] = []
     for (const pointer of this.input.manager.pointers) {
       if (pointer.isDown) {
-        count += 1
+        down.push(pointer)
       }
     }
-    return count
+    return down
+  }
+
+  private pointerById(id: number): Phaser.Input.Pointer | undefined {
+    for (const pointer of this.input.manager.pointers) {
+      if (pointer.id === id) {
+        return pointer
+      }
+    }
+    return undefined
   }
 
   private drawHouse = (): void => {
@@ -169,9 +323,16 @@ export class StageScene extends Phaser.Scene {
     try {
       const viewWidth = this.scale.width
       const placement = placeHouse(layoutHouse(parseRooms(roomsJson)), viewWidth, this.scale.height)
-      const narrowest = placement.rooms.reduce((narrowestWidth, placed) => Math.min(narrowestWidth, placed.rect.width), Number.POSITIVE_INFINITY)
       this.placement = placement
-      this.bounds = horizontalScrollBounds(placement.house.x, placement.house.width, viewWidth / (this.cameras.main.zoom || 1), narrowest)
+      this.zoomLimit = zoomLimits(
+        viewWidth,
+        this.scale.height,
+        placement.house.width,
+        placement.house.height,
+        tallestRoomHeight(placement),
+      )
+      this.cameras.main.setZoom(clampZoom(this.cameras.main.zoom || 1, this.zoomLimit))
+      this.refreshBounds()
       this.drawFrame(placement)
       for (const placed of placement.rooms) {
         this.drawRoom(placed.room, placed.rect)
@@ -179,7 +340,8 @@ export class StageScene extends Phaser.Scene {
       this.applyFocus()
     } catch (error) {
       this.placement = null
-      this.bounds = null
+      this.boundsX = null
+      this.boundsY = null
       const message = error instanceof Error ? error.message : 'Could not read rooms.json'
       this.add
         .text(this.scale.width / 2, this.scale.height / 2, message, {
@@ -194,24 +356,56 @@ export class StageScene extends Phaser.Scene {
   }
 
   private rememberFocus(): void {
-    if (!this.placement || this.placement.house.width <= 0) {
+    if (!this.placement || this.placement.house.width <= 0 || this.placement.house.height <= 0) {
       return
     }
 
-    const viewWorldWidth = this.scale.width / (this.cameras.main.zoom || 1)
-    const center = this.cameras.main.scrollX + viewWorldWidth / 2
-    this.focusFraction = (center - this.placement.house.x) / this.placement.house.width
+    const centerX = this.cameras.main.scrollX + this.scale.width / 2
+    const centerY = this.cameras.main.scrollY + this.scale.height / 2
+    this.focusFractionX = (centerX - this.placement.house.x) / this.placement.house.width
+    this.focusFractionY = (centerY - this.placement.house.y) / this.placement.house.height
   }
 
   private applyFocus(): void {
-    if (!this.placement || !this.bounds) {
+    if (!this.placement || !this.boundsX || !this.boundsY) {
       return
     }
 
-    const viewWorldWidth = this.scale.width / (this.cameras.main.zoom || 1)
-    const center = this.placement.house.x + this.focusFraction * this.placement.house.width
-    this.cameras.main.scrollX = clampScroll(center - viewWorldWidth / 2, this.bounds)
-    this.cameras.main.scrollY = 0
+    const centerX = this.placement.house.x + this.focusFractionX * this.placement.house.width
+    const centerY = this.placement.house.y + this.focusFractionY * this.placement.house.height
+    this.cameras.main.scrollX = clampScroll(centerX - this.scale.width / 2, this.boundsX)
+    this.cameras.main.scrollY = clampScroll(centerY - this.scale.height / 2, this.boundsY)
+  }
+
+  private refreshBounds(): void {
+    if (!this.placement) {
+      this.boundsX = null
+      this.boundsY = null
+      return
+    }
+
+    const zoom = this.cameras.main.zoom || 1
+    const { house, rooms } = this.placement
+    let narrowest = Number.POSITIVE_INFINITY
+    let shortest = Number.POSITIVE_INFINITY
+    for (const placed of rooms) {
+      narrowest = Math.min(narrowest, placed.rect.width)
+      shortest = Math.min(shortest, placed.rect.height)
+    }
+    this.boundsX = cameraScrollBounds(
+      house.x,
+      house.width,
+      this.scale.width,
+      zoom,
+      narrowest * EDGE_OVERSCROLL_OF_NARROWEST_ROOM,
+    )
+    this.boundsY = cameraScrollBounds(
+      house.y,
+      house.height,
+      this.scale.height,
+      zoom,
+      shortest * EDGE_OVERSCROLL_OF_NARROWEST_ROOM,
+    )
   }
 
   private drawFrame(placement: HousePlacement): void {
@@ -279,13 +473,13 @@ export class StageScene extends Phaser.Scene {
   }
 }
 
-function fingerVelocity(samples: readonly FlickSample[], now: number): number {
+function fingerVelocity(samples: readonly FlickSample[], now: number, axis: 'x' | 'y'): number {
   const recent = samples.filter((sample) => now - sample.time >= 0 && now - sample.time <= FLICK_SAMPLE_MS)
   let end = recent.length - 1
   while (end > 0) {
     const current = recent[end]
     const previous = recent[end - 1]
-    if (!current || !previous || current.x !== previous.x) {
+    if (!current || !previous || current[axis] !== previous[axis]) {
       break
     }
     end -= 1
@@ -297,7 +491,11 @@ function fingerVelocity(samples: readonly FlickSample[], now: number): number {
     return 0
   }
 
-  return ((last.x - first.x) / (last.time - first.time)) * 1000
+  return ((last[axis] - first[axis]) / (last.time - first.time)) * 1000
+}
+
+function tallestRoomHeight(placement: HousePlacement): number {
+  return placement.rooms.reduce((tallest, placed) => Math.max(tallest, placed.rect.height), 0)
 }
 
 function gapBetweenLevels(rooms: HousePlacement['rooms']): { top: number; height: number } | null {

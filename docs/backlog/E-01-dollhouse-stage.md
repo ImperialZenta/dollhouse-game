@@ -135,7 +135,7 @@ Feature: DH-003 Scroll around the dollhouse
 | **I want** | to pinch to zoom from the whole house into one room |
 | **So that** | I can see the small details or the big picture |
 
-**Parent:** F-01.02 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-003
+**Parent:** F-01.02 · **Priority:** Must · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-003
 
 **Estimate reason:** Low ambiguity, camera plus input, two-finger gestures are new to the codebase and conflict with browser zoom, feel-heavy, low automatic checking.
 
