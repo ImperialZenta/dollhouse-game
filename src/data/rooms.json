@@ -1,0 +1,34 @@
+[
+  {
+    "id": "living-room",
+    "name": "Living room",
+    "level": "lower",
+    "size": { "width": 10, "height": 4.6 },
+    "colour": "#f0c36a",
+    "locked": false
+  },
+  {
+    "id": "kitchen",
+    "name": "Kitchen",
+    "level": "lower",
+    "size": { "width": 6.5, "height": 4.6 },
+    "colour": "#8fbf8a",
+    "locked": false
+  },
+  {
+    "id": "bedroom",
+    "name": "Bedroom",
+    "level": "upper",
+    "size": { "width": 10, "height": 4.6 },
+    "colour": "#e7a0b0",
+    "locked": false
+  },
+  {
+    "id": "reading-nook",
+    "name": "Reading Nook",
+    "level": "upper",
+    "size": { "width": 6.5, "height": 4.6 },
+    "colour": "#a9b4c9",
+    "locked": true
+  }
+]
