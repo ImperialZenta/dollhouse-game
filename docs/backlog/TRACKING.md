@@ -6,7 +6,7 @@ One row per Ready story, pre-filled at first commit with the estimate frozen the
 |---|---|---|---|---|---|---|---|---|---|---|
 | DH-001 | 2 | 1 | -1 | 0 | 10 | $0.35 list / $0.00 charged | ~0.6 | https://github.com/ImperialZenta/dollhouse-game/pull/3 | | Came in under estimate: project setup was simpler than estimated; first calibration point for 2-run setup stories. Build cost not captured because the run was a Project thread. |
 | DH-002 | 2 | 1 | -1 | 0 | 30 | $5.64 list / $0.00 charged | ~2.1 | https://github.com/ImperialZenta/dollhouse-game/pull/5 | bc-a390f99c-c31a-57e0-922b-43e70e72dfab (build), bc-3e786a5f-da57-489f-9309-1a6daa26b102 (coordinator) | Came in under estimate (1 run vs 2). Andrew's 30 minutes went mostly to local environment setup to get the dev server running, not story complexity. This is the second calibration point for 2-run stories. Story gap: local dev-server setup was not in the acceptance criteria; it follows the README Run it section. |
-| DH-003 | 3 | 1 | -2 | | | | | | bc-8cbe3693-5134-542a-8344-5b366561ee79 | Came in under estimate (1 run vs 3). Pan, the edge stop and the short glide sit on the camera and the house DH-002 already draws, and DH-001 already keeps the page from scrolling. |
+| DH-003 | 3 | 1 | -2 | | | | | https://github.com/ImperialZenta/dollhouse-game/pull/6 | bc-8cbe3693-5134-542a-8344-5b366561ee79 | Came in under estimate (1 run vs 3). Pan, the edge stop and the short glide sit on the camera and the house DH-002 already draws, and DH-001 already keeps the page from scrolling. |
 | DH-004 | 3 | | | | | | | | | |
 | DH-005 | 3 | | | | | | | | | |
 | DH-006 | 3 | | | | | | | | | |
