@@ -67,6 +67,26 @@ Any status change updates the story in its epic file, its row in docs/backlog/IN
 
 The story ID, its new state, the PR link, and three steps Andrew can follow on the tablet to check it.
 
+## Story PR run log and close-out
+
+Every story PR must include a "Run log" section in its description:
+- Story ID and title (e.g. DH-001 Open the game on the tablet)
+- Cursor cloud agent ID (bc-…) and agent URL for every run on this story
+- Runs so far: one run = one prompt to an agent through to its PR or stop; each follow-up prompt after a human test is a new run; internal retries inside one session don't count
+- Per run: date/time (America/Vancouver), what was asked, outcome (PR opened / fix pushed / stopped), and reason for any extra run (bug, unclear story, missed acceptance criterion, environment/setup, other)
+- Lines changed excluding generated files (package-lock.json, build output)
+
+When moving a story to Testing, the agent updates in the same PR:
+- docs/backlog/TRACKING.md: Actual runs, Gap (actual minus frozen estimate), PR link, agent ID(s)
+- the story's state in its epic file and INDEX.md
+
+Agents never edit the frozen Estimate, and never set a story to Done.
+
+Close-out (Andrew only, after a passing Android Chrome landscape playtest and a merged PR):
+- TRACKING.md: Retries / rework rounds, Andrew's time (min), Cursor cost ($ or "unknown"), Cycle time (hours, from first In Progress to Done), and Why (required if the gap is 2 or more; recommended otherwise)
+- Set the story to Done in its epic file and INDEX.md in the same PR, and update INDEX.md totals
+- If a playtest finding wasn't covered by the acceptance criteria, add it to the story's acceptance criteria and note "story gap" in Why
+
 ## Baseline note
 
 This file is deliberately bare: no hooks and no extra skills for the first four stories (DH-001, DH-002, DH-003 and DH-004, including pinch-zoom, about 10 estimated runs), so their run counts show what the agent does unaided. Verification skills and hooks come after these four.
