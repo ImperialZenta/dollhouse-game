@@ -16,7 +16,7 @@ The project, and the overall cutaway frame and stacked levels the whole game sit
 | **I want** | to open the game in Chrome on my Android tablet over home Wi-Fi |
 | **So that** | I can try every new build in my hands |
 
-**Parent:** F-01.01 · **Priority:** Must · **State:** Testing · **Estimate:** 2 · **Depends on:** none
+**Parent:** F-01.01 · **Priority:** Must · **State:** Done · **Estimate:** 2 · **Depends on:** none
 
 **Estimate reason:** Low ambiguity, one system (tooling), familiar pattern, no feel, build and lint checks run automatically.
 

@@ -4,7 +4,7 @@ One row per Ready story, pre-filled at first commit with the estimate frozen the
 
 | Story | Estimate (frozen at Ready) | Actual runs | Gap | Retries / rework rounds | Andrew’s time (min) | Cursor cost ($) | Cycle time (hours) | PR | Why (for big gaps) |
 |---|---|---|---|---|---|---|---|---|---|
-| DH-001 | 2 | 1 | -1 | | | | | https://github.com/ImperialZenta/dollhouse-game/pull/3 | |
+| DH-001 | 2 | 1 | -1 | 0 | 10 | $0.35 list / $0.00 charged | ~0.6 | https://github.com/ImperialZenta/dollhouse-game/pull/3 | Came in under estimate: project setup was simpler than estimated; first calibration point for 2-run setup stories. Build cost not captured because the run was a Project thread. |
 | DH-002 | 2 | | | | | | | | |
 | DH-003 | 3 | | | | | | | | |
 | DH-004 | 3 | | | | | | | | |
@@ -33,6 +33,11 @@ One row per Ready story, pre-filled at first commit with the estimate frozen the
 | DH-031 | 2 | | | | | | | | |
 | DH-032 | 1 | | | | | | | | |
 | DH-033 | 1 | | | | | | | | |
+
+Notes:
+
+- DH-001 Cursor cost: build thread not captured — Cursor Project threads aren't exposed by the Cloud Agents API. The column is coordinator overhead only: $0.35 list cost (2 runs, 403,072 tokens), $0.00 charged (within plan).
+- DH-001 cycle time ~0.6 hours: In Progress ~5:24 PM to playtest pass ~6:00 PM, America/Vancouver, 2026-11-28.
 
 Who fills what:
 
