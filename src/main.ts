@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { StageScene } from './scenes/StageScene';
+import { installSidewaysPlay } from './stage/sidewaysPlay';
 
 function keepPageGesturesOffTheGame(): void {
   const game = document.querySelector('#game');
@@ -39,6 +40,8 @@ const game = new Phaser.Game({
   },
   scene: [StageScene],
 });
+
+installSidewaysPlay(game);
 
 if (new URLSearchParams(window.location.search).has('stageHook')) {
   void import('./dev/stageProbe').then(({ installStageProbe }) => {

@@ -37,6 +37,7 @@ import {
   zoomLimits,
   type ZoomLimits,
 } from '../house/zoom'
+import { isUpright } from '../stage/sideways'
 
 const FRAME_COLOUR = 0x6e5340
 const ROOF_COLOUR = 0x7d5a40
@@ -99,6 +100,8 @@ export class StageScene extends Phaser.Scene {
   private tapHighlight: Phaser.GameObjects.Rectangle | null = null
   private highlightStartedAt = -1
 
+  private heldView: { scrollX: number; scrollY: number; zoom: number } | null = null
+
   constructor() {
     super('stage')
   }
@@ -108,7 +111,9 @@ export class StageScene extends Phaser.Scene {
     this.uiCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height)
     this.uiCamera.setZoom(1)
     this.uiCamera.setScroll(0, 0)
-    this.drawHouse()
+    if (!isUpright(window.innerWidth, window.innerHeight)) {
+      this.drawHouse()
+    }
     this.scale.on('resize', this.onResize)
     this.input.on('pointerdown', this.onPointerDown)
     this.input.on('pointermove', this.onPointerMove)
@@ -170,12 +175,49 @@ export class StageScene extends Phaser.Scene {
   }
 
   private onResize = (): void => {
+    // A portrait-sized scale is the upright tablet, or the resize event that
+    // arrives before the canvas has caught up. Keep the landscape camera.
+    if (isUpright(window.innerWidth, window.innerHeight) || isUpright(this.scale.width, this.scale.height)) {
+      this.holdLandscapeView()
+      return
+    }
+
+    const held = this.heldView
+    this.heldView = null
     this.rememberFocus()
     this.stopGestures()
     this.glide = null
     this.uiCamera?.setZoom(1)
     this.uiCamera?.setScroll(0, 0)
     this.drawHouse()
+    this.restoreLandscapeView(held)
+  }
+
+  private holdLandscapeView(): void {
+    if (this.heldView || !this.placement) {
+      return
+    }
+
+    this.heldView = {
+      scrollX: this.cameras.main.scrollX,
+      scrollY: this.cameras.main.scrollY,
+      zoom: this.cameras.main.zoom || 1,
+    }
+  }
+
+  private restoreLandscapeView(held: { scrollX: number; scrollY: number; zoom: number } | null): void {
+    if (!held) {
+      return
+    }
+
+    this.cameras.main.setZoom(clampZoom(held.zoom, this.zoomLimit))
+    this.refreshBounds()
+    if (!this.boundsX || !this.boundsY) {
+      return
+    }
+
+    this.cameras.main.scrollX = clampScroll(held.scrollX, this.boundsX)
+    this.cameras.main.scrollY = clampScroll(held.scrollY, this.boundsY)
   }
 
   private onShutdown = (): void => {
@@ -676,13 +718,14 @@ export class StageScene extends Phaser.Scene {
   }
 
   /** Read-only camera snapshot for the dev stage hook. Gameplay does not call this. */
-  readCamera(): { scrollX: number; scrollY: number; zoom: number; locked: boolean; gliding: boolean } {
+  readCamera(): { scrollX: number; scrollY: number; zoom: number; locked: boolean; gliding: boolean; paused: boolean } {
     return {
       scrollX: this.cameras.main.scrollX,
       scrollY: this.cameras.main.scrollY,
       zoom: this.cameras.main.zoom,
       locked: this.heldRoomId !== null,
       gliding: this.glide !== null,
+      paused: this.scene.isPaused() === true,
     }
   }
 

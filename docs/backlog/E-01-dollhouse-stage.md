@@ -229,9 +229,11 @@ Landscape-only play, fullscreen on Android Chrome, a kind prompt on iPad.
 | **I want** | the game to fill the tablet and ask me to hold it sideways |
 | **So that** | I always see the house the right way round |
 
-**Parent:** F-01.03 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-001
+**Parent:** F-01.03 · **Priority:** Must · **State:** Done · **Estimate:** 3 · **Depends on:** DH-001
 
 **Estimate reason:** Low ambiguity, but fullscreen and orientation APIs are new and behave differently per device, and they need a real tablet to check.
+
+**Playtest note:** Andrew playtested sideways fullscreen on the Android tablet and it passed. He saw the turn-the-tablet message when upright, the dollhouse stayed locked in frame, scrolling and pinch zoom worked, and the room lock feature worked. His 10 minutes was the playtest.
 
 ```gherkin
 Feature: DH-006 Play sideways in fullscreen

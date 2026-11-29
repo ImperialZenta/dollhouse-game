@@ -4,9 +4,9 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, and that is not blocked by a pending Foundational decision (FD-05 does not block).
 
-Draft: 4 · Ready: 24 · In Progress: 0 · Testing: 0 · Done: 6 · Estimated runs: 96
+Draft: 4 · Ready: 23 · In Progress: 0 · Testing: 0 · Done: 7 · Estimated runs: 96
 
-Running total (DH-001 to DH-005 and DH-034): 18 runs estimated, 6 actual, $31.45 list, 140 minutes of Andrew's time.
+Running total (DH-001 to DH-006 and DH-034): 21 runs estimated, 7 actual, $38.48 list, 150 minutes of Andrew's time.
 
 ## Foundational decisions
 
@@ -77,7 +77,7 @@ Render the dollhouse so the stage is set and players can explore it.
 | DH-004 | Pinch to zoom in and out | F-01.02 | Must | Done | 3 | DH-003 |
 | DH-005 | Hold a room in frame | F-01.02 | Must | Done | 3 | DH-003, DH-004 |
 | **F-01.03** | **Sideways tablet play** | E-01 | | | 3 | |
-| DH-006 | Play sideways in fullscreen | F-01.03 | Must | Ready | 3 | DH-001 |
+| DH-006 | Play sideways in fullscreen | F-01.03 | Must | Done | 3 | DH-001 |
 | **F-01.04** | **Committed checks** | E-01 | | | 5 | |
 | DH-034 | Committed test harness (unit + touch smoke) | F-01.04 | Must | Done | 5 | DH-005 |
 

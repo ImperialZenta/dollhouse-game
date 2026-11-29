@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { drag, pinch, tap } from './touch'
+import { tapToPlay } from './tapToPlay'
 
 interface Camera {
   scrollX: number
@@ -38,6 +39,7 @@ test('drag, flick, pinch, lock, and a drag while locked', async ({ page }) => {
     const camera = stage?.read()
     return camera !== null && camera !== undefined && camera.zoom > 0
   })
+  await tapToPlay(page)
 
   const view = page.viewportSize()
   if (!view) {
