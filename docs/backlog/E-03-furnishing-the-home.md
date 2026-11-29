@@ -1,0 +1,326 @@
+# E-03 — Furnishing the Home
+
+Let the child arrange and recolour furniture so the house feels like theirs.
+
+Back to [INDEX](INDEX.md) · [CONVENTIONS](CONVENTIONS.md)
+
+## F-03.01 — Placing furniture
+
+Browse, place, move and put away about a dozen pieces.
+
+### DH-011 — Browse furniture in a tray
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to open a tray showing the furniture I can use |
+| **So that** | I can pick things for my house |
+
+**Parent:** F-03.01 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-002
+
+**Estimate reason:** Low ambiguity, one UI panel plus data, low novelty, little feel, the data check is automatic.
+
+**Note:** items.json holds about 12 pieces: bed, table, chair, sofa, lamp, bookshelf, stove, fridge, rug, plant, wardrobe, desk. Each has a name, size, default colour and taste tags such as cozy, kitchen, books, sittable.
+
+```gherkin
+Feature: DH-011 Browse furniture in a tray
+
+  Scenario: Open the tray
+    Given the house is on screen
+    When I tap the furniture button (at least 64 CSS px)
+    Then a tray opens showing 12 pieces from src/data/items.json, each with a grey-box picture and a name
+    And the house stays where it was
+
+  Scenario: Browse the tray
+    Given the tray is open
+    When I swipe along it
+    Then it scrolls so every piece can be reached
+    And every piece is at least 64 CSS px across
+
+  Scenario: Close the tray
+    Given the tray is open
+    When I tap the furniture button or the close button
+    Then the tray closes
+
+  Scenario: New pieces come from data
+    Given the tray is working
+    When I add a piece to src/data/items.json and reload
+    Then the new piece appears in the tray with no code edit
+```
+
+---
+
+### DH-012 — Place furniture in a room
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to drag a piece of furniture from the tray into a room |
+| **So that** | I can furnish my house |
+
+**Parent:** F-03.01 · **Priority:** Must · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-011, DH-003
+
+**Estimate reason:** Medium ambiguity (what fits where), input plus placement rules, dragging an item conflicts with the camera, feel-heavy.
+
+**Note:** Furniture stands on the floor and pieces cannot overlap.
+
+#### Open questions
+
+- [ ] Should the tray give unlimited copies of each piece, or only one of each? Default if unanswered: unlimited copies.
+
+```gherkin
+Feature: DH-012 Place furniture in a room
+
+  Scenario: Drag from the tray
+    Given the tray is open
+    When I drag a piece over a room
+    Then a ghost of the piece follows my finger
+    And the ghost shows whether the spot fits
+
+  Scenario: Drop on a free spot
+    Given the ghost is over empty floor in a room
+    When I lift my finger
+    Then the piece stands on that room’s floor
+    And the tray stays open
+
+  Scenario: Drop on a bad spot
+    Given the ghost is over another piece or off the floor
+    When I lift my finger
+    Then the piece slides back to the tray with a soft bounce
+    And no error message appears
+
+  Scenario: The camera stays put
+    Given I am dragging a piece
+    When I drag near the edge of the screen
+    Then the view does not scroll or zoom
+```
+
+---
+
+### DH-013 — Move a piece of furniture
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to pick up a piece and set it down somewhere else |
+| **So that** | I can try different arrangements |
+
+**Parent:** F-03.01 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-012
+
+**Estimate reason:** Medium ambiguity (drag on a piece versus drag to scroll), input plus placement, high feel, hard to check automatically.
+
+```gherkin
+Feature: DH-013 Move a piece of furniture
+
+  Scenario: Pick it up
+    Given a piece is standing in a room
+    When I press on it and drag
+    Then it lifts slightly with a shadow and follows my finger
+    And the view does not scroll
+
+  Scenario: Set it down
+    Given I am dragging a placed piece over a free floor spot, in any room
+    When I lift my finger
+    Then the piece settles on the floor of the room under my finger
+
+  Scenario: Bad spot
+    Given I am dragging a placed piece over a bad spot
+    When I lift my finger
+    Then it slides back to where it was
+
+  Scenario: Empty space still scrolls
+    Given the house is on screen
+    When I drag starting on empty space
+    Then the view scrolls and no piece moves
+```
+
+---
+
+### DH-014 — Put furniture away
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to put a piece back in the tray |
+| **So that** | I can tidy up or change my mind |
+
+**Parent:** F-03.01 · **Priority:** Must · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-012
+
+**Estimate reason:** Low ambiguity, a small pop-up that DH-015 and DH-016 reuse, low novelty, low feel, partly automatic.
+
+**Note:** Tapping a placed piece opens a small pop-up beside it. This story adds its Put away button; DH-015 adds colours and DH-016 adds Sit.
+
+```gherkin
+Feature: DH-014 Put furniture away
+
+  Scenario: Open the pop-up
+    Given a piece is standing in a room
+    When I tap it
+    Then a ring shows it is selected
+    And a small pop-up appears beside it with a Put away button at least 48 CSS px
+
+  Scenario: Put it away
+    Given the pop-up is open
+    When I tap Put away
+    Then the piece disappears from the room
+    And it can be placed again from the tray
+
+  Scenario: Close the pop-up
+    Given the pop-up is open
+    When I tap empty space
+    Then the pop-up and ring go away
+```
+
+---
+
+## F-03.02 — Colour tint
+
+Tint any piece from a small palette.
+
+### DH-015 — Change a piece’s colour
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to pick a new colour for a piece of furniture |
+| **So that** | my house looks the way I imagine it |
+
+**Parent:** F-03.02 · **Priority:** Must · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-014
+
+**Estimate reason:** Low ambiguity, tinting plus a swatch row, low novelty, small amount of feel, tint values are checkable.
+
+```gherkin
+Feature: DH-015 Change a piece’s colour
+
+  Scenario: Swatches
+    Given the pop-up for a piece is open
+    When I look at the pop-up
+    Then a row of eight colour swatches is shown
+    And every swatch is at least 48 CSS px
+
+  Scenario: Tint a piece
+    Given the swatches are showing
+    When I tap a swatch
+    Then the piece takes that colour straight away
+    And its shape and outline stay the same
+
+  Scenario: Colour stays
+    Given I have tinted a piece
+    When I tap empty space
+    Then the pop-up closes and the new colour stays
+```
+
+---
+
+## F-03.03 — Free role-play
+
+The doll can sit down and just play.
+
+### DH-016 — My doll sits on furniture
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | my doll to sit on a chair, sofa or bed |
+| **So that** | I can act out a quiet moment in the house |
+
+**Parent:** F-03.03 · **Priority:** Should · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-008, DH-014
+
+**Estimate reason:** Medium ambiguity (what counts as sittable), doll plus furniture plus state, low novelty, medium feel, hard to check automatically.
+
+```gherkin
+Feature: DH-016 My doll sits on furniture
+
+  Scenario: Sit down
+    Given a chair, sofa or bed is in a room
+    When I tap it and tap Sit in the pop-up
+    Then my doll walks to it and sits, facing the front of the room
+
+  Scenario: Stand up
+    Given my doll is sitting
+    When I tap a floor spot
+    Then she stands and walks there
+
+  Scenario: Furniture goes away
+    Given my doll is sitting on a piece
+    When I put that piece away
+    Then she stands up beside where it was
+    And she never floats in the air
+```
+
+---
+
+## F-03.04 — Take a bed apart (stretch)
+
+Optional stretch: take one bed apart into parts and put it back together.
+
+### DH-017 — Take the bed apart
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to take a bed apart into legs, frame, mattress and covers |
+| **So that** | I can see how furniture is made and move the parts |
+
+**Parent:** F-03.04 · **Priority:** Could · **State:** Draft · **Estimate:** 5 · **Depends on:** DH-012
+
+**Estimate reason:** High ambiguity (how it starts, how the parts look), new behaviour, several systems; Draft until the design is settled.
+
+**Note:** Optional stretch from the alpha scope.
+
+#### Open questions
+
+- [ ] Keep this optional bed take-apart stretch in the alpha as Draft, or drop it from the alpha? Default if unanswered: keep it as Draft at the end of the list.
+- [ ] How is disassembly started, and does the doll do it? Default if unanswered: the child taps Take apart in the piece pop-up; the doll does not perform the action.
+
+```gherkin
+Feature: DH-017 Take the bed apart
+
+  Scenario: Take it apart
+    Given a bed is standing in a room
+    When I tap it and tap Take apart in the pop-up
+    Then it separates into four named parts: legs, frame, mattress and covers
+    And the parts rest on the floor as separate pieces
+
+  Scenario: Move a part
+    Given the parts are on the floor
+    When I drag one
+    Then it moves like any other piece of furniture, including into another room
+```
+
+---
+
+### DH-018 — Put the bed back together
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to put the bed parts back together in another room |
+| **So that** | I can move a whole bed by taking it apart |
+
+**Parent:** F-03.04 · **Priority:** Could · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-013, DH-017
+
+**Estimate reason:** High ambiguity (how parts join), builds on DH-017, one new interaction; Draft until DH-017 is designed.
+
+**Note:** Optional stretch from the alpha scope. Stays Draft until DH-017 is designed.
+
+#### Open questions
+
+- [ ] Keep this optional bed reassembly stretch in the alpha as Draft, or drop it together with DH-017? Default if unanswered: keep it as Draft if DH-017 is kept, otherwise drop it.
+
+```gherkin
+Feature: DH-018 Put the bed back together
+
+  Scenario: Build the bed
+    Given all four parts are in one room
+    When I tap Build bed, which appears beside them
+    Then the parts join into one bed standing in that room
+
+  Scenario: Parts missing
+    Given only some of the parts are in the room
+    When I look at the room
+    Then no Build bed button appears
+    And a hint names the missing parts
+```
+
+---

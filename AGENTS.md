@@ -1,0 +1,60 @@
+# Agent guide — Dollhouse Game
+
+A cozy kids’ tablet dollhouse game for ages 5–10, played sideways (landscape only). Read docs/01-game-concept.md for intent, docs/02-alpha-scope.md for what is in scope and docs/03-tech-brief.md for tech detail. Build only what the story asks for. Anything outside the alpha scope is not built.
+
+## Stack
+
+- Phaser 4, TypeScript (strict) and Vite. Web build only.
+- Game content lives in JSON under src/data/ (items, visitors, rooms, upgrades). Add content by editing JSON, not code.
+- No accounts, no analytics, no network calls for gameplay, no personal data. Progress is saved on the device only.
+- Grey-box visuals only: coloured rectangles and simple shapes. No production art or audio.
+
+## Run it on a computer and on the Android tablet
+
+1. Install Node (the version is in the README), then run `npm install`.
+2. Run `npm run dev -- --host`. It prints a network address such as http://192.168.1.20:5173.
+3. On the Android tablet, open that address in Chrome (same Wi-Fi). Android Chrome is the main test device. Check iPad Safari only when a story says so.
+4. For a production-style check run `npm run build` then `npm run preview -- --host`.
+
+The README is created by DH-001 and is the source of truth for the exact commands.
+
+## How to pick work
+
+1. Open docs/backlog/INDEX.md. It is the registry of epics, features and stories.
+2. Check the limits: In Progress must be 0 and Testing must hold fewer than 2 stories. If not, stop and say which limit stopped you.
+3. Take the first Ready story in INDEX.md order whose Depends on stories are all Done, and that is not blocked by a pending Foundational decision in INDEX.md (FD-05 does not block). Testing is not Done. Take exactly one story.
+4. Read the story, its open questions and its acceptance criteria in its epic file under docs/backlog/. If a minor open question has a stated default, use that default. Do not invent answers to foundational decisions or to questions without a default. Do not invent new features.
+
+## State rules
+
+Draft, Ready, In Progress, Testing, Done.
+
+- Never build a Draft story.
+- You may move Ready to In Progress when you start, and In Progress to Testing when the PR is open and your own checks pass.
+- Do not move a story to In Progress if it is touched by a pending Foundational decision in INDEX.md, except FD-05.
+- NEVER mark a story Done. Only Andrew does that, after playing it on the Android tablet.
+- If Andrew sends a story back, move it from Testing to In Progress and carry on.
+- WIP limits: In Progress 1, Testing 2.
+
+## Update status in the same PR
+
+Any status change updates the story in its epic file, its row in docs/backlog/INDEX.md and its row in docs/backlog/TRACKING.md, in the same PR as the code.
+
+## Log runs
+
+- TRACKING.md has one row per story. Add 1 to Runs for the first working pass and for every follow-up prompt or rework round. Add the PR link.
+- Do not edit Estimate, Andrew’s time, Cursor cost or the final rework count. Andrew fills those in at Done.
+
+## Working rules
+
+- Keep the game playable after every PR: small PRs, always a runnable build.
+- Landscape only. Touch targets at least 48 CSS px, 64 for main buttons. Dragging empty space scrolls the view; dragging a piece moves the piece.
+- Never rename or renumber an ID.
+
+## Finish every run with
+
+The story ID, its new state, the PR link, and three steps Andrew can follow on the tablet to check it.
+
+## Baseline note
+
+This file is deliberately bare: no hooks and no extra skills for the first four stories (DH-001, DH-002, DH-003 and DH-004, including pinch-zoom, about 10 estimated runs), so their run counts show what the agent does unaided. Verification skills and hooks come after these four.
