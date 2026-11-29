@@ -1,0 +1,255 @@
+# E-01 — The Dollhouse Stage
+
+Render the dollhouse so the stage is set and players can explore it.
+
+Back to [INDEX](INDEX.md) · [CONVENTIONS](CONVENTIONS.md)
+
+## F-01.01 — House frame and setting
+
+The project, and the overall cutaway frame and stacked levels the whole game sits inside.
+
+### DH-001 — Open the game on the tablet
+
+| | |
+|---|---|
+| **As a** | grown-up playtester |
+| **I want** | to open the game in Chrome on my Android tablet over home Wi-Fi |
+| **So that** | I can try every new build in my hands |
+
+**Parent:** F-01.01 · **Priority:** Must · **State:** Ready · **Estimate:** 2 · **Depends on:** none
+
+**Estimate reason:** Low ambiguity, one system (tooling), familiar pattern, no feel, build and lint checks run automatically.
+
+```gherkin
+Feature: DH-001 Open the game on the tablet
+
+  Scenario: Run on a computer
+    Given a fresh checkout and the Node version named in the README
+    When I run the install and dev commands from the README
+    Then a dev server starts and prints a network address, not only localhost
+    And a full-screen grey-box stage with a placeholder title fills the browser window
+
+  Scenario: Open on the tablet
+    Given the tablet and the computer are on the same Wi-Fi
+    When I open that network address in Android Chrome
+    Then the stage fills the screen in landscape
+    And dragging or pinching on the stage does not scroll or zoom the web page itself
+
+  Scenario: Project shape
+    Given the repository after this story
+    When I look at the project files
+    Then it uses Phaser 4, strict TypeScript and Vite
+    And JSON game data has a home in src/data
+    And the production build command finishes with no errors
+```
+
+---
+
+### DH-002 — See the two-level cutaway house
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to look into a toy-style dollhouse with its front open |
+| **So that** | it feels like the real dollhouse I play with |
+
+**Parent:** F-01.01 · **Priority:** Must · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-001
+
+**Estimate reason:** Low ambiguity, one scene plus JSON data, a standard Phaser pattern, little feel, a screenshot check is partly automatic.
+
+**Note:** Confirmed (FD-02): three playable rooms (Living room and Kitchen downstairs, Bedroom upstairs) plus a dimmed, locked fourth slot for the Reading Nook, which DH-027 unlocks. The starting layout must leave space for that locked slot.
+
+```gherkin
+Feature: DH-002 See the two-level cutaway house
+
+  Scenario: The house appears
+    Given the game is open on the tablet in landscape
+    When it finishes loading
+    Then I see a side cutaway house with two levels stacked
+    And Living room and Kitchen are on the lower level and Bedroom is on the upper level, each a coloured rectangle showing its name
+    And the front of every room is open so I can see inside
+    And a dimmed, locked slot the size of a room sits beside the Bedroom, clearly not a playable room yet, reserved for the Reading Nook
+
+  Scenario: More house than screen
+    Given the starting view is showing
+    When I look at the edges of the screen
+    Then part of the house runs off the screen, so there is somewhere to scroll to
+
+  Scenario: Rooms come from data
+    Given src/data/rooms.json lists each playable room and the locked fourth slot, with name, level, size, colour and whether it is locked
+    When I change a playable room name and colour there and reload
+    Then the house shows the change with no code edit
+    And the locked Reading Nook slot is still reserved in the layout
+```
+
+---
+
+## F-01.02 — Zoom and room focus
+
+Pinch from the whole house into one room, and hold a room steady.
+
+### DH-003 — Scroll around the dollhouse
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to slide the view across the house with one finger |
+| **So that** | I can notice what is happening in another room and go look |
+
+**Parent:** F-01.02 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-002
+
+**Estimate reason:** Low ambiguity and one system (camera), but touch dragging fights the browser and the glide has to feel right; hard to check automatically.
+
+```gherkin
+Feature: DH-003 Scroll around the dollhouse
+
+  Scenario: Drag pans the view
+    Given the house is wider than the screen
+    When I drag one finger across empty space in the house
+    Then the view moves with my finger, the same distance
+    And the web page itself does not scroll or bounce
+
+  Scenario: The house has edges
+    Given I have scrolled to the far left or right
+    When I keep dragging in that direction
+    Then the view stops a little beyond the edge of the house
+    And I never see an empty void bigger than a quarter of a room
+
+  Scenario: A flick glides to a stop
+    Given I drag quickly and lift my finger
+    When my finger leaves the screen
+    Then the view glides for no more than half a second and stops
+```
+
+---
+
+### DH-004 — Pinch to zoom in and out
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to pinch to zoom from the whole house into one room |
+| **So that** | I can see the small details or the big picture |
+
+**Parent:** F-01.02 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-003
+
+**Estimate reason:** Low ambiguity, camera plus input, two-finger gestures are new to the codebase and conflict with browser zoom, feel-heavy, low automatic checking.
+
+```gherkin
+Feature: DH-004 Pinch to zoom in and out
+
+  Scenario: Zoom in
+    Given the house is on screen
+    When I pinch two fingers apart
+    Then the view zooms in toward the point between my fingers
+    And that point stays under my fingers while I pinch
+
+  Scenario: Zoom out to the whole house
+    Given I am zoomed in
+    When I pinch two fingers together
+    Then the view zooms out until the whole house is visible at once
+    And it does not zoom out further than that
+
+  Scenario: One room fills the screen
+    Given I keep pinching apart
+    When I reach the closest zoom
+    Then one room fills most of the screen height
+    And it does not zoom in further than that
+
+  Scenario: Scrolling still works
+    Given I have zoomed in
+    When I drag one finger
+    Then the view scrolls within the house edges
+    And the browser page does not zoom or scroll
+```
+
+---
+
+### DH-005 — Hold a room in frame
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to press a big lock button that keeps the view on one room |
+| **So that** | my small fingers can poke at things without the view drifting |
+
+**Parent:** F-01.02 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-003, DH-004
+
+**Estimate reason:** Medium ambiguity (which room is held), camera plus one button, little novelty, medium feel, hard to check automatically.
+
+**Note:** Assumption: the room nearest the middle of the screen is the one that is held.
+
+```gherkin
+Feature: DH-005 Hold a room in frame
+
+  Scenario: A big lock button
+    Given the house is on screen
+    When I look at the corners of the screen
+    Then a lock button at least 64 CSS px across is in a bottom corner a thumb can reach
+    And it shows an open padlock
+
+  Scenario: Lock a room
+    Given a room is nearest the middle of the screen
+    When I tap the lock button
+    Then the view glides so that room fills the screen
+    And the button shows a closed padlock
+    And dragging or pinching no longer moves or zooms the view
+
+  Scenario: Taps still work while locked
+    Given the view is locked
+    When I tap inside the room
+    Then the room shows a brief highlight so I can see the tap landed
+
+  Scenario: Unlock
+    Given the view is locked
+    When I tap the lock button again
+    Then drag and pinch work again
+    And the button shows an open padlock
+```
+
+---
+
+## F-01.03 — Sideways tablet play
+
+Landscape-only play, fullscreen on Android Chrome, a kind prompt on iPad.
+
+### DH-006 — Play sideways in fullscreen
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | the game to fill the tablet and ask me to hold it sideways |
+| **So that** | I always see the house the right way round |
+
+**Parent:** F-01.03 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-001
+
+**Estimate reason:** Low ambiguity, but fullscreen and orientation APIs are new and behave differently per device, and they need a real tablet to check.
+
+```gherkin
+Feature: DH-006 Play sideways in fullscreen
+
+  Scenario: Tap to play
+    Given Android Chrome opens the game in landscape
+    When I tap the big Tap to play button (at least 64 CSS px)
+    Then the game goes fullscreen and the address bar disappears
+    And the game asks the browser to lock landscape
+
+  Scenario: Please turn the tablet
+    Given the game is running
+    When I hold the tablet upright
+    Then a Please turn your tablet sideways message with a turning-tablet picture covers the game
+    And the game pauses behind it
+
+  Scenario: Back to play
+    Given the turn message is showing
+    When I turn the tablet sideways
+    Then the message goes away and the game carries on where it was
+
+  Scenario: iPad Safari
+    Given the game is open in Safari on an iPad, which cannot lock orientation
+    When I hold the iPad upright
+    Then the same turn message appears
+    And no portrait layout is ever shown
+```
+
+---

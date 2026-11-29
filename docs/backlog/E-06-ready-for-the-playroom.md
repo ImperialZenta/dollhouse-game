@@ -1,0 +1,202 @@
+# E-06 — Ready for the Playroom
+
+Save progress and make the alpha safe and simple to hand to a child.
+
+Back to [INDEX](INDEX.md) · [CONVENTIONS](CONVENTIONS.md)
+
+## F-06.01 — Saved progress
+
+The game saves on the device and picks up where the child left off.
+
+### DH-028 — Progress saves on this tablet
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | my house to be saved by itself |
+| **So that** | I do not lose what I made |
+
+**Parent:** F-06.01 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-013, DH-015, DH-027
+
+**Estimate reason:** Low ambiguity, one system but it touches every other system’s state, low feel, the save record is unit-testable.
+
+**Note:** Saving stays late (FD-01). Because earlier stories ship without a save layer, this story may need to retrofit persistence across them: doll looks and position, furniture type, room, spot and colour, fame, and the Reading Nook unlock.
+
+```gherkin
+Feature: DH-028 Progress saves on this tablet
+
+  Scenario: Saving
+    Given I have made my doll, placed and coloured furniture, earned fame and bought the room
+    When a change happens
+    Then one save record in the browser storage holds my doll’s looks and spot, each piece’s type, room, spot and colour, my fame, and the upgrade
+    And a small check mark flashes for a moment
+
+  Scenario: Nothing leaves the tablet
+    Given the game is saving
+    When I watch the browser network panel
+    Then no request is made when saving
+
+  Scenario: Storage not available
+    Given the browser will not allow saving
+    When I play
+    Then the game keeps working
+    And a gentle note says progress cannot be saved here, shown once
+```
+
+---
+
+### DH-029 — Pick up where I left off
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to come back to my house just as I left it |
+| **So that** | I can keep playing tomorrow |
+
+**Parent:** F-06.01 · **Priority:** Must · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-028
+
+**Estimate reason:** Low ambiguity, the reverse of DH-028, low novelty, no feel, unit-testable.
+
+```gherkin
+Feature: DH-029 Pick up where I left off
+
+  Scenario: Reload
+    Given I have a saved game
+    When I reload the page
+    Then the house shows the same furniture in the same places and colours, the same fame and the bought room
+    And my doll is in the same room wearing the same looks
+    And the Make your doll screen is not shown
+
+  Scenario: Old or damaged save
+    Given the save record is damaged
+    When I open the game
+    Then the game starts fresh without crashing
+
+  Scenario: Visitors
+    Given a visitor was in the house when I left
+    When I reload
+    Then she is not restored and the arrival countdown starts again
+```
+
+---
+
+### DH-030 — Start a new house
+
+| | |
+|---|---|
+| **As a** | grown-up playtester |
+| **I want** | to wipe the game and start again |
+| **So that** | I can playtest from the beginning |
+
+**Parent:** F-06.01 · **Priority:** Should · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-028
+
+**Estimate reason:** Low ambiguity, a menu plus a hold-to-confirm button, low novelty, small feel, the reset is checkable.
+
+```gherkin
+Feature: DH-030 Start a new house
+
+  Scenario: Hold to confirm
+    Given I have opened the menu from the gear button (at least 48 CSS px)
+    When I press and hold Start a new house for three seconds
+    Then the saved game is cleared
+    And the Make your doll screen appears with an empty house and 0 fame
+
+  Scenario: Let go early
+    Given I am holding the button
+    When I lift my finger before three seconds
+    Then nothing is cleared
+```
+
+---
+
+## F-06.02 — Playtest readiness
+
+Finger-friendly, private, and rebuildable from a clean install.
+
+### DH-031 — Comfortable for small fingers
+
+| | |
+|---|---|
+| **As a** | child aged 5 to 10 |
+| **I want** | every button to be easy to hit |
+| **So that** | I do not get frustrated |
+
+**Parent:** F-06.02 · **Priority:** Should · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-027, DH-030
+
+**Estimate reason:** Medium ambiguity (what counts as comfortable), touches every screen, low novelty, no new feel, a size check script is automatic.
+
+```gherkin
+Feature: DH-031 Comfortable for small fingers
+
+  Scenario: Sizes
+    Given every button, swatch, tray piece and pop-up button in the game
+    When a dev check lists the size of each
+    Then all are at least 48 by 48 CSS px
+    And the main buttons (lock, furniture, Grow my house, Done, Tap to play) are at least 64 by 64
+    And neighbouring buttons are at least 8 px apart
+
+  Scenario: A real child
+    Given a child aged 5 to 10 holds the tablet
+    When she plays for ten minutes
+    Then she can open the tray, place a piece and lock a room without help
+```
+
+---
+
+### DH-032 — Private by design
+
+| | |
+|---|---|
+| **As a** | parent |
+| **I want** | the game to collect nothing about my child |
+| **So that** | I can trust it |
+
+**Parent:** F-06.02 · **Priority:** Must · **State:** Ready · **Estimate:** 1 · **Depends on:** DH-001
+
+**Estimate reason:** Low ambiguity, a check rather than new behaviour, no novelty, no feel, fully automatic.
+
+```gherkin
+Feature: DH-032 Private by design
+
+  Scenario: No network use
+    Given the built game is running
+    When I play for five minutes with the browser network panel open
+    Then the only requests are for the game’s own files
+
+  Scenario: No tracking in the code
+    Given the source code
+    When I search it
+    Then there is no account, sign-in, analytics, advertising or third-party script
+    And the only data stored in the browser is the save record
+```
+
+---
+
+### DH-033 — Rebuild from a clean install
+
+| | |
+|---|---|
+| **As a** | grown-up playtester |
+| **I want** | to rebuild the game from nothing using only the README |
+| **So that** | the alpha can be tried on any computer |
+
+**Parent:** F-06.02 · **Priority:** Must · **State:** Ready · **Estimate:** 1 · **Depends on:** DH-031, DH-032
+
+**Estimate reason:** Low ambiguity, documentation checked by following it, no novelty, no feel, scriptable.
+
+```gherkin
+Feature: DH-033 Rebuild from a clean install
+
+  Scenario: Follow the README
+    Given a fresh clone on a computer with only Node installed
+    When I follow the README and nothing else
+    Then install, dev server, build, preview and opening it on the tablet all work with no undocumented step
+
+  Scenario: README contents
+    Given the README
+    When I read it
+    Then it names the Node version, how to open the game on Android over Wi-Fi, how to try iPad Safari and the Home Screen, and how to start fresh
+    And it ends with a checklist of the out-of-scope items from docs/02-alpha-scope.md for me to confirm none landed
+```
+
+---
