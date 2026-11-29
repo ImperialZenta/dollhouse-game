@@ -52,6 +52,7 @@ Any status change updates the story in its epic file, its row in docs/backlog/IN
 
 ## Working rules
 
+- Verify stories with npm test and npm run smoke; add tests for new behaviour instead of throwaway scripts in /tmp.
 - Keep the game playable after every PR: small PRs, always a runnable build.
 - Landscape only. Touch targets at least 48 CSS px, 64 for main buttons. Dragging empty space scrolls the view; dragging a piece moves the piece.
 - Never rename or renumber an ID.

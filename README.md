@@ -47,6 +47,17 @@ Or leave it and start on a different port, then open the Network address that co
 npm run dev -- --host --port 5174
 ```
 
+## Testing
+
+`npm test` runs the Vitest unit tests for scroll, zoom, room lock and the house layout.
+
+`npm run smoke` installs Playwright's Chromium browser if it is missing, builds the production site, serves it with `vite preview`, and runs one touch test: a drag, a flick, a pinch, a lock tap, and a drag while that room is locked. Screenshots are written to `artifacts/`, which git ignores.
+
+```bash
+npm test
+npm run smoke
+```
+
 ## Design docs
 
 - [Game concept](docs/01-game-concept.md)

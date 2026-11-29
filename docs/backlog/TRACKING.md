@@ -33,7 +33,7 @@ One row per Ready story, pre-filled at first commit with the estimate frozen the
 | DH-031 | 2 | | | | | | | | | |
 | DH-032 | 1 | | | | | | | | | |
 | DH-033 | 1 | | | | | | | | | |
-| DH-034 | 5 | | | | | | | | | |
+| DH-034 | 5 | 1 | -4 | 0 | 10 | $4.18 list / $0.00 charged | ~0.7 | https://github.com/ImperialZenta/dollhouse-game/pull/11 | bc-651bc530-ecbb-5cfd-9503-050cc769ae3b (build), bc-3e786a5f-da57-489f-9309-1a6daa26b102 (coordinator) | Came in under estimate (1 run vs 5). The scroll, zoom and room-lock rules were already pure functions in src/house, so the harness could cover them in one run. Andrew's 10 minutes was the Windows check of npm install, npm test and npm run smoke, and it passed. |
 
 Notes:
 
@@ -47,8 +47,11 @@ Notes:
 - DH-004 cycle time ~10.6 hours: In Progress 11:52 PM PT 2026-11-28 to playtest pass about 10:29 AM PT 2026-11-29. The PR opened at 12:18 AM and most of the cycle was overnight wait before the playtest.
 - DH-005 Cursor cost: build agent bc-d156d660 7,799,644 tokens, $4.67 list, across 2 API runs (an 18.7-min build plus a post-PR follow-up; internal API runs don't count as story runs); Project coordinator bc-3e786a5f from 10:46 to 11:09 AM PT 473,624 tokens, $0.36 list; total $5.03 list / $0.00 charged (within plan). Excluded: the 10:12 AM Project chat run and the 10:30 and 10:36 AM runs (unrelated).
 - DH-005 cycle time 0.4 hours: build started 10:50:23 AM PT, PR opened 11:08:22 AM PT, playtest reported 11:14 AM PT, 2026-11-29. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 11:14 AM PT.
+- DH-034 Cursor cost: build agent bc-651bc530 5,258,885 tokens, $3.30 list, across 3 API runs (Run 1 from 12:32:58 to 12:43:09 PM, $2.24, the build; Run 2 from 12:43:43 to 12:45:24 PM, $0.75, and Run 3 from 12:47:17 to 12:48:36 PM, $0.30, were the agent's own CI-watch follow-ups, self-fix commit 8240584 pinning CI to ubuntu-24.04 for Playwright 1.57, then confirming green; no human prompt, so they do not count as runs or rework, but they add to cost); Project coordinator bc-3e786a5f from 12:32:46 to 12:48:49 PM PT, 5 runs, 940,924 tokens, $0.88 list; total $4.18 list / $0.00 charged (within plan), 6,199,809 tokens. Andrew had to run npm install before the new scripts worked (new devDependencies Vitest and Playwright); the AGENTS.md test line added by this story applies to all later stories.
+- DH-034 cycle time 0.7 hours: build started 12:32:58 PM PT, PR opened 12:42:22 PM PT, Andrew's report 1:14 PM PT, 2026-11-29. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 1:14 PM PT.
 - Bare baseline (DH-001 to DH-004, FD-04): estimated 10 runs, actual 4. List cost $0.35 + $5.64 + $9.61 + $6.64 = $22.24 (DH-001's figure is coordinator-only). Andrew's time 10 + 30 + 60 + 20 = 120 min.
 - Running total (DH-001 to DH-005): estimated 13 runs, actual 5. List cost $0.35 + $5.64 + $9.61 + $6.64 + $5.03 = $27.27 (DH-001's figure is coordinator-only). Andrew's time 10 + 30 + 60 + 20 + 10 = 130 min.
+- Running total (DH-001 to DH-005 and DH-034): estimated 18 runs, actual 6. List cost $0.35 + $5.64 + $9.61 + $6.64 + $5.03 + $4.18 = $31.45 (DH-001's figure is coordinator-only). Andrew's time 10 + 30 + 60 + 20 + 10 + 10 = 140 min.
 
 Who fills what:
 

@@ -675,6 +675,17 @@ export class StageScene extends Phaser.Scene {
     this.lockButton = button
   }
 
+  /** Read-only camera snapshot for the dev stage hook. Gameplay does not call this. */
+  readCamera(): { scrollX: number; scrollY: number; zoom: number; locked: boolean; gliding: boolean } {
+    return {
+      scrollX: this.cameras.main.scrollX,
+      scrollY: this.cameras.main.scrollY,
+      zoom: this.cameras.main.zoom,
+      locked: this.heldRoomId !== null,
+      gliding: this.glide !== null,
+    }
+  }
+
   private routeCameras(): void {
     if (!this.uiCamera || !this.lockButton) {
       return
