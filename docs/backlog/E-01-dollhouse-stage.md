@@ -179,7 +179,7 @@ Feature: DH-004 Pinch to zoom in and out
 | **I want** | to press a big lock button that keeps the view on one room |
 | **So that** | my small fingers can poke at things without the view drifting |
 
-**Parent:** F-01.02 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-003, DH-004
+**Parent:** F-01.02 · **Priority:** Must · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-003, DH-004
 
 **Estimate reason:** Medium ambiguity (which room is held), camera plus one button, little novelty, medium feel, hard to check automatically.
 

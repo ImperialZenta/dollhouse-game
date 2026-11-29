@@ -20,6 +20,16 @@ import {
   type ScrollBounds,
 } from '../house/scroll'
 import {
+  FRAME_GLIDE_MS,
+  frameRoomOnScreen,
+  lockButtonRect,
+  pointInRect,
+  roomNearestMiddle,
+  screenCenterWorld,
+  TAP_HIGHLIGHT_MS,
+  TAP_SLOP_CSS_PX,
+} from '../house/roomLock'
+import {
   clampZoom,
   scrollKeepingWorldUnderScreen,
   worldUnderScreen,
@@ -58,6 +68,14 @@ interface GlideState {
   startedAt: number
   durationX: number
   durationY: number
+  fromZoom?: number
+  toZoom?: number
+}
+
+interface ScreenPress {
+  id: number
+  x: number
+  y: number
 }
 
 export class StageScene extends Phaser.Scene {
@@ -73,6 +91,13 @@ export class StageScene extends Phaser.Scene {
   private flickSamples: FlickSample[] = []
   private glide: GlideState | null = null
   private pinch: PinchGesture | null = null
+  private uiCamera: Phaser.Cameras.Scene2D.Camera | null = null
+  private lockButton: Phaser.GameObjects.Graphics | null = null
+  private heldRoomId: string | null = null
+  private buttonPress: ScreenPress | null = null
+  private roomPress: ScreenPress | null = null
+  private tapHighlight: Phaser.GameObjects.Rectangle | null = null
+  private highlightStartedAt = -1
 
   constructor() {
     super('stage')
@@ -80,6 +105,9 @@ export class StageScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('#d9d3c7')
+    this.uiCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height)
+    this.uiCamera.setZoom(1)
+    this.uiCamera.setScroll(0, 0)
     this.drawHouse()
     this.scale.on('resize', this.onResize)
     this.input.on('pointerdown', this.onPointerDown)
@@ -90,6 +118,11 @@ export class StageScene extends Phaser.Scene {
   }
 
   update(time: number): void {
+    this.updateGlide(time)
+    this.updateHighlight(time)
+  }
+
+  private updateGlide(time: number): void {
     if (!this.glide) {
       return
     }
@@ -101,18 +134,47 @@ export class StageScene extends Phaser.Scene {
     const elapsed = time - this.glide.startedAt
     const tx = this.glide.durationX <= 0 ? 1 : Math.min(1, elapsed / this.glide.durationX)
     const ty = this.glide.durationY <= 0 ? 1 : Math.min(1, elapsed / this.glide.durationY)
+    if (this.glide.fromZoom !== undefined && this.glide.toZoom !== undefined) {
+      const duration = Math.max(this.glide.durationX, this.glide.durationY)
+      const tz = duration <= 0 ? 1 : Math.min(1, elapsed / duration)
+      this.cameras.main.setZoom(this.glide.fromZoom + (this.glide.toZoom - this.glide.fromZoom) * easeOutCubic(tz))
+    }
     this.cameras.main.scrollX = this.glide.fromX + (this.glide.toX - this.glide.fromX) * easeOutCubic(tx)
     this.cameras.main.scrollY = this.glide.fromY + (this.glide.toY - this.glide.fromY) * easeOutCubic(ty)
     if (tx >= 1 && ty >= 1) {
+      if (this.glide.toZoom !== undefined) {
+        this.cameras.main.setZoom(this.glide.toZoom)
+      }
       this.cameras.main.scrollX = this.glide.toX
       this.cameras.main.scrollY = this.glide.toY
       this.glide = null
+      this.refreshBounds()
+    }
+  }
+
+  private updateHighlight(time: number): void {
+    if (!this.tapHighlight) {
+      return
+    }
+
+    if (this.highlightStartedAt < 0) {
+      this.highlightStartedAt = time
+    }
+
+    const t = Math.min(1, (time - this.highlightStartedAt) / TAP_HIGHLIGHT_MS)
+    this.tapHighlight.setAlpha(0.45 * (1 - t))
+    if (t >= 1) {
+      this.tapHighlight.destroy()
+      this.tapHighlight = null
     }
   }
 
   private onResize = (): void => {
     this.rememberFocus()
     this.stopGestures()
+    this.glide = null
+    this.uiCamera?.setZoom(1)
+    this.uiCamera?.setScroll(0, 0)
     this.drawHouse()
   }
 
@@ -126,6 +188,24 @@ export class StageScene extends Phaser.Scene {
 
   private onPointerDown = (pointer: Phaser.Input.Pointer): void => {
     if (!this.boundsX || !this.boundsY || pointer.button !== 0) {
+      return
+    }
+
+    if (this.pointOnLockButton(pointer) && this.pointersDown() === 1) {
+      this.draggingId = null
+      this.flickSamples = []
+      this.pinch = null
+      this.roomPress = null
+      this.buttonPress = { id: pointer.id, x: pointer.position.x, y: pointer.position.y }
+      return
+    }
+
+    if (this.heldRoomId) {
+      this.draggingId = null
+      this.flickSamples = []
+      this.pinch = null
+      this.buttonPress = null
+      this.roomPress = { id: pointer.id, x: pointer.position.x, y: pointer.position.y }
       return
     }
 
@@ -147,6 +227,14 @@ export class StageScene extends Phaser.Scene {
   }
 
   private onPointerMove = (pointer: Phaser.Input.Pointer): void => {
+    if (this.heldRoomId) {
+      return
+    }
+
+    if (this.buttonPress && !this.pinch) {
+      return
+    }
+
     if (this.pinch) {
       this.updatePinch()
       return
@@ -177,6 +265,23 @@ export class StageScene extends Phaser.Scene {
   }
 
   private onPointerUp = (pointer: Phaser.Input.Pointer): void => {
+    if (this.buttonPress && pointer.id === this.buttonPress.id) {
+      const press = this.buttonPress
+      this.buttonPress = null
+      if (pointerTravel(press, pointer) <= TAP_SLOP_CSS_PX) {
+        this.toggleRoomLock()
+      }
+      return
+    }
+
+    if (this.heldRoomId) {
+      if (this.roomPress && pointer.id === this.roomPress.id && pointerTravel(this.roomPress, pointer) <= TAP_SLOP_CSS_PX) {
+        this.highlightHeldRoom(pointer)
+      }
+      this.roomPress = null
+      return
+    }
+
     if (this.pinch) {
       if (!this.pinchPointers()) {
         this.pinch = null
@@ -221,6 +326,8 @@ export class StageScene extends Phaser.Scene {
   }
 
   private beginPinch(): void {
+    this.buttonPress = null
+    this.roomPress = null
     const down = this.downPointers()
     const first = down[0]
     const second = down[1]
@@ -292,6 +399,8 @@ export class StageScene extends Phaser.Scene {
   private stopGestures(): void {
     this.stopDragging()
     this.pinch = null
+    this.buttonPress = null
+    this.roomPress = null
   }
 
   private pointersDown(): number {
@@ -318,26 +427,41 @@ export class StageScene extends Phaser.Scene {
   }
 
   private drawHouse = (): void => {
+    this.tapHighlight = null
+    this.lockButton = null
     this.children.removeAll(true)
 
     try {
       const viewWidth = this.scale.width
-      const placement = placeHouse(layoutHouse(parseRooms(roomsJson)), viewWidth, this.scale.height)
+      const viewHeight = this.scale.height
+      const placement = placeHouse(layoutHouse(parseRooms(roomsJson)), viewWidth, viewHeight)
       this.placement = placement
       this.zoomLimit = zoomLimits(
         viewWidth,
-        this.scale.height,
+        viewHeight,
         placement.house.width,
         placement.house.height,
         tallestRoomHeight(placement),
       )
-      this.cameras.main.setZoom(clampZoom(this.cameras.main.zoom || 1, this.zoomLimit))
+      const held = placement.rooms.find((placed) => placed.room.id === this.heldRoomId)
+      if (this.heldRoomId && !held) {
+        this.heldRoomId = null
+      }
+      const frame = held ? frameRoomOnScreen(held.rect, viewWidth, viewHeight) : null
+      this.cameras.main.setZoom(frame ? frame.zoom : clampZoom(this.cameras.main.zoom || 1, this.zoomLimit))
       this.refreshBounds()
       this.drawFrame(placement)
       for (const placed of placement.rooms) {
         this.drawRoom(placed.room, placed.rect)
       }
-      this.applyFocus()
+      if (frame) {
+        this.cameras.main.scrollX = frame.scrollX
+        this.cameras.main.scrollY = frame.scrollY
+      } else {
+        this.applyFocus()
+      }
+      this.drawLockButton()
+      this.routeCameras()
     } catch (error) {
       this.placement = null
       this.boundsX = null
@@ -471,6 +595,130 @@ export class StageScene extends Phaser.Scene {
     lock.fillStyle(0xe4d3b8, 1)
     lock.fillCircle(x, y + bodyHeight * 0.42, Math.max(3, size * 0.08))
   }
+
+  private toggleRoomLock(): void {
+    this.pinch = null
+    this.draggingId = null
+    this.flickSamples = []
+    this.roomPress = null
+    if (this.heldRoomId) {
+      this.heldRoomId = null
+      this.glide = null
+      this.refreshBounds()
+      this.drawLockButton()
+      this.routeCameras()
+      return
+    }
+
+    if (!this.placement) {
+      return
+    }
+
+    const center = screenCenterWorld(this.cameras.main.scrollX, this.cameras.main.scrollY, this.scale.width, this.scale.height)
+    const nearest = roomNearestMiddle(this.placement.rooms, center.x, center.y)
+    if (!nearest) {
+      return
+    }
+
+    this.heldRoomId = nearest.room.id
+    const frame = frameRoomOnScreen(nearest.rect, this.scale.width, this.scale.height)
+    this.glide = {
+      fromX: this.cameras.main.scrollX,
+      fromY: this.cameras.main.scrollY,
+      toX: frame.scrollX,
+      toY: frame.scrollY,
+      fromZoom: this.cameras.main.zoom || 1,
+      toZoom: frame.zoom,
+      startedAt: -1,
+      durationX: FRAME_GLIDE_MS,
+      durationY: FRAME_GLIDE_MS,
+    }
+    this.drawLockButton()
+    this.routeCameras()
+  }
+
+  private highlightHeldRoom(pointer: Phaser.Input.Pointer): void {
+    const held = this.placement?.rooms.find((placed) => placed.room.id === this.heldRoomId)
+    if (!held) {
+      return
+    }
+
+    const zoom = this.cameras.main.zoom || 1
+    const worldX = worldUnderScreen(this.cameras.main.scrollX, pointer.position.x, this.scale.width, zoom)
+    const worldY = worldUnderScreen(this.cameras.main.scrollY, pointer.position.y, this.scale.height, zoom)
+    if (!pointInRect(worldX, worldY, held.rect)) {
+      return
+    }
+
+    this.tapHighlight?.destroy()
+    this.tapHighlight = this.add
+      .rectangle(held.rect.x, held.rect.y, held.rect.width, held.rect.height, 0xfff4d2, 1)
+      .setOrigin(0, 0)
+      .setAlpha(0.45)
+    this.highlightStartedAt = -1
+    this.uiCamera?.ignore(this.tapHighlight)
+  }
+
+  private pointOnLockButton(pointer: Phaser.Input.Pointer): boolean {
+    return pointInRect(pointer.position.x, pointer.position.y, lockButtonRect(this.scale.width, this.scale.height))
+  }
+
+  private drawLockButton(): void {
+    this.lockButton?.destroy()
+    const rect = lockButtonRect(this.scale.width, this.scale.height)
+    const button = this.add.graphics()
+    button.fillStyle(0xf7f1e6, 1)
+    button.fillRoundedRect(rect.x, rect.y, rect.width, rect.height, 18)
+    button.lineStyle(4, 0x3f3a34, 1)
+    button.strokeRoundedRect(rect.x, rect.y, rect.width, rect.height, 18)
+    paintPadlock(button, rect.x + rect.width / 2, rect.y + rect.height / 2, rect.width * 0.5, this.heldRoomId !== null)
+    this.lockButton = button
+  }
+
+  private routeCameras(): void {
+    if (!this.uiCamera || !this.lockButton) {
+      return
+    }
+
+    const world: Phaser.GameObjects.GameObject[] = []
+    for (const child of this.children.list) {
+      if (child === this.lockButton) {
+        this.cameras.main.ignore(child)
+      } else {
+        world.push(child)
+      }
+    }
+    this.uiCamera.ignore(world)
+  }
+}
+
+function pointerTravel(press: ScreenPress, pointer: Phaser.Input.Pointer): number {
+  return Math.hypot(pointer.position.x - press.x, pointer.position.y - press.y)
+}
+
+function paintPadlock(lock: Phaser.GameObjects.Graphics, x: number, y: number, size: number, closed: boolean): void {
+  const bodyWidth = size * 0.72
+  const bodyHeight = size * 0.46
+  const shackle = size * 0.26
+  const bodyTop = y + (closed ? size * 0.02 : size * 0.08)
+  lock.fillStyle(0x3f3a34, 1)
+  lock.fillRoundedRect(x - bodyWidth / 2, bodyTop, bodyWidth, bodyHeight, Math.max(4, size * 0.1))
+  lock.lineStyle(Math.max(5, size * 0.12), 0x3f3a34, 1)
+  lock.beginPath()
+  if (closed) {
+    lock.moveTo(x - shackle, bodyTop)
+    lock.lineTo(x - shackle, bodyTop - shackle)
+    lock.arc(x, bodyTop - shackle, shackle, Math.PI, 0, false)
+    lock.lineTo(x + shackle, bodyTop)
+  } else {
+    const archY = bodyTop - shackle - size * 0.18
+    lock.moveTo(x - shackle, bodyTop - size * 0.08)
+    lock.lineTo(x - shackle, archY)
+    lock.arc(x, archY, shackle, Math.PI, -0.55, false)
+  }
+  lock.strokePath()
+  lock.fillStyle(0xf7f1e6, 1)
+  lock.fillCircle(x, bodyTop + bodyHeight * 0.52, Math.max(3, size * 0.07))
 }
 
 function fingerVelocity(samples: readonly FlickSample[], now: number, axis: 'x' | 'y'): number {
