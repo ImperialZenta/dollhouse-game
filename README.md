@@ -24,6 +24,29 @@ npm run preview -- --host
 
 `npm run lint` is a strict TypeScript check. `npm run build` runs that check, then writes the static site to `dist/`.
 
+### Troubleshooting
+
+If the tablet shows an older house, pull the latest code and install again, then start the dev server:
+
+```bash
+git pull
+npm install
+npm run dev -- --host
+```
+
+If the dev server says port 5173 is already in use, a previous Vite process is still holding it. The config sets `strictPort`, so Vite will not switch ports on its own. Find that process and stop it:
+
+```bash
+lsof -nP -iTCP:5173 -sTCP:LISTEN
+kill <pid>
+```
+
+Or leave it and start on a different port, then open the Network address that command prints:
+
+```bash
+npm run dev -- --host --port 5174
+```
+
 ## Design docs
 
 - [Game concept](docs/01-game-concept.md)
