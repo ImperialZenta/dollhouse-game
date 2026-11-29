@@ -274,11 +274,13 @@ Automatic proof that scroll, zoom and room lock still work, so later stories are
 | **I want** | every build to prove scroll, zoom and room lock still work automatically |
 | **So that** | agents stop building throwaway checks and regressions are caught before my tablet playtest |
 
-**Parent:** F-01.04 · **Priority:** Must · **State:** Testing · **Estimate:** 5 · **Depends on:** DH-005
+**Parent:** F-01.04 · **Priority:** Must · **State:** Done · **Estimate:** 5 · **Depends on:** DH-005
 
 **Estimate reason:** The prompt settles the tools and the gestures, but Vitest, Playwright and a CI browser are all new, across unit tests, a touch smoke, a dev-only hook, CI and docs, with little feel and the green run as the check.
 
 **Note:** No epic covers tooling or quality. This story sits in E-01, beside the camera behaviour it guards (DH-003 to DH-005). It is its own feature so it stays out of the player-facing zoom stories. It is listed after DH-006, so the pull rule still takes DH-006 first.
+
+**Playtest note:** Andrew ran npm install, npm test and npm run smoke locally on Windows and they passed. CI was green. His 10 minutes was that check.
 
 ```gherkin
 Feature: DH-034 Committed test harness (unit + touch smoke)
