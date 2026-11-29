@@ -2,7 +2,7 @@
 
 A cozy landscape tablet dollhouse for children ages 5–10, where a child designs a house, dresses a doll, and welcomes visitors without timers, ads, or pressure.
 
-This is the grey-box alpha. The first screen is a full-window stage with a placeholder title. Game content JSON lives in `src/data/`.
+This is the grey-box alpha. The screen shows a two-level cutaway house: Living room and Kitchen downstairs, Bedroom upstairs, and a dimmed locked Reading Nook beside the Bedroom. The house is wider than the screen. Room names, colours, sizes and which slot is locked come from `src/data/rooms.json`.
 
 ## Run it
 

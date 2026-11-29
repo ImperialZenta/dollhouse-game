@@ -53,11 +53,13 @@ Feature: DH-001 Open the game on the tablet
 | **I want** | to look into a toy-style dollhouse with its front open |
 | **So that** | it feels like the real dollhouse I play with |
 
-**Parent:** F-01.01 · **Priority:** Must · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-001
+**Parent:** F-01.01 · **Priority:** Must · **State:** Done · **Estimate:** 2 · **Depends on:** DH-001
 
 **Estimate reason:** Low ambiguity, one scene plus JSON data, a standard Phaser pattern, little feel, a screenshot check is partly automatic.
 
 **Note:** Confirmed (FD-02): three playable rooms (Living room and Kitchen downstairs, Bedroom upstairs) plus a dimmed, locked fourth slot for the Reading Nook, which DH-027 unlocks. The starting layout must leave space for that locked slot.
+
+**Playtest note (story gap):** Local dev-server setup follows the [README](../../README.md) Run it section (Node version, `npm install`, `npm run dev -- --host`). No extra setup tooling.
 
 ```gherkin
 Feature: DH-002 See the two-level cutaway house
