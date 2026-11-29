@@ -13,7 +13,9 @@ npm install
 npm run dev -- --host
 ```
 
-The dev server prints a **Network** address, such as `http://192.168.1.20:5173`, as well as localhost. On the Android tablet, join the same Wi-Fi, open that network address in Chrome, and hold the tablet sideways. Dragging one finger slides the house. Pinch two fingers to zoom in and out. Tap the lock in the bottom-right corner to hold one room still. The web page itself should not scroll, bounce, or zoom.
+The dev server prints a **Network** address, such as `http://192.168.1.20:5173`, as well as localhost. On the Android tablet, join the same Wi-Fi, open that network address in Chrome, and hold the tablet sideways. Tap the big **Tap to play** button. On Android Chrome that fills the screen, the address bar goes away, and the game asks the browser to lock landscape. Dragging one finger slides the house. Pinch two fingers to zoom in and out. Tap the lock in the bottom-right corner to hold one room still. The web page itself should not scroll, bounce, or zoom.
+
+Turn the tablet upright and the message "Please turn your tablet sideways" covers the house, with a picture of a tablet turning. The house waits behind that message. Turn it sideways again and play continues from where it was. iPad Safari cannot lock orientation, so the same message is what keeps the house sideways. The house is never rearranged into a portrait layout.
 
 For a production-style check:
 
@@ -49,9 +51,9 @@ npm run dev -- --host --port 5174
 
 ## Testing
 
-`npm test` runs the Vitest unit tests for scroll, zoom, room lock and the house layout.
+`npm test` runs the Vitest unit tests for scroll, zoom, room lock, sideways play and the house layout.
 
-`npm run smoke` installs Playwright's Chromium browser if it is missing, builds the production site, serves it with `vite preview`, and runs one touch test: a drag, a flick, a pinch, a lock tap, and a drag while that room is locked. Screenshots are written to `artifacts/`, which git ignores.
+`npm run smoke` installs Playwright's Chromium browser if it is missing, builds the production site, serves it with `vite preview`, and runs the touch tests. One taps Tap to play, then performs a drag, a flick, a pinch, a lock tap, and a drag while that room is locked. Another checks that an upright window shows the turn message, pauses the house, and hides it again when the window is sideways. Screenshots from the camera test are written to `artifacts/`, which git ignores.
 
 ```bash
 npm test

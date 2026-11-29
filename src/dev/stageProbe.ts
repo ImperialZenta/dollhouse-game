@@ -6,6 +6,7 @@ export interface StageReadout {
   zoom: number
   locked: boolean
   gliding: boolean
+  paused: boolean
 }
 
 interface CameraReader {
