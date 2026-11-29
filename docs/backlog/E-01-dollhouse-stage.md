@@ -261,3 +261,68 @@ Feature: DH-006 Play sideways in fullscreen
 ```
 
 ---
+
+## F-01.04 — Committed checks
+
+Automatic proof that scroll, zoom and room lock still work, so later stories are checked by the build.
+
+### DH-034 — Committed test harness (unit + touch smoke)
+
+| | |
+|---|---|
+| **As a** | Andrew |
+| **I want** | every build to prove scroll, zoom and room lock still work automatically |
+| **So that** | agents stop building throwaway checks and regressions are caught before my tablet playtest |
+
+**Parent:** F-01.04 · **Priority:** Must · **State:** Ready · **Estimate:** 5 · **Depends on:** DH-005
+
+**Estimate reason:** The prompt settles the tools and the gestures, but Vitest, Playwright and a CI browser are all new, across unit tests, a touch smoke, a dev-only hook, CI and docs, with little feel and the green run as the check.
+
+**Note:** No epic covers tooling or quality. This story sits in E-01, beside the camera behaviour it guards (DH-003 to DH-005). It is its own feature so it stays out of the player-facing zoom stories. It is listed after DH-006, so the pull rule still takes DH-006 first.
+
+```gherkin
+Feature: DH-034 Committed test harness (unit + touch smoke)
+
+  Scenario: Unit tests
+    Given the pure modules under src/house
+    When I run npm test
+    Then Vitest runs the unit tests for those modules
+    And the command passes
+
+  Scenario: Touch smoke
+    Given vite preview is serving the production build
+    When I run npm run smoke
+    Then a Playwright touch test performs a drag, a flick, a pinch, a lock tap and a drag while locked
+    And the command passes
+
+  Scenario: CI
+    Given the check workflow on Node 24
+    When lint and the production build have finished
+    Then the workflow runs npm test and npm run smoke
+    And both pass
+
+  Scenario: README
+    Given the repository after this story
+    When I open the README
+    Then it has a Testing section
+
+  Scenario: No gameplay change
+    Given the game on the tablet in landscape
+    When I scroll, pinch to zoom and lock a room
+    Then scroll, zoom and room lock behave as they do in DH-003, DH-004 and DH-005
+```
+
+### Agent prompt
+
+```
+Build DH-034 (Committed test harness). Follow AGENTS.md, including the sync step: git fetch origin main && git checkout -B main origin/main, read INDEX.md from that ref, and start only if dependencies are Done. Branch from main. Use Node 24 (nvm install 24 && nvm use 24); don't commit lockfile changes caused by a different Node version. Set the story to In Progress, then Testing when the PR opens, per CONVENTIONS.
+
+1. Unit tests (Vitest): add Vitest and an `npm test` script. Test the pure modules in src/house/ (scroll.ts, zoom.ts, roomLock.ts, layout.ts and other pure helpers) against the DH-002 to DH-005 acceptance criteria: scroll bounds and flick momentum, pinch-zoom limits and the focal-point formula scrollX = worldX - w/2 - (screenX - w/2)/zoom, room lock/unlock framing. Test behaviour, not internals.
+2. Touch smoke test (Playwright): add Playwright and an `npm run smoke` script. Start vite preview, use a touch-enabled landscape tablet context, perform a drag, a flick, a pinch zoom, a lock tap and a drag while locked. Assert camera state through a dev-only hook (e.g. window.__stage) that is absent from production gameplay logic. Save screenshots to a gitignored artifacts folder.
+3. CI: in .github/workflows/check.yml run npm test and npm run smoke after lint and build on Node 24, installing Playwright Chromium.
+4. Docs: add a Testing section to README.md. Add one line to AGENTS.md: "Verify stories with npm test and npm run smoke; add tests for new behaviour instead of throwaway scripts in /tmp."
+
+Done when npm test and npm run smoke pass locally and in CI and the PR is open (don't merge). In the PR body list the tests added, CI time added, any src/ changes made for testability, the run log per AGENTS.md, and your agent id from cursor-cloud run-info. Finish with three steps Andrew can follow, including the exact commands for his Windows machine: git fetch origin; git checkout <branch>; npm install; npm test; npm run smoke. After CI is green, stop watching the PR.
+```
+
+---

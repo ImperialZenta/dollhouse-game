@@ -33,6 +33,7 @@ One row per Ready story, pre-filled at first commit with the estimate frozen the
 | DH-031 | 2 | | | | | | | | | |
 | DH-032 | 1 | | | | | | | | | |
 | DH-033 | 1 | | | | | | | | | |
+| DH-034 | 5 | | | | | | | | | |
 
 Notes:
 
