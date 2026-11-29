@@ -4,7 +4,7 @@ One row per Ready story, pre-filled at first commit with the estimate frozen the
 
 | Story | Estimate (frozen at Ready) | Actual runs | Gap | Retries / rework rounds | Andrew’s time (min) | Cursor cost ($) | Cycle time (hours) | PR | Why (for big gaps) |
 |---|---|---|---|---|---|---|---|---|---|
-| DH-001 | 2 | 1 | -1 | | | | | | |
+| DH-001 | 2 | 1 | -1 | | | | | https://github.com/ImperialZenta/dollhouse-game/pull/3 | |
 | DH-002 | 2 | | | | | | | | |
 | DH-003 | 3 | | | | | | | | |
 | DH-004 | 3 | | | | | | | | |
