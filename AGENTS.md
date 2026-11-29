@@ -1,4 +1,4 @@
-# Agent guide — Dollhouse Game
+# Agent guide - Dollhouse Game
 
 A cozy kids’ tablet dollhouse game for ages 5–10, played sideways (landscape only). Read docs/01-game-concept.md for intent, docs/02-alpha-scope.md for what is in scope and docs/03-tech-brief.md for tech detail. Build only what the story asks for. Anything outside the alpha scope is not built.
 
@@ -57,6 +57,10 @@ Any status change updates the story in its epic file, its row in docs/backlog/IN
 - Never rename or renumber an ID.
 - When creating or editing a skill or AGENTS.md, read .cursor/skills/writing-for-agents/SKILL.md.
 - When asked for a retrospective on a coding session, read .cursor/skills/retro/SKILL.md.
+- Plain hyphen (-) in text, code comments, docs and PRs; never an em dash.
+- Technical decisions weigh quality, simplicity, robustness, scalability and long-term maintainability over build cost. A clean codebase keeps future agent runs cheap.
+- Bug fixes: reproduce the bug end to end the way a player experiences it, then fix the cause you reproduced.
+- UI checks of the running game are pixel-perfect. Fix anything that clearly looks off, including outside the task, or note it in the PR when it is out of scope.
 
 ## Finish every run with
 
