@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { installDollMaker } from './doll/maker';
 import { StageScene } from './scenes/StageScene';
-import { installSidewaysPlay } from './stage/sidewaysPlay';
+import { installSidewaysPlay, startSidewaysPlay } from './stage/sidewaysPlay';
 
 function keepPageGesturesOffTheGame(): void {
   const game = document.querySelector('#game');
@@ -44,6 +44,7 @@ const game = new Phaser.Game({
 
 installSidewaysPlay(game);
 installDollMaker((colours) => {
+  startSidewaysPlay();
   const scene = game.scene.getScene('stage');
   if (scene instanceof StageScene) {
     scene.showHouse(colours);

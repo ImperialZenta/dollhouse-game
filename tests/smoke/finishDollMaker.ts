@@ -7,4 +7,5 @@ export async function finishDollMaker(page: Page): Promise<void> {
   await expect(page.locator('#doll-maker .look-swatch')).toHaveCount(11)
   await page.getByRole('button', { name: 'Done' }).tap()
   await expect(maker).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Tap to play' })).toBeHidden()
 }
