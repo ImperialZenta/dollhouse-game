@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { drag, pinch } from './touch'
+import { finishDollMaker } from './finishDollMaker'
 import { tapToPlay } from './tapToPlay'
 
 interface Camera {
@@ -48,6 +49,7 @@ async function readZoom(page: Page): Promise<number> {
 test('a doll stands in the living room and scales with the house', async ({ page }) => {
   await mkdir('artifacts/smoke', { recursive: true })
   await page.goto('/?stageHook=1')
+  await finishDollMaker(page)
   await page.waitForFunction(() => {
     const stage = (window as unknown as { __stage?: { readDoll: () => DollReadout | null } }).__stage
     return stage?.readDoll()?.doll !== null && stage?.readDoll()?.doll !== undefined

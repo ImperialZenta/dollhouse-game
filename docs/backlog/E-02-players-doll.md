@@ -148,7 +148,7 @@ A very simple doll maker.
 | **I want** | to choose a few looks for my doll when the game starts |
 | **So that** | she is really mine |
 
-**Parent:** F-02.03 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-007
+**Parent:** F-02.03 · **Priority:** Must · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-007
 
 **Estimate reason:** Medium ambiguity (which options), a new screen with big touch targets, low novelty, medium feel, hard to check automatically.
 

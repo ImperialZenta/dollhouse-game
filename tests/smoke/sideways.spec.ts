@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { drag } from './touch'
+import { finishDollMaker } from './finishDollMaker'
 import { tapToPlay } from './tapToPlay'
 
 interface Camera {
@@ -44,6 +45,7 @@ test('tap to play asks for fullscreen and a landscape lock', async ({ page }) =>
   })
 
   await page.goto('/')
+  await finishDollMaker(page)
   const button = page.getByRole('button', { name: 'Tap to play' })
   const box = await button.boundingBox()
   if (!box) {
@@ -63,6 +65,7 @@ test('tap to play asks for fullscreen and a landscape lock', async ({ page }) =>
 
 test('an upright tablet covers the house and pauses it', async ({ page }) => {
   await page.goto('/?stageHook=1')
+  await finishDollMaker(page)
   await page.waitForFunction(() => {
     const stage = (window as unknown as { __stage?: { read: () => { zoom: number } | null } }).__stage
     const camera = stage?.read()
@@ -124,7 +127,8 @@ test('opening upright never shows a portrait house', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect(page.getByRole('status')).toBeHidden()
   await expect(page.locator('#game')).toHaveCSS('visibility', 'visible')
-  await expect(page.getByRole('button', { name: 'Tap to play' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Tap to play' })).toBeHidden()
   await page.waitForFunction(() => {
     const stage = (window as unknown as { __stage?: { read: () => { zoom: number } | null } }).__stage
     const camera = stage?.read()
