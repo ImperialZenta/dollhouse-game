@@ -246,7 +246,7 @@ Feature: DH-035 Layered doll slots
 | **I want** | to pick a piece from a few choices in each part of my doll's outfit |
 | **So that** | I can mix and match without a long list |
 
-**Parent:** F-02.04 · **Priority:** Should · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-035
+**Parent:** F-02.04 · **Priority:** Should · **State:** In Progress · **Estimate:** 3 · **Depends on:** DH-035
 
 **Funding:** Tranche 1 (funded Nov 29, 2026)
 

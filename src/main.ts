@@ -43,11 +43,11 @@ const game = new Phaser.Game({
 });
 
 installSidewaysPlay(game);
-installDollMaker((colours) => {
+installDollMaker((look) => {
   startSidewaysPlay();
   const scene = game.scene.getScene('stage');
   if (scene instanceof StageScene) {
-    scene.showHouse(colours);
+    scene.showHouse(look);
   }
 });
 

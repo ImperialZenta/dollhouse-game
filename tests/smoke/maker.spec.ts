@@ -1,10 +1,13 @@
 import { mkdir } from 'node:fs/promises'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 interface DollSnapshot {
   roomId: string
-  colours: { skin: string; hair: string; dress: string; body: string }
+  colours: { skin: string; hair: string; top: string; dress: string; shoes: string; accessory: string }
+  pieces: { hair: string; top: string; dress: string; shoes: string; accessory: string }
 }
+
+const LAYERS = ['skin', 'hair', 'top', 'dress', 'shoes', 'accessory'] as const
 
 async function readWorn(page: Page): Promise<DollSnapshot> {
   const doll = await page.evaluate(() => {
@@ -19,7 +22,7 @@ async function readWorn(page: Page): Promise<DollSnapshot> {
   return doll
 }
 
-async function sample(page: Page, part: 'skin' | 'hair' | 'dress'): Promise<string> {
+async function sample(page: Page, part: (typeof LAYERS)[number]): Promise<string> {
   const colour = await page.evaluate((name) => {
     const canvas = document.querySelector<HTMLCanvasElement>('#doll-preview')
     const ctx = canvas?.getContext('2d')
@@ -38,7 +41,29 @@ async function sample(page: Page, part: 'skin' | 'hair' | 'dress'): Promise<stri
   return colour
 }
 
-test('make a doll, then see her in the living room', async ({ page }) => {
+async function samples(page: Page): Promise<Record<(typeof LAYERS)[number], string>> {
+  const read = {} as Record<(typeof LAYERS)[number], string>
+  for (const part of LAYERS) {
+    read[part] = await sample(page, part)
+  }
+  return read
+}
+
+async function expectMainSize(buttons: Locator): Promise<void> {
+  const boxes = await buttons.evaluateAll((elements) =>
+    elements.map((element) => {
+      const box = element.getBoundingClientRect()
+      return { width: box.width, height: box.height }
+    }),
+  )
+  expect(boxes.length).toBeGreaterThan(0)
+  for (const box of boxes) {
+    expect(box.width).toBeGreaterThanOrEqual(64)
+    expect(box.height).toBeGreaterThanOrEqual(64)
+  }
+}
+
+test('pick a piece from each slot, then see her in the living room', async ({ page }) => {
   await mkdir('artifacts/smoke', { recursive: true })
   await page.goto('/?stageHook=1')
 
@@ -47,24 +72,74 @@ test('make a doll, then see her in the living room', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
   await expect(page.getByLabel('Your doll')).toBeVisible()
 
-  for (const part of ['Skin', 'Hair', 'Dress'] as const) {
-    const row = page.getByRole('group', { name: part })
-    const buttons = row.getByRole('button')
-    const count = part === 'Skin' ? 3 : 4
-    await expect(buttons).toHaveCount(count)
-    const pressed = row.locator('[aria-pressed="true"]')
-    await expect(pressed).toHaveCount(1)
-    const boxes = await buttons.evaluateAll((elements) =>
-      elements.map((element) => {
-        const box = element.getBoundingClientRect()
-        return { width: box.width, height: box.height }
-      }),
-    )
-    for (const box of boxes) {
-      expect(box.width).toBeGreaterThanOrEqual(64)
-      expect(box.height).toBeGreaterThanOrEqual(64)
-    }
+  const skin = page.getByRole('group', { name: 'Skin' }).getByRole('button')
+  await expect(skin).toHaveCount(3)
+  await expect(page.getByRole('group', { name: 'Skin' }).locator('[aria-pressed="true"]')).toHaveCount(1)
+  await expectMainSize(skin)
+
+  const slots = page.getByRole('group', { name: 'Outfit parts' }).getByRole('button')
+  await expect(slots).toHaveCount(5)
+  await expectMainSize(slots)
+  await expect(page.getByRole('button', { name: 'Dress', exact: true })).toHaveAttribute('aria-pressed', 'true')
+
+  const dress = page.getByRole('group', { name: 'Dress pieces' })
+  const dressTiles = dress.getByRole('button')
+  await expect(dressTiles).toHaveCount(3)
+  await expect(dress.locator('[aria-pressed="true"]')).toHaveCount(1)
+  await expectMainSize(dressTiles)
+
+  const before = await samples(page)
+  const nextDress = dressTiles.nth(1)
+  const dressColour = await nextDress.getAttribute('data-colour')
+  const dressId = await nextDress.getAttribute('data-piece')
+  if (!dressColour || !dressId) {
+    throw new Error('the dress piece is missing its id')
   }
+  await nextDress.tap()
+  await expect(nextDress).toHaveAttribute('aria-pressed', 'true')
+  await expect(dress.locator('[aria-pressed="true"]')).toHaveCount(1)
+  const afterDress = await samples(page)
+  expect(afterDress.dress).toBe(dressColour)
+  expect(afterDress.skin).toBe(before.skin)
+  expect(afterDress.hair).toBe(before.hair)
+  expect(afterDress.top).toBe(before.top)
+  expect(afterDress.shoes).toBe(before.shoes)
+  expect(afterDress.accessory).toBe(before.accessory)
+
+  await page.getByRole('button', { name: 'Shoes', exact: true }).tap()
+  await expect(page.getByRole('group', { name: 'Dress pieces' })).toHaveCount(0)
+  const shoes = page.getByRole('group', { name: 'Shoes pieces' })
+  const shoeTiles = shoes.getByRole('button')
+  await expect(shoeTiles).toHaveCount(3)
+  await expect(shoes.locator('[aria-pressed="true"]')).toHaveCount(1)
+  await expectMainSize(shoeTiles)
+  const nextShoes = shoeTiles.nth(1)
+  const shoesColour = await nextShoes.getAttribute('data-colour')
+  const shoesId = await nextShoes.getAttribute('data-piece')
+  if (!shoesColour || !shoesId) {
+    throw new Error('the shoes piece is missing its id')
+  }
+  await nextShoes.tap()
+  await expect(nextShoes).toHaveAttribute('aria-pressed', 'true')
+  expect(await sample(page, 'shoes')).toBe(shoesColour)
+  expect(await sample(page, 'dress')).toBe(dressColour)
+
+  await page.getByRole('button', { name: 'Dress', exact: true }).tap()
+  await expect(page.getByRole('group', { name: 'Shoes pieces' })).toHaveCount(0)
+  await expect(page.getByRole('group', { name: 'Dress pieces' }).locator(`[data-piece="${dressId}"]`)).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+
+  const skinButton = skin.nth(1)
+  const skinColour = await skinButton.getAttribute('data-colour')
+  if (!skinColour) {
+    throw new Error('skin is missing a colour')
+  }
+  await skinButton.tap()
+  await expect(skinButton).toHaveAttribute('aria-pressed', 'true')
+  expect(await sample(page, 'skin')).toBe(skinColour)
+  expect(await sample(page, 'dress')).toBe(dressColour)
 
   const done = page.getByRole('button', { name: 'Done' })
   const doneBox = await done.boundingBox()
@@ -73,25 +148,6 @@ test('make a doll, then see her in the living room', async ({ page }) => {
   }
   expect(doneBox.width).toBeGreaterThanOrEqual(64)
   expect(doneBox.height).toBeGreaterThanOrEqual(64)
-
-  const picks = [
-    { part: 'skin' as const, label: 'Skin' },
-    { part: 'hair' as const, label: 'Hair' },
-    { part: 'dress' as const, label: 'Dress' },
-  ]
-  const chosen: Record<'skin' | 'hair' | 'dress', string> = { skin: '', hair: '', dress: '' }
-  for (const pick of picks) {
-    const button = page.getByRole('group', { name: pick.label }).getByRole('button').nth(1)
-    const colour = await button.getAttribute('data-colour')
-    if (!colour) {
-      throw new Error(`${pick.label} is missing a colour`)
-    }
-    await button.tap()
-    await expect(button).toHaveAttribute('aria-pressed', 'true')
-    await expect(page.getByRole('group', { name: pick.label }).locator('[aria-pressed="true"]')).toHaveCount(1)
-    expect(await sample(page, pick.part)).toBe(colour)
-    chosen[pick.part] = colour
-  }
   await page.screenshot({ path: 'artifacts/smoke/10-doll-maker.png' })
 
   await done.tap()
@@ -105,14 +161,21 @@ test('make a doll, then see her in the living room', async ({ page }) => {
 
   const worn = await readWorn(page)
   expect(worn.roomId).toBe('living-room')
-  expect(worn.colours.skin).toBe(chosen.skin)
-  expect(worn.colours.hair).toBe(chosen.hair)
-  expect(worn.colours.dress).toBe(chosen.dress)
+  expect(worn.colours.skin).toBe(skinColour)
+  expect(worn.colours.dress).toBe(dressColour)
+  expect(worn.colours.shoes).toBe(shoesColour)
+  expect(worn.colours.hair).toBe(before.hair)
+  expect(worn.pieces.dress).toBe(dressId)
+  expect(worn.pieces.shoes).toBe(shoesId)
+  expect(worn.pieces.hair).toBe('hair-bob')
   await page.screenshot({ path: 'artifacts/smoke/11-doll-wearing-choices.png' })
 
   const stored = await page.evaluate(() => localStorage.length + sessionStorage.length)
   expect(stored).toBe(0)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
-  await expect(page.locator('#doll-maker .look-swatch')).toHaveCount(11)
+  await expect(page.locator('#doll-maker .look-swatch')).toHaveCount(3)
+  const reopened = await page.locator('#piece-grid .piece-tile').count()
+  expect(reopened).toBeGreaterThanOrEqual(2)
+  expect(reopened).toBeLessThanOrEqual(3)
 })
