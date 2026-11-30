@@ -10,9 +10,9 @@ Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 fund
 
 Running total (DH-001 to DH-010 and DH-034): 34 runs estimated, 11 actual, $64.23 list, 175 minutes of Andrew's time.
 
-Added stories (DH-035, wardrobe tranche 1, outside that baseline): 5 runs estimated, 1 actual, $4.92 list, 5 minutes of Andrew's time.
+Added stories (DH-035, wardrobe tranche 1, outside that baseline): 5 runs estimated, 2 actual, $6.86 list, 5 minutes of Andrew's time.
 
-Combined (baseline plus added stories): 39 runs estimated, 12 actual, $69.15 list, 180 minutes of Andrew's time.
+Combined (baseline plus added stories): 39 runs estimated, 13 actual, $71.09 list, 180 minutes of Andrew's time.
 
 ## Foundational decisions
 

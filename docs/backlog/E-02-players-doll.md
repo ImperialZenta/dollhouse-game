@@ -203,7 +203,7 @@ Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026
 
 **Estimate reason:** Medium ambiguity on the slot set, touches figure, paint, walk, climb and the maker preview, new layering model, feel-heavy (layers must stay aligned), partly unit-testable.
 
-**Note:** Placeholder shapes only. Skin stays a body colour, not a slot. Walking and climbing must keep working with the layers locked together. Playtest (30 November 2026, America/Vancouver): on the Android tablet the layered doll looked like one doll. She moved up and down the stairs (Andrew calls it the ladder) and all the layer components stayed on the doll. Reported by Andrew Rose in Grok Bot chat, Nov 30, 2026, 2:34 PM PT.
+**Note:** Placeholder shapes only. Skin stays a body colour, not a slot. Walking and climbing must keep working with the layers locked together. Playtest (30 November 2026, America/Vancouver): on the Android tablet the layered doll looked like one doll. She moved up and down the stairs (Andrew calls it the ladder) and all the layer components stayed on the doll. The first playtest found a redundant Tap to play box, fixed in run 2. Reported by Andrew Rose in Grok Bot chat, Nov 30, 2026, 2:34 PM PT. Run count corrected by Andrew Rose in Grok Bot chat, Nov 30, 2026, 2:42 PM PT.
 
 #### Open questions
 
