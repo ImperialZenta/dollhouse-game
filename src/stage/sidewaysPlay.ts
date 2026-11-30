@@ -79,7 +79,7 @@ function viewportIsUpright(): boolean {
     return true
   }
 
-  const canvas = document.querySelector('canvas')
+  const canvas = document.querySelector('#game canvas')
   return canvas !== null && isUpright(canvas.clientWidth, canvas.clientHeight)
 }
 

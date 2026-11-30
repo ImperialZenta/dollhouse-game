@@ -40,6 +40,7 @@ export interface DollSnapshot {
   /** 1 faces right, -1 faces left. */
   facing: 1 | -1
   walking: boolean
+  colours: DollColours
 }
 
 const COLOUR_KEYS = ['skin', 'body', 'dress', 'hair'] as const

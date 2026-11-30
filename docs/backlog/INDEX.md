@@ -4,9 +4,9 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, and that is not blocked by a pending Foundational decision (FD-05 does not block).
 
-Draft: 4 · Ready: 20 · In Progress: 0 · Testing: 0 · Done: 10 · Estimated runs: 96
+Draft: 4 · Ready: 19 · In Progress: 0 · Testing: 0 · Done: 11 · Estimated runs: 96
 
-Running total (DH-001 to DH-009 and DH-034): 31 runs estimated, 10 actual, $60.51 list, 170 minutes of Andrew's time.
+Running total (DH-001 to DH-010 and DH-034): 34 runs estimated, 11 actual, $64.23 list, 175 minutes of Andrew's time.
 
 ## Foundational decisions
 
@@ -93,7 +93,7 @@ Give the child a doll of their own who walks wherever they tap.
 | DH-008 | Tap a spot and my doll walks there | F-02.02 | Must | Done | 3 | DH-007, DH-003 |
 | DH-009 | Walk up and down between levels | F-02.02 | Must | Done | 5 | DH-008 |
 | **F-02.03** | **Design my doll** | E-02 | | | 3 | |
-| DH-010 | Design my doll | F-02.03 | Must | Ready | 3 | DH-007 |
+| DH-010 | Design my doll | F-02.03 | Must | Done | 3 | DH-007 |
 
 ## E-03 — Furnishing the Home ([file](E-03-furnishing-the-home.md))
 

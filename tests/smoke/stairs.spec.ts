@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { tap } from './touch'
+import { finishDollMaker } from './finishDollMaker'
 import { tapToPlay } from './tapToPlay'
 
 interface Camera {
@@ -124,6 +125,7 @@ test('she climbs the living-room stairs and finishes a stair tap at the nearer e
 
   await mkdir('artifacts/smoke', { recursive: true })
   await page.goto('/?stageHook=1')
+  await finishDollMaker(page)
   await page.waitForFunction(() => {
     const stage = (
       window as unknown as { __stage?: { readDoll: () => { doll: unknown } | null; readStairs: () => unknown[] } }

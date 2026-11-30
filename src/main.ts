@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { installDollMaker } from './doll/maker';
 import { StageScene } from './scenes/StageScene';
 import { installSidewaysPlay } from './stage/sidewaysPlay';
 
@@ -42,6 +43,12 @@ const game = new Phaser.Game({
 });
 
 installSidewaysPlay(game);
+installDollMaker((colours) => {
+  const scene = game.scene.getScene('stage');
+  if (scene instanceof StageScene) {
+    scene.showHouse(colours);
+  }
+});
 
 if (new URLSearchParams(window.location.search).has('stageHook')) {
   void import('./dev/stageProbe').then(({ installStageProbe }) => {

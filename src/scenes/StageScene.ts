@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import roomsJson from '../data/rooms.json'
 import dollJson from '../data/doll.json'
-import { placeDoll, type DollSnapshot } from '../doll/doll'
+import { placeDoll, type DollColours, type DollSnapshot } from '../doll/doll'
 import { createPlayerDoll, type DollPose, type PlayerDollView } from '../doll/PlayerDoll'
 import { figureLayout } from '../doll/figure'
 import { floorSpotAt, sampleWalk, walkPath, walkSpeed, type Facing, type WalkPoint, type WalkSample } from '../doll/walk'
@@ -134,6 +134,7 @@ export class StageScene extends Phaser.Scene {
   private walkPlan: WalkPlan | null = null
   private stairs: Stairway[] = []
   private dragPress: ScreenPress | null = null
+  private dollColours: DollColours | null = null
 
   private heldView: { scrollX: number; scrollY: number; zoom: number } | null = null
 
@@ -146,9 +147,6 @@ export class StageScene extends Phaser.Scene {
     this.uiCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height)
     this.uiCamera.setZoom(1)
     this.uiCamera.setScroll(0, 0)
-    if (!isUpright(window.innerWidth, window.innerHeight)) {
-      this.drawHouse()
-    }
     this.scale.on('resize', this.onResize)
     this.input.on('pointerdown', this.onPointerDown)
     this.input.on('pointermove', this.onPointerMove)
@@ -534,7 +532,24 @@ export class StageScene extends Phaser.Scene {
     return undefined
   }
 
+  /**
+   * The maker calls this when the child taps Done.
+   * The house stays hidden until then, and a reload shows the maker again until DH-028 saves.
+   */
+  showHouse(colours: DollColours): void {
+    this.dollColours = { ...colours }
+    if (isUpright(window.innerWidth, window.innerHeight)) {
+      return
+    }
+    this.drawHouse()
+  }
+
   private drawHouse = (): void => {
+    const worn = this.dollColours
+    if (!worn) {
+      return
+    }
+
     this.tapHighlight = null
     this.lockButton = null
     this.playerDoll = null
@@ -578,7 +593,7 @@ export class StageScene extends Phaser.Scene {
       }
       this.walkPlan = null
       const stand = this.standDoll(placement, doll.stand)
-      this.playerDoll = createPlayerDoll(this, stand, doll.colours, this.dollPlace?.facing ?? 1)
+      this.playerDoll = createPlayerDoll(this, stand, worn, this.dollPlace?.facing ?? 1)
       if (frame) {
         this.cameras.main.scrollX = frame.scrollX
         this.cameras.main.scrollY = frame.scrollY

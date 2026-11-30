@@ -148,11 +148,11 @@ A very simple doll maker.
 | **I want** | to choose a few looks for my doll when the game starts |
 | **So that** | she is really mine |
 
-**Parent:** F-02.03 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-007
+**Parent:** F-02.03 · **Priority:** Must · **State:** Done · **Estimate:** 3 · **Depends on:** DH-007
 
 **Estimate reason:** Medium ambiguity (which options), a new screen with big touch targets, low novelty, medium feel, hard to check automatically.
 
-**Note:** The screen appears on every start until DH-028 and DH-029 save the doll. Saving stays late at DH-028 (FD-01); until then every reload starts fresh.
+**Note:** The screen appears on every start until DH-028 and DH-029 save the doll. Saving stays late at DH-028 (FD-01); until then every reload starts fresh. Playtest (29 November 2026, America/Vancouver): on the Android tablet the game opened to a doll maker and Andrew chose dress and hair colours. It works as a very simple character configurator. A wardrobe-style expansion is being drafted as separate future stories, and it is not part of DH-010.
 
 #### Open questions
 
