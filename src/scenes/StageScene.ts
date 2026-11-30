@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import roomsJson from '../data/rooms.json'
 import dollJson from '../data/doll.json'
 import { placeDoll, type DollColours, type DollSnapshot } from '../doll/doll'
+import type { LayerPoint } from '../doll/layers'
 import { createPlayerDoll, type DollPose, type PlayerDollView } from '../doll/PlayerDoll'
 import { figureLayout } from '../doll/figure'
 import { floorSpotAt, sampleWalk, walkPath, walkSpeed, type Facing, type WalkPoint, type WalkSample } from '../doll/walk'
@@ -1030,6 +1031,11 @@ export class StageScene extends Phaser.Scene {
   /** Read-only doll snapshot for the dev stage hook. Gameplay does not call this. */
   readDoll(): DollSnapshot | null {
     return this.playerDoll?.read() ?? null
+  }
+
+  /** Read-only layer points for the dev stage hook. Gameplay does not call this. */
+  readLayers(): LayerPoint[] {
+    return this.playerDoll?.readLayers() ?? []
   }
 
   /** Room labels currently drawn. The dev stage hook uses this to confirm no meters. */

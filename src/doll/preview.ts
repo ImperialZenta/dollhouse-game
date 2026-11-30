@@ -1,7 +1,7 @@
-import { colourToNumber } from '../house/layout'
 import type { DollColours } from './doll'
 import { figureLayout } from './figure'
-import { paintBody, paintDress, paintFace, paintHair, type Pen } from './paint'
+import { DOLL_LAYERS, layerMarks, type DollLayerId, type LayerMark } from './layers'
+import { paintLayer, type Pen } from './paint'
 
 export interface SamplePoint {
   x: number
@@ -9,19 +9,20 @@ export interface SamplePoint {
 }
 
 /**
- * Points inside the hair, the face and the skirt, in preview-canvas pixels.
- * The maker smoke test reads these so a colour tap has to change the picture.
+ * Points inside each layer, in preview-canvas pixels.
+ * The maker smoke test reads these so a colour tap has to change the picture,
+ * and so the preview is the same layered doll as the one in the house.
  */
-export function previewSamples(width: number, height: number): { hair: SamplePoint; skin: SamplePoint; dress: SamplePoint } {
+export function previewSamples(width: number, height: number): Record<DollLayerId, SamplePoint> {
   const dollHeight = height * 0.86
   const layout = figureLayout(dollHeight)
   const feetY = height * 0.94
-  const x = Math.round(width / 2)
-  return {
-    hair: { x, y: Math.round(feetY + layout.hair.cy - layout.hair.radius * 0.93) },
-    skin: { x, y: Math.round(feetY + layout.head.cy) },
-    dress: { x, y: Math.round(feetY + layout.dress.topY / 2) },
+  const originX = width / 2
+  const samples = {} as Record<DollLayerId, SamplePoint>
+  for (const mark of layerMarks(layout)) {
+    samples[mark.id] = markToCanvas(mark, originX, feetY, layout.head.cy)
   }
+  return samples
 }
 
 /** Grey-box doll for the maker. Feet sit near the bottom of the canvas. */
@@ -32,12 +33,11 @@ export function paintDollPreview(canvas: HTMLCanvasElement, colours: DollColours
   }
 
   const samples = previewSamples(canvas.width, canvas.height)
-  canvas.dataset.hairX = String(samples.hair.x)
-  canvas.dataset.hairY = String(samples.hair.y)
-  canvas.dataset.skinX = String(samples.skin.x)
-  canvas.dataset.skinY = String(samples.skin.y)
-  canvas.dataset.dressX = String(samples.dress.x)
-  canvas.dataset.dressY = String(samples.dress.y)
+  for (const id of DOLL_LAYERS) {
+    const name = id === 'face' ? 'skin' : id
+    canvas.dataset[`${name}X`] = String(samples[id].x)
+    canvas.dataset[`${name}Y`] = String(samples[id].y)
+  }
 
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   ctx.globalAlpha = 1
@@ -46,12 +46,21 @@ export function paintDollPreview(canvas: HTMLCanvasElement, colours: DollColours
   ctx.save()
   ctx.translate(canvas.width / 2, canvas.height * 0.94)
   const pen = canvasPen(ctx)
-  paintDress(pen, layout.dress, colourToNumber(colours.dress))
-  paintBody(pen, layout, colourToNumber(colours.body), colourToNumber(colours.skin))
-  ctx.translate(0, layout.head.cy)
-  paintHair(pen, layout, colourToNumber(colours.hair))
-  paintFace(pen, layout, colourToNumber(colours.skin))
+  for (const id of DOLL_LAYERS) {
+    if (id === 'hair') {
+      ctx.translate(0, layout.head.cy)
+    }
+    paintLayer(id, pen, layout, colours)
+  }
   ctx.restore()
+}
+
+function markToCanvas(mark: LayerMark, originX: number, feetY: number, headY: number): SamplePoint {
+  const localY = mark.parent === 'head' ? headY + mark.y : mark.y
+  return {
+    x: Math.round(originX + mark.x),
+    y: Math.round(feetY + localY),
+  }
 }
 
 function canvasPen(ctx: CanvasRenderingContext2D): Pen {

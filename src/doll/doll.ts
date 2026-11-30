@@ -3,8 +3,11 @@ import { roomFloorLine, type HousePlacement, type PixelRect } from '../house/lay
 export interface DollColours {
   skin: string
   body: string
-  dress: string
   hair: string
+  top: string
+  dress: string
+  shoes: string
+  accessory: string
 }
 
 export interface DollRecord {
@@ -43,7 +46,7 @@ export interface DollSnapshot {
   colours: DollColours
 }
 
-const COLOUR_KEYS = ['skin', 'body', 'dress', 'hair'] as const
+const COLOUR_KEYS = ['skin', 'body', 'hair', 'top', 'dress', 'shoes', 'accessory'] as const
 
 /**
  * The doll is placed in house pixels, on a room's floor line.
@@ -112,7 +115,7 @@ function requiredStandAt(entry: Record<string, unknown>): number {
 function requiredColours(entry: Record<string, unknown>): DollColours {
   const colours = entry.colours
   if (!isRecord(colours)) {
-    throw new Error('doll.json needs colours for skin, body, dress and hair')
+    throw new Error('doll.json needs colours for skin, body, hair, top, dress, shoes and accessory')
   }
 
   const parsed = {} as DollColours

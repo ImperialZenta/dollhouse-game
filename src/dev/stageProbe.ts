@@ -1,5 +1,6 @@
 import type Phaser from 'phaser'
 import type { DollSnapshot } from '../doll/doll'
+import type { LayerPoint } from '../doll/layers'
 
 export interface StageReadout {
   scrollX: number
@@ -22,6 +23,7 @@ interface CameraReader {
 interface DollReader {
   readDoll: () => DollSnapshot | null
   readLabels: () => string[]
+  readLayers: () => LayerPoint[]
 }
 
 interface RoomReader {
@@ -37,6 +39,7 @@ declare global {
     __stage?: {
       read: () => StageReadout | null
       readDoll: () => DollReadout | null
+      readLayers: () => LayerPoint[]
       readRooms: () => { id: string; level: string; locked: boolean; x: number; y: number; width: number; height: number }[]
       readStairs: () => { id: string; lowerId: string; upperId: string; x: number; y: number; width: number; height: number }[]
     }
@@ -57,7 +60,7 @@ function isStairReader(scene: Phaser.Scene): scene is Phaser.Scene & StairReader
 
 function isDollReader(scene: Phaser.Scene): scene is Phaser.Scene & DollReader {
   const reader = scene as Partial<DollReader>
-  return typeof reader.readDoll === 'function' && typeof reader.readLabels === 'function'
+  return typeof reader.readDoll === 'function' && typeof reader.readLabels === 'function' && typeof reader.readLayers === 'function'
 }
 
 /**
@@ -79,6 +82,13 @@ export function installStageProbe(game: Phaser.Game): void {
         return null
       }
       return { doll: scene.readDoll(), labels: scene.readLabels() }
+    },
+    readLayers: () => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isDollReader(scene)) {
+        return []
+      }
+      return scene.readLayers()
     },
     readRooms: () => {
       const scene = game.scene.getScene('stage')

@@ -23,7 +23,7 @@ async function readCamera(page: Page): Promise<Camera> {
   return camera
 }
 
-test('tap to play asks for fullscreen and a landscape lock', async ({ page }) => {
+test('Done asks for fullscreen and hides Tap to play', async ({ page }) => {
   await page.addInitScript(() => {
     const log: string[] = []
     ;(window as unknown as { __sideways?: string[] }).__sideways = log
@@ -45,16 +45,15 @@ test('tap to play asks for fullscreen and a landscape lock', async ({ page }) =>
   })
 
   await page.goto('/')
-  await finishDollMaker(page)
-  const button = page.getByRole('button', { name: 'Tap to play' })
-  const box = await button.boundingBox()
-  if (!box) {
-    throw new Error('Tap to play has no box')
-  }
-  expect(box.width).toBeGreaterThanOrEqual(64)
-  expect(box.height).toBeGreaterThanOrEqual(64)
+  const button = page.locator('#tap-to-play')
+  const size = await button.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return { width: Number.parseFloat(style.minWidth), height: Number.parseFloat(style.minHeight) }
+  })
+  expect(size.width).toBeGreaterThanOrEqual(64)
+  expect(size.height).toBeGreaterThanOrEqual(64)
 
-  await button.tap()
+  await finishDollMaker(page)
   await expect(button).toBeHidden()
   await expect.poll(async () => page.evaluate(() => (window as unknown as { __sideways?: string[] }).__sideways ?? [])).toEqual([
     'fullscreen',

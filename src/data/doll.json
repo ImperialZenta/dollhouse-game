@@ -6,7 +6,10 @@
   "colours": {
     "skin": "#e8b896",
     "body": "#f4efe6",
+    "hair": "#6b4226",
+    "top": "#6f8fbf",
     "dress": "#c45c78",
-    "hair": "#6b4226"
+    "shoes": "#3d342f",
+    "accessory": "#e0a33a"
   }
 }

@@ -6,6 +6,7 @@ import {
   LOOK_PARTS,
   chooseLook,
   coloursFromChoices,
+  fixedColours,
   parseLooks,
   startingChoices,
   type LookChoices,
@@ -22,7 +23,7 @@ const ROW_LABEL: Record<LookPart, string> = {
 /**
  * The doll maker covers the house until the child taps Done.
  * Nothing is written to storage. DH-028 is where the choice starts to stick,
- * so the next load shows this screen again.
+ * so the next load shows this screen again. Done is the tap that enters the house.
  */
 export function installDollMaker(onDone: (colours: DollColours) => void): void {
   const root = document.querySelector<HTMLElement>('#doll-maker')
@@ -34,6 +35,7 @@ export function installDollMaker(onDone: (colours: DollColours) => void): void {
   }
 
   const palette = parseLooks(looksJson)
+  const worn = fixedColours(dollJson.colours)
   let choices = startingChoices(palette, dollJson.colours)
   const buttons: HTMLButtonElement[] = []
 
@@ -78,7 +80,7 @@ export function installDollMaker(onDone: (colours: DollColours) => void): void {
       const selected = part !== undefined && colour !== undefined && choicesOf(next, part) === colour
       button.setAttribute('aria-pressed', selected ? 'true' : 'false')
     }
-    paintDollPreview(canvas, coloursFromChoices(next, dollJson.colours.body))
+    paintDollPreview(canvas, coloursFromChoices(next, worn))
   }
 
   show(choices)
@@ -89,9 +91,9 @@ export function installDollMaker(onDone: (colours: DollColours) => void): void {
       return
     }
     finished = true
+    onDone(coloursFromChoices(choices, worn))
     root.hidden = true
     document.documentElement.classList.remove('making-doll')
-    onDone(coloursFromChoices(choices, dollJson.colours.body))
   })
 }
 

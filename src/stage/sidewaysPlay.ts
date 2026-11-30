@@ -9,6 +9,16 @@ import {
 
 const STAGE_KEY = 'stage'
 
+let beginPlay: (() => void) | null = null
+
+/**
+ * Enter fullscreen from the tap that just happened, and hide Tap to play.
+ * The doll maker calls this from Done. The button calls it when a start still shows the button.
+ */
+export function startSidewaysPlay(): void {
+  beginPlay?.()
+}
+
 /**
  * The turn message, the Tap to play button, and pausing the house while the tablet is upright.
  * The house scene keeps its landscape drawing underneath. This layer only covers it.
@@ -25,8 +35,23 @@ export function installSidewaysPlay(game: Phaser.Game): void {
     button.textContent = TAP_TO_PLAY_LABEL
     button.style.minWidth = `${TAP_TO_PLAY_MIN_CSS_PX}px`
     button.style.minHeight = `${TAP_TO_PLAY_MIN_CSS_PX}px`
-    installTap(button)
   }
+
+  let started = false
+  beginPlay = () => {
+    if (started) {
+      return
+    }
+    started = true
+    const pending = requestLandscapeFullscreen(document.documentElement, readOrientationLock())
+    if (button) {
+      button.hidden = true
+    }
+    void pending
+  }
+  button?.addEventListener('click', () => {
+    beginPlay?.()
+  })
 
   const apply = () => {
     const upright = viewportIsUpright()
@@ -44,19 +69,6 @@ export function installSidewaysPlay(game: Phaser.Game): void {
 
   const stage = game.scene.getScene(STAGE_KEY)
   stage?.events.once('create', apply)
-}
-
-function installTap(button: HTMLButtonElement): void {
-  let started = false
-  button.addEventListener('click', () => {
-    if (started) {
-      return
-    }
-    started = true
-    const pending = requestLandscapeFullscreen(document.documentElement, readOrientationLock())
-    button.hidden = true
-    void pending
-  })
 }
 
 /**

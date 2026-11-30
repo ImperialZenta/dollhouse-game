@@ -1,4 +1,7 @@
+import { colourToNumber } from '../house/layout'
+import type { DollColours } from './doll'
 import type { DressPart, FigureLayout, RectPart } from './figure'
+import type { DollLayerId } from './layers'
 
 const OUTLINE = 0x6e5340
 const EYE = 0x3f3a34
@@ -18,6 +21,64 @@ export interface Pen {
   closePath(): void
   fillPath(): void
   strokePath(): void
+}
+
+/** Paints one placeholder layer. Callers draw DOLL_LAYERS in order, back to front. */
+export function paintLayer(id: DollLayerId, pen: Pen, layout: FigureLayout, colours: DollColours): void {
+  if (id === 'shoes') {
+    paintShoes(pen, layout, colourToNumber(colours.shoes))
+    return
+  }
+  if (id === 'dress') {
+    paintDress(pen, layout.dress, colourToNumber(colours.dress))
+    return
+  }
+  if (id === 'body') {
+    paintBody(pen, layout, colourToNumber(colours.body), colourToNumber(colours.skin))
+    return
+  }
+  if (id === 'top') {
+    paintTop(pen, layout, colourToNumber(colours.top))
+    return
+  }
+  if (id === 'hair') {
+    paintHair(pen, layout, colourToNumber(colours.hair))
+    return
+  }
+  if (id === 'face') {
+    paintFace(pen, layout, colourToNumber(colours.skin))
+    return
+  }
+  paintAccessory(pen, layout, colourToNumber(colours.accessory))
+}
+
+export function paintShoes(pen: Pen, layout: FigureLayout, colour: number): void {
+  const radius = Math.min(8, layout.shoes.left.height * 0.45)
+  pen.fillStyle(colour, 1)
+  fillRound(pen, layout.shoes.left, radius)
+  fillRound(pen, layout.shoes.right, radius)
+}
+
+export function paintTop(pen: Pen, layout: FigureLayout, colour: number): void {
+  const top = layout.top
+  const radius = Math.min(10, top.width * 0.2)
+  pen.fillStyle(colour, 1)
+  fillRound(pen, top, radius)
+  pen.lineStyle(Math.max(2, top.width * 0.04), OUTLINE, 1)
+  pen.strokeRoundedRect(top.x, top.y, top.width, top.height, radius)
+}
+
+export function paintAccessory(pen: Pen, layout: FigureLayout, colour: number): void {
+  const bow = layout.accessory
+  const cx = bow.cx
+  const cy = bow.cy - layout.head.cy
+  const lobe = bow.radius * 0.62
+  pen.fillStyle(colour, 1)
+  pen.fillCircle(cx - lobe, cy, lobe)
+  pen.fillCircle(cx + lobe, cy, lobe)
+  pen.fillCircle(cx, cy, bow.radius * 0.38)
+  pen.lineStyle(Math.max(2, bow.radius * 0.12), OUTLINE, 1)
+  pen.strokeCircle(cx, cy, bow.radius * 0.38)
 }
 
 export function paintDress(pen: Pen, dress: DressPart, colour: number): void {

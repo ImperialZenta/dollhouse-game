@@ -57,12 +57,32 @@ export function chooseLook(
   return { ...choices, [part]: colour }
 }
 
-export function coloursFromChoices(choices: LookChoices, body: string): DollColours {
+/** Colours the maker does not offer yet. Skin stays a body colour, not a clothing slot. */
+export interface FixedColours {
+  body: string
+  top: string
+  shoes: string
+  accessory: string
+}
+
+export function fixedColours(colours: DollColours): FixedColours {
+  return {
+    body: colours.body,
+    top: colours.top,
+    shoes: colours.shoes,
+    accessory: colours.accessory,
+  }
+}
+
+export function coloursFromChoices(choices: LookChoices, fixed: FixedColours): DollColours {
   return {
     skin: choices.skin,
     hair: choices.hair,
     dress: choices.dress,
-    body,
+    body: fixed.body,
+    top: fixed.top,
+    shoes: fixed.shoes,
+    accessory: fixed.accessory,
   }
 }
 
