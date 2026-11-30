@@ -224,23 +224,16 @@ test('she climbs the living-room stairs and finishes a stair tap at the nearer e
 
   const finish: DollSnapshot[] = []
   const finishStart = Date.now()
-  let reachedLower = false
   while (Date.now() - finishStart < 30_000) {
     const sample = await readDoll(page)
     finish.push(sample)
-    const onLowerLanding =
-      Math.abs(sample.feetY - lowerY) < 4 &&
-      sample.feetX >= flight.x - 2 &&
-      sample.feetX <= flight.x + flight.width + 2
-    if (!reachedLower && onLowerLanding) {
-      reachedLower = true
-    }
-    if (reachedLower && !sample.walking) {
+    const atSpot = Math.abs(sample.feetX - livingX) < 30 && Math.abs(sample.feetY - lowerY) < 8
+    if (atSpot && !sample.walking) {
       break
     }
     await page.waitForTimeout(40)
   }
-  expect(reachedLower).toBe(true)
+  expect(reachedLowerFloorBeforeSpot(finish, lowerY, livingX)).toBe(true)
   expect(noLeap(finish, flight.height)).toBe(true)
   const home = finish[finish.length - 1]
   if (!home) {
@@ -258,6 +251,19 @@ function inShaft(sample: DollSnapshot, flight: StairShaft): boolean {
   const insideX = sample.feetX >= flight.x - 2 && sample.feetX <= flight.x + flight.width + 2
   const betweenFloors = sample.feetY < flight.y + flight.height - 4 && sample.feetY > flight.y + 4
   return insideX && betweenFloors
+}
+
+function reachedLowerFloorBeforeSpot(samples: readonly DollSnapshot[], lowerY: number, spotX: number): boolean {
+  for (const sample of samples) {
+    const atSpot = Math.abs(sample.feetX - spotX) < 30 && Math.abs(sample.feetY - lowerY) < 8
+    if (atSpot) {
+      return false
+    }
+    if (Math.abs(sample.feetY - lowerY) < 24 && sample.feetX < spotX - 40) {
+      return true
+    }
+  }
+  return false
 }
 
 function noLeap(samples: readonly DollSnapshot[], stairHeight: number): boolean {
