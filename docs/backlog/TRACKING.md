@@ -34,7 +34,7 @@ One row per Ready story, pre-filled at first commit with the estimate frozen the
 | DH-032 | 1 | | | | | | | | | |
 | DH-033 | 1 | | | | | | | | | |
 | DH-034 | 5 | 1 | -4 | 0 | 10 | $4.18 list / $0.00 charged | ~0.7 | https://github.com/ImperialZenta/dollhouse-game/pull/11 | bc-651bc530-ecbb-5cfd-9503-050cc769ae3b (build), bc-3e786a5f-da57-489f-9309-1a6daa26b102 (coordinator) | Came in under estimate (1 run vs 5). The scroll, zoom and room-lock rules were already pure functions in src/house, so the harness could cover them in one run. Andrew's 10 minutes was the Windows check of npm install, npm test and npm run smoke, and it passed. |
-| DH-035 | 5 | | | | | | | | | |
+| DH-035 | 5 | 1 | -4 | | | | | https://github.com/ImperialZenta/dollhouse-game/pull/21 | bc-6f885080-4e64-594b-8e2d-cc83ab9bde75 | |
 | DH-036 | 3 | | | | | | | | | |
 | DH-037 | 5 | | | | | | | | | |
 

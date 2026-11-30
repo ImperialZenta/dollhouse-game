@@ -4,7 +4,7 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, and that is not blocked by a pending Foundational decision (FD-05 does not block).
 
-Draft: 7 · Ready: 21 · In Progress: 1 · Testing: 0 · Done: 11 · Estimated runs: 96
+Draft: 7 · Ready: 21 · In Progress: 0 · Testing: 1 · Done: 11 · Estimated runs: 96
 
 Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037). Tranche 2 holds 9 runs unfunded (DH-038, DH-039, DH-040).
 
@@ -97,7 +97,7 @@ Give the child a doll of their own who walks wherever they tap.
 | **F-02.03** | **Design my doll** | E-02 | | | 3 | |
 | DH-010 | Design my doll | F-02.03 | Must | Done | 3 | DH-007 |
 | **F-02.04** | **Doll wardrobe** | E-02 | | | 22 | |
-| DH-035 | Layered doll slots | F-02.04 | Should | In Progress | 5 | DH-010, DH-009 |
+| DH-035 | Layered doll slots | F-02.04 | Should | Testing | 5 | DH-010, DH-009 |
 | DH-036 | Collection grid per slot | F-02.04 | Should | Ready | 3 | DH-035 |
 | DH-037 | Dye channels per piece | F-02.04 | Should | Ready | 5 | DH-036 |
 | DH-038 | Save my look | F-02.04 | Should | Draft | 3 | DH-028, DH-037 |
