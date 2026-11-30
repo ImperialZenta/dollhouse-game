@@ -152,7 +152,7 @@ A very simple doll maker.
 
 **Estimate reason:** Medium ambiguity (which options), a new screen with big touch targets, low novelty, medium feel, hard to check automatically.
 
-**Note:** The screen appears on every start until DH-028 and DH-029 save the doll. Saving stays late at DH-028 (FD-01); until then every reload starts fresh. Playtest (29 November 2026, America/Vancouver): on the Android tablet the game opened to a doll maker and Andrew chose dress and hair colours. It works as a very simple character configurator. A wardrobe-style expansion is being drafted as separate future stories, and it is not part of DH-010.
+**Note:** The screen appears on every start until DH-028 and DH-029 save the doll. Saving stays late at DH-028 (FD-01); until then every reload starts fresh. Playtest (29 November 2026, America/Vancouver): on the Android tablet the game opened to a doll maker and Andrew chose dress and hair colours. It works as a very simple character configurator. The wardrobe expansion is F-02.04 (DH-035 to DH-040), and it is not part of DH-010.
 
 #### Open questions
 
@@ -179,6 +179,287 @@ Feature: DH-010 Design my doll
     When I tap the big Done button
     Then the screen closes and the house appears
     And my doll stands in the Living room wearing my choices
+```
+
+---
+
+## F-02.04 - Doll wardrobe
+
+A kid-scaled wardrobe: separate slots, a collection grid, dyes, a saved look, and later a place for real art.
+
+Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) is funded now. Tranche 2 (DH-038, DH-039, DH-040) is approved and not funded, and is released only after Andrew reviews the value delivered by Tranche 1.
+
+### DH-035 - Layered doll slots
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | my doll to be made of separate parts I can change one at a time |
+| **So that** | I can mix a hairstyle with a top, a dress and shoes |
+
+**Parent:** F-02.04 · **Priority:** Should · **State:** Ready · **Estimate:** 5 · **Depends on:** DH-010, DH-009
+
+**Funding:** Tranche 1 (funded Nov 29, 2026)
+
+**Estimate reason:** Medium ambiguity on the slot set, touches figure, paint, walk, climb and the maker preview, new layering model, feel-heavy (layers must stay aligned), partly unit-testable.
+
+**Note:** Placeholder shapes only. Skin stays a body colour, not a slot. Walking and climbing must keep working with the layers locked together.
+
+#### Open questions
+
+- [x] Are the five slots Hair, Top, Dress, Shoes and Accessory the right first set, or should Hair be Headgear and Dress be Dress or legs? Default if unanswered: use Hair, Top, Dress, Shoes and Accessory. Default accepted.
+
+```gherkin
+Feature: DH-035 Layered doll slots
+
+  Scenario: The doll is drawn in layers
+    Given I have finished the doll maker
+    When my doll stands in the Living room
+    Then she is drawn as separate layers for hair, top, dress, shoes and accessory, plus a body and face
+    And each clothing layer is a simple placeholder shape
+    And the layers line up so she still looks like one doll
+
+  Scenario: Walking keeps the layers together
+    Given the doll is in the Living room
+    When I tap a floor spot and she walks there
+    Then every layer moves with her
+    And no layer lags, jumps or comes apart
+
+  Scenario: Climbing keeps the layers together
+    Given the doll is in the Living room
+    When I tap a floor spot in the Bedroom and she climbs the stairs
+    Then every layer stays aligned on the way up and after she stops
+
+  Scenario: The maker preview uses the same layers
+    Given the Make your doll screen is showing
+    When I look at the preview
+    Then it is the same layered doll I will see in the house
+```
+
+---
+
+### DH-036 - Collection grid per slot
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to pick a piece from a few choices in each part of my doll's outfit |
+| **So that** | I can mix and match without a long list |
+
+**Parent:** F-02.04 · **Priority:** Should · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-035
+
+**Funding:** Tranche 1 (funded Nov 29, 2026)
+
+**Estimate reason:** Low to medium ambiguity, mainly maker UI plus data in the style of looks.json, familiar pattern, medium feel (64 CSS px tiles, few choices), hard to check automatically.
+
+**Note:** Two or three placeholder pieces per slot, defined in data (extend or replace looks.json). One slot's grid is on screen at a time. Skin colour stays as it is in DH-010.
+
+```gherkin
+Feature: DH-036 Collection grid per slot
+
+  Scenario: Open a slot's collection
+    Given the doll maker is showing
+    When I tap one slot, such as Dress
+    Then I see a grid of two or three placeholder pieces for that slot
+    And every tile is at least 64 CSS px
+    And one piece is already selected
+
+  Scenario: Choose a piece
+    Given a slot's grid is showing
+    When I tap a different piece
+    Then the doll preview changes that layer straight away
+    And the other layers stay as they are
+    And the tile I picked looks selected
+
+  Scenario: Switch slots
+    Given the Dress grid is showing
+    When I tap Shoes
+    Then the Dress grid is replaced by the Shoes grid
+    And my Dress choice is kept
+
+  Scenario: Finish
+    Given I have picked a piece in at least one slot
+    When I tap Done
+    Then the house appears and my doll wears those pieces in the Living room
+```
+
+---
+
+### DH-037 - Dye channels per piece
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to recolour parts of a piece I picked |
+| **So that** | two dolls can wear the same dress in different colours |
+
+**Parent:** F-02.04 · **Priority:** Should · **State:** Ready · **Estimate:** 5 · **Depends on:** DH-036
+
+**Funding:** Tranche 1 (funded Nov 29, 2026)
+
+**Estimate reason:** Medium ambiguity (how many channels, and how a child picks them), touches paint, piece data and the maker, new to this codebase (regions, not a flat tint like DH-015), feel-heavy, hard to check automatically.
+
+**Note:** This is not a second copy of DH-015. Each wardrobe piece has one or two named dye areas in data. The single dress-colour row in DH-010 moves into this. Skin stays a separate colour row, not a dye channel.
+
+#### Open questions
+
+- [x] How many dye channels should a piece have in the first pass? Default if unanswered: one or two named areas per piece, for example a dress bodice and hem. Default accepted.
+
+```gherkin
+Feature: DH-037 Dye channels per piece
+
+  Scenario: Recolour a piece
+    Given I have selected a dress in the maker
+    When I tap a dye colour for one of its areas
+    Then only that area of the dress changes
+    And the other area, if it has one, keeps its colour
+    And every dye button is at least 64 CSS px
+
+  Scenario: Dye stays with the piece
+    Given I have dyed a dress
+    When I switch to another dress and back
+    Then the first dress still has the colours I picked
+
+  Scenario: The house doll matches
+    Given I have dyed my pieces and tapped Done
+    When my doll stands in the Living room
+    Then she wears the same pieces and colours as the preview
+```
+
+---
+
+### DH-038 - Save my look
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | my outfit to be there when I come back |
+| **So that** | I do not have to make my doll again |
+
+**Parent:** F-02.04 · **Priority:** Should · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-028, DH-037
+
+**Funding:** Tranche 2 - approved, not funded. Released only after Andrew reviews the value delivered by Tranche 1.
+
+**Estimate reason:** Low ambiguity if it only extends DH-028, but the payload grows and an upgrade from the DH-010 colour save is needed, low feel, the record is unit-testable.
+
+**Note:** Do not add a second store. DH-028 already saves my doll's looks in one browser-storage record, and DH-029 already restores looks and skips the maker. This story only widens that looks field from the DH-010 colours (skin, hair, dress) to slots, pieces and dyes, and upgrades an older colour save so the game does not start fresh or crash. Outfit tabs are saved in DH-039. This story may later move to F-06.01 without changing its ID.
+
+#### Open questions
+
+- [ ] How does a child reopen the maker after the house is on screen and a look is saved? Default if unanswered: a single Change my doll button, at least 64 CSS px, opens the maker on the current look.
+
+```gherkin
+Feature: DH-038 Save my look
+
+  Scenario: The existing save holds the wardrobe look
+    Given DH-028 is saving on this tablet
+    And I have chosen pieces and dyes and tapped Done
+    When a change happens
+    Then the same single save record stores my slots, pieces and dyes
+    And no second store is created
+    And nothing is sent off the tablet
+
+  Scenario: Reload keeps the outfit
+    Given my wardrobe look is in the save
+    When I reload the page
+    Then the Make your doll screen is not shown
+    And my doll stands wearing the same pieces and colours
+
+  Scenario: An older colour save still loads
+    Given the save was written with the earlier skin, hair and dress colours
+    When I open the game
+    Then it upgrades that look into the slotted model without crashing
+    And my doll is wearable, using default pieces tinted from those colours if needed
+
+  Scenario: I can change my look later
+    Given my look is saved and I am in the house
+    When I tap the Change my doll button (at least 64 CSS px)
+    Then the doll maker opens on my current look
+    And the house stays as I left it when I tap Done
+```
+
+---
+
+### DH-039 - Outfit tabs and randomize
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | a few saved outfits and a surprise button |
+| **So that** | I can switch looks quickly and try a new mix |
+
+**Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-038
+
+**Funding:** Tranche 2 - approved, not funded. Released only after Andrew reviews the value delivered by Tranche 1.
+
+**Estimate reason:** Medium ambiguity (how many tabs, and what randomize covers), new maker controls plus a save field, medium feel, hard to check automatically.
+
+**Note:** Kid-scaled: two or three outfit tabs, tiles at least 64 CSS px, one Randomize button. Randomize picks from the starter pieces and dyes, not a hidden catalogue.
+
+#### Open questions
+
+- [ ] How many outfit tabs in the first pass, and does Randomize change every slot or only the open slot? Default if unanswered: three tabs, and Randomize changes every slot.
+
+```gherkin
+Feature: DH-039 Outfit tabs and randomize
+
+  Scenario: Switch outfit tabs
+    Given I am in the doll maker with three outfit tabs
+    And I have dressed tab 1
+    When I tap tab 2, change a piece, then tap tab 1 again
+    Then tab 1 still has the first outfit
+    And every tab is at least 64 CSS px
+
+  Scenario: Randomize
+    Given the doll maker is showing
+    When I tap Randomize
+    Then each slot receives a starter piece and dye at random
+    And I can go back to a tab I already liked, or pick pieces again
+
+  Scenario: Tabs survive a reload
+    Given I have filled two tabs and tapped Done
+    When I reload and reopen the maker
+    Then both tabs still have the outfits I saved
+```
+
+---
+
+### DH-040 - Real art after layers are frozen
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | my doll to wear real drawings once they are ready |
+| **So that** | she looks like the character I imagined |
+
+**Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-035, DH-037, DH-038
+
+**Funding:** Tranche 2 - approved, not funded. Released only after Andrew reviews the value delivered by Tranche 1.
+
+**Estimate reason:** Medium ambiguity on the spec, mostly a folder convention and a drop-in proof, low code novelty once layers are frozen, feel comes later when art is reviewed, the pipeline is checkable with one swapped piece.
+
+**Note:** Do not commission a full wardrobe in this story. Art starts only after layers, walk and climb (already Done), dye channels and save are settled, so drawings are made once. This story writes the slot, layer and dye spec, a folder convention beside the data files, and swaps one piece as a proof. A full art pass stays in Later (Art direction, animation, music and sound).
+
+```gherkin
+Feature: DH-040 Real art after layers are frozen
+
+  Scenario: A spec for artists
+    Given the layered slots, dye channels and save format are done
+    When I open the art brief in the repo
+    Then it names each slot, layer order, size, anchor and dye area
+    And it says where to drop files so a piece can be added in data without code changes
+
+  Scenario: One real piece drops in
+    Given a single drawn piece is added in the agreed folder and listed in data
+    When I open the doll maker and pick that piece
+    Then it appears on the preview and on the doll in the house
+    And its dye areas still recolour
+    And walking and climbing still keep the layers together
+
+  Scenario: Placeholders remain for the rest
+    Given only one real piece has been added
+    When I look at the other slots
+    Then they still use placeholder shapes and the game still runs
 ```
 
 ---

@@ -4,7 +4,9 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, and that is not blocked by a pending Foundational decision (FD-05 does not block).
 
-Draft: 4 · Ready: 19 · In Progress: 0 · Testing: 0 · Done: 11 · Estimated runs: 96
+Draft: 7 · Ready: 22 · In Progress: 0 · Testing: 0 · Done: 11 · Estimated runs: 96
+
+Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037). Tranche 2 holds 9 runs unfunded (DH-038, DH-039, DH-040).
 
 Running total (DH-001 to DH-010 and DH-034): 34 runs estimated, 11 actual, $64.23 list, 175 minutes of Andrew's time.
 
@@ -94,6 +96,15 @@ Give the child a doll of their own who walks wherever they tap.
 | DH-009 | Walk up and down between levels | F-02.02 | Must | Done | 5 | DH-008 |
 | **F-02.03** | **Design my doll** | E-02 | | | 3 | |
 | DH-010 | Design my doll | F-02.03 | Must | Done | 3 | DH-007 |
+| **F-02.04** | **Doll wardrobe** | E-02 | | | 22 | |
+| DH-035 | Layered doll slots | F-02.04 | Should | Ready | 5 | DH-010, DH-009 |
+| DH-036 | Collection grid per slot | F-02.04 | Should | Ready | 3 | DH-035 |
+| DH-037 | Dye channels per piece | F-02.04 | Should | Ready | 5 | DH-036 |
+| DH-038 | Save my look | F-02.04 | Should | Draft | 3 | DH-028, DH-037 |
+| DH-039 | Outfit tabs and randomize | F-02.04 | Could | Draft | 3 | DH-038 |
+| DH-040 | Real art after layers are frozen | F-02.04 | Could | Draft | 3 | DH-035, DH-037, DH-038 |
+
+F-02.04 is a change-controlled addition. Its 22 runs are not part of the locked 96-run baseline. Tranche 1 (DH-035, DH-036, DH-037) is 13 funded runs. Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, approved and not funded.
 
 ## E-03 — Furnishing the Home ([file](E-03-furnishing-the-home.md))
 
@@ -159,7 +170,7 @@ Save progress and make the alpha safe and simple to hand to a child.
 ## Later (names only, not in the alpha)
 
 - Secondhand houses, parts and repair
-- Wardrobe and outfit synergy
+- Wardrobe and outfit synergy. The first slice is now F-02.04 Doll wardrobe.
 - Doll party, doll shelf and skills
 - Adventures and rehoming
 - Stories in old houses (notes and found dolls)

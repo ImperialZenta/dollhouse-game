@@ -34,6 +34,9 @@ One row per Ready story, pre-filled at first commit with the estimate frozen the
 | DH-032 | 1 | | | | | | | | | |
 | DH-033 | 1 | | | | | | | | | |
 | DH-034 | 5 | 1 | -4 | 0 | 10 | $4.18 list / $0.00 charged | ~0.7 | https://github.com/ImperialZenta/dollhouse-game/pull/11 | bc-651bc530-ecbb-5cfd-9503-050cc769ae3b (build), bc-3e786a5f-da57-489f-9309-1a6daa26b102 (coordinator) | Came in under estimate (1 run vs 5). The scroll, zoom and room-lock rules were already pure functions in src/house, so the harness could cover them in one run. Andrew's 10 minutes was the Windows check of npm install, npm test and npm run smoke, and it passed. |
+| DH-035 | 5 | | | | | | | | | |
+| DH-036 | 3 | | | | | | | | | |
+| DH-037 | 5 | | | | | | | | | |
 
 Notes:
 
@@ -67,6 +70,24 @@ Notes:
 - Running total (DH-001 to DH-008 and DH-034): estimated 26 runs, actual 9. List cost $0.35 + $5.64 + $9.61 + $6.64 + $5.03 + $7.03 + $3.59 + $8.86 + $4.18 = $50.93 (DH-001's figure is coordinator-only). Andrew's time 10 + 30 + 60 + 20 + 10 + 10 + 5 + 5 + 10 = 160 min.
 - Running total (DH-001 to DH-009 and DH-034): estimated 31 runs, actual 10. List cost $0.35 + $5.64 + $9.61 + $6.64 + $5.03 + $7.03 + $3.59 + $8.86 + $9.58 + $4.18 = $60.51 (DH-001's figure is coordinator-only). Andrew's time 10 + 30 + 60 + 20 + 10 + 10 + 5 + 5 + 10 + 10 = 170 min.
 - Running total (DH-001 to DH-010 and DH-034): estimated 34 runs, actual 11. List cost $0.35 + $5.64 + $9.61 + $6.64 + $5.03 + $7.03 + $3.59 + $8.86 + $9.58 + $3.72 + $4.18 = $64.23 (DH-001's figure is coordinator-only). Andrew's time 10 + 30 + 60 + 20 + 10 + 10 + 5 + 5 + 10 + 5 + 10 = 175 min.
+
+## Change control
+
+The run-budget baseline is locked at 96 runs. New stories are estimated on the same run scale (1, 2, 3, 5 or 8). They are funded from banked runs (estimated minus actual on Done stories), with about a third held as reserve, or by swapping out a lower-priority story. The budget rises only if neither covers the new work.
+
+Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. He approved F-02.04 Doll wardrobe (DH-035 to DH-040) in two tranches. Tranche 1 is funded now. Tranche 2 is approved and not funded.
+
+| | Runs |
+|---|---|
+| Baseline (locked) | 96 |
+| Banked (34 estimated minus 11 actual on Done stories) | 23 |
+| Reserve (about a third of banked) | 8 |
+| Spendable before this change | 15 |
+| Tranche 1, funded now (DH-035, DH-036, DH-037) | 13 |
+| Spendable after Tranche 1 | 2 |
+| Tranche 2, approved, not funded (DH-038, DH-039, DH-040) | 9 |
+
+Tranche 1 spends 13 of the 15 spendable runs and leaves 2. Tranche 2's 9 runs are held until a value review after Tranche 1, and will be funded then from newly banked runs or a swap. The baseline is unchanged at 96. DH-038, DH-039 and DH-040 stay Draft, so they have no frozen tracking rows yet. DH-035, DH-036 and DH-037 moved to Ready with estimates frozen above.
 
 Who fills what:
 
