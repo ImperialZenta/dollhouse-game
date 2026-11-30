@@ -105,7 +105,7 @@ Feature: DH-008 Tap a spot and my doll walks there
 
 **Estimate reason:** Medium ambiguity, four systems (levels, path graph, animation, input), a new kind of pathing, feel-heavy; the path graph is unit-testable.
 
-**Note:** Stairs are described in src/data/rooms.json as connectors between rooms.
+**Note:** Decided after the DH-008 playtest (29 November 2026, America/Vancouver). The house has exactly one stairway, drawn in the Living room and connecting up to the Bedroom. src/data/rooms.json does not describe a stairway, and no story places one in another room.
 
 ```gherkin
 Feature: DH-009 Walk up and down between levels
@@ -125,6 +125,13 @@ Feature: DH-009 Walk up and down between levels
     When I tap a spot on the other level
     Then she carries on to the nearest end of the stairs and then heads there
     And she never floats through a floor or a wall
+
+  Scenario: One stairway in the Living room
+    Given the house is on screen
+    Then exactly one stairway is drawn, in the Living room, connecting up to the Bedroom on the upper level
+    And it is visibly drawn so a child can see how the doll gets upstairs
+    And it is just slightly wider than the doll
+    And it does not take up or change the space of any room that has not been placed yet
 ```
 
 ---
