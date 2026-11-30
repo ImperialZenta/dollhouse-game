@@ -1,0 +1,276 @@
+import { mkdir } from 'node:fs/promises'
+import { expect, test, type Page } from '@playwright/test'
+import { tap } from './touch'
+import { tapToPlay } from './tapToPlay'
+
+interface Camera {
+  scrollX: number
+  scrollY: number
+  zoom: number
+}
+
+interface DollSnapshot {
+  roomId: string
+  feetX: number
+  feetY: number
+  floorY: number
+  facing: 1 | -1
+  walking: boolean
+}
+
+interface RoomRect {
+  id: string
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+interface StairShaft {
+  id: string
+  lowerId: string
+  upperId: string
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+async function readDoll(page: Page): Promise<DollSnapshot> {
+  const doll = await page.evaluate(() => {
+    const stage = (
+      window as unknown as { __stage?: { readDoll: () => { doll: DollSnapshot | null } | null } }
+    ).__stage
+    return stage?.readDoll()?.doll ?? null
+  })
+  if (!doll) {
+    throw new Error('the doll is missing. Open the preview with ?stageHook.')
+  }
+  return doll
+}
+
+async function readCamera(page: Page): Promise<Camera> {
+  const camera = await page.evaluate(() => {
+    const stage = (window as unknown as { __stage?: { read: () => Camera | null } }).__stage
+    return stage?.read() ?? null
+  })
+  if (!camera) {
+    throw new Error('window.__stage is missing. Open the preview with ?stageHook.')
+  }
+  return camera
+}
+
+async function readRooms(page: Page): Promise<RoomRect[]> {
+  const rooms = await page.evaluate(() => {
+    const stage = (window as unknown as { __stage?: { readRooms: () => RoomRect[] } }).__stage
+    return stage?.readRooms() ?? []
+  })
+  if (rooms.length === 0) {
+    throw new Error('the rooms are missing. Open the preview with ?stageHook.')
+  }
+  return rooms
+}
+
+async function readStairs(page: Page): Promise<StairShaft[]> {
+  const stairs = await page.evaluate(() => {
+    const stage = (window as unknown as { __stage?: { readStairs: () => StairShaft[] } }).__stage
+    return stage?.readStairs() ?? []
+  })
+  if (stairs.length === 0) {
+    throw new Error('the stairs are missing. Open the preview with ?stageHook.')
+  }
+  return stairs
+}
+
+function worldToScreen(worldX: number, worldY: number, camera: Camera, view: { width: number; height: number }): { x: number; y: number } {
+  const zoom = camera.zoom > 0 ? camera.zoom : 1
+  return {
+    x: view.width / 2 + (worldX - camera.scrollX - view.width / 2) * zoom,
+    y: view.height / 2 + (worldY - camera.scrollY - view.height / 2) * zoom,
+  }
+}
+
+async function track(
+  page: Page,
+  ms: number,
+  onSample?: (sample: DollSnapshot) => Promise<void>,
+): Promise<DollSnapshot[]> {
+  const samples: DollSnapshot[] = []
+  const start = Date.now()
+  let sawWalking = false
+  while (Date.now() - start < ms) {
+    const sample = await readDoll(page)
+    samples.push(sample)
+    if (onSample) {
+      await onSample(sample)
+    }
+    if (sample.walking) {
+      sawWalking = true
+    }
+    if (sawWalking && !sample.walking) {
+      break
+    }
+    await page.waitForTimeout(40)
+  }
+  return samples
+}
+
+test('she climbs the living-room stairs and finishes a stair tap at the nearer end', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => {
+    errors.push(error.message)
+  })
+
+  await mkdir('artifacts/smoke', { recursive: true })
+  await page.goto('/?stageHook=1')
+  await page.waitForFunction(() => {
+    const stage = (
+      window as unknown as { __stage?: { readDoll: () => { doll: unknown } | null; readStairs: () => unknown[] } }
+    ).__stage
+    return Boolean(stage?.readDoll()?.doll) && (stage?.readStairs().length ?? 0) > 0
+  })
+  await tapToPlay(page)
+
+  const view = page.viewportSize()
+  if (!view) {
+    throw new Error('the smoke viewport is missing')
+  }
+
+  const cdp = await page.context().newCDPSession(page)
+  const rooms = await readRooms(page)
+  const living = rooms.find((placed) => placed.id === 'living-room')
+  const kitchen = rooms.find((placed) => placed.id === 'kitchen')
+  const bedroom = rooms.find((placed) => placed.id === 'bedroom')
+  const stairs = await readStairs(page)
+  const flight = stairs[0]
+  if (!living || !kitchen || !bedroom || !flight) {
+    throw new Error('the house or the stairway is missing')
+  }
+  expect(stairs).toHaveLength(1)
+  expect(flight.lowerId).toBe('living-room')
+  expect(flight.upperId).toBe('bedroom')
+  expect(flight.x).toBeGreaterThanOrEqual(living.x)
+  expect(flight.x + flight.width).toBeLessThanOrEqual(living.x + living.width)
+
+  const floorTap = async (worldX: number, worldY: number) => {
+    const camera = await readCamera(page)
+    const screen = worldToScreen(worldX, worldY, camera, view)
+    expect(screen.x).toBeGreaterThan(8)
+    expect(screen.x).toBeLessThan(view.width - 8)
+    expect(screen.y).toBeGreaterThan(8)
+    expect(screen.y).toBeLessThan(view.height - 8)
+    await tap(page, cdp, screen)
+  }
+
+  const bedroomX = bedroom.x + bedroom.width * 0.62
+  const bedroomY = bedroom.y + bedroom.height * 0.62
+  await floorTap(bedroomX, bedroomY)
+  let climbedShot = false
+  const goingUp = await track(page, 12_000, async (sample) => {
+    if (!climbedShot && inShaft(sample, flight)) {
+      climbedShot = true
+      await page.screenshot({ path: 'artifacts/smoke/13-stairs-climb.png' })
+    }
+  })
+  expect(goingUp.some((sample) => inShaft(sample, flight))).toBe(true)
+  expect(noLeap(goingUp, flight.height)).toBe(true)
+  const upstairs = goingUp[goingUp.length - 1]
+  if (!upstairs) {
+    throw new Error('the climb produced no samples')
+  }
+  expect(upstairs.walking).toBe(false)
+  expect(upstairs.roomId).toBe('bedroom')
+  expect(upstairs.feetX).toBeCloseTo(bedroomX, 0)
+  expect(upstairs.feetY).toBeCloseTo(upstairs.floorY, 0)
+  expect(errors).toEqual([])
+
+  const kitchenX = kitchen.x + kitchen.width * 0.45
+  const kitchenY = kitchen.y + kitchen.height * 0.62
+  await floorTap(kitchenX, kitchenY)
+  const goingDown = await track(page, 12_000)
+  expect(goingDown.some((sample) => inShaft(sample, flight))).toBe(true)
+  expect(noLeap(goingDown, flight.height)).toBe(true)
+  const downstairs = goingDown[goingDown.length - 1]
+  if (!downstairs) {
+    throw new Error('the descent produced no samples')
+  }
+  expect(downstairs.walking).toBe(false)
+  expect(downstairs.roomId).toBe('kitchen')
+  expect(downstairs.feetX).toBeCloseTo(kitchenX, 0)
+  expect(downstairs.feetY).toBeCloseTo(downstairs.floorY, 0)
+  await page.screenshot({ path: 'artifacts/smoke/14-stairs-kitchen.png' })
+
+  await floorTap(bedroomX, bedroomY)
+  const lowerY = flight.y + flight.height
+  const upperY = flight.y
+  let onTheWay: DollSnapshot | null = null
+  const started = Date.now()
+  while (Date.now() - started < 8_000) {
+    const sample = await readDoll(page)
+    const climbed = (lowerY - sample.feetY) / Math.max(lowerY - upperY, 1)
+    if (sample.walking && climbed > 0.18 && climbed < 0.42 && inShaft(sample, flight)) {
+      onTheWay = sample
+      break
+    }
+    await page.waitForTimeout(30)
+  }
+  if (!onTheWay) {
+    throw new Error('she did not pass the lower half of the stairs')
+  }
+
+  const livingX = living.x + living.width * 0.72
+  await floorTap(livingX, living.y + living.height * 0.62)
+  const turned = await readDoll(page)
+  expect(Math.hypot(turned.feetX - onTheWay.feetX, turned.feetY - onTheWay.feetY)).toBeLessThan(flight.height * 0.2)
+
+  const finish: DollSnapshot[] = [turned]
+  const finishStart = Date.now()
+  let reachedLower = false
+  while (Date.now() - finishStart < 12_000) {
+    const sample = await readDoll(page)
+    finish.push(sample)
+    const onLowerLanding =
+      Math.abs(sample.feetY - lowerY) < 4 &&
+      sample.feetX >= flight.x - 2 &&
+      sample.feetX <= flight.x + flight.width + 2
+    if (!reachedLower && onLowerLanding) {
+      reachedLower = true
+    }
+    if (reachedLower && !sample.walking) {
+      break
+    }
+    await page.waitForTimeout(40)
+  }
+  expect(reachedLower).toBe(true)
+  expect(noLeap(finish, flight.height)).toBe(true)
+  const home = finish[finish.length - 1]
+  if (!home) {
+    throw new Error('the retarget produced no samples')
+  }
+  expect(home.walking).toBe(false)
+  expect(home.roomId).toBe('living-room')
+  expect(home.feetX).toBeCloseTo(livingX, 0)
+  expect(home.feetY).toBeCloseTo(home.floorY, 0)
+  expect(errors).toEqual([])
+  await page.screenshot({ path: 'artifacts/smoke/15-stairs-retarget.png' })
+})
+
+function inShaft(sample: DollSnapshot, flight: StairShaft): boolean {
+  const insideX = sample.feetX >= flight.x - 2 && sample.feetX <= flight.x + flight.width + 2
+  const betweenFloors = sample.feetY < flight.y + flight.height - 4 && sample.feetY > flight.y + 4
+  return insideX && betweenFloors
+}
+
+function noLeap(samples: readonly DollSnapshot[], stairHeight: number): boolean {
+  for (let index = 1; index < samples.length; index += 1) {
+    const prev = samples[index - 1]
+    const next = samples[index]
+    if (!prev || !next) {
+      return false
+    }
+    if (Math.hypot(next.feetX - prev.feetX, next.feetY - prev.feetY) > stairHeight * 0.35) {
+      return false
+    }
+  }
+  return true
+}

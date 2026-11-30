@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import roomsJson from '../data/rooms.json'
-import { colourToNumber, layoutHouse, parseRooms, placeHouse, type RoomRecord } from './layout'
+import { colourToNumber, layoutHouse, parseHouse, parseRooms, placeHouse, type RoomRecord } from './layout'
 
-const rooms = parseRooms(roomsJson)
+const rooms = parseHouse(roomsJson).rooms
 
 function placed(id: string) {
   const found = layoutHouse(rooms).rooms.find((entry) => entry.room.id === id)
@@ -59,5 +59,17 @@ describe('rooms.json layout', () => {
   it('rejects a room list that is not the rooms.json shape', () => {
     expect(() => parseRooms({ rooms: [] })).toThrow(/list of rooms/)
     expect(() => parseRooms([{ id: 'hall' }])).toThrow(/name/)
+  })
+
+  it('reads the stair connector and rejects one into a locked room', () => {
+    expect(parseHouse(roomsJson).connectors).toEqual([
+      { id: 'living-room-stairs', lower: 'living-room', upper: 'bedroom', along: 0.2 },
+    ])
+
+    const locked = {
+      rooms: parseHouse(roomsJson).rooms,
+      connectors: [{ id: 'nook-stairs', kind: 'stairs', lower: 'kitchen', upper: 'reading-nook', along: 0.5 }],
+    }
+    expect(() => parseHouse(locked)).toThrow(/locked room/)
   })
 })

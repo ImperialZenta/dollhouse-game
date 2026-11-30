@@ -16,6 +16,19 @@ export interface RoomRecord {
   locked: boolean
 }
 
+/** A stairway between one lower room and one upper room. `along` is its center across the lower room. */
+export interface StairConnector {
+  id: string
+  lower: string
+  upper: string
+  along: number
+}
+
+export interface HouseData {
+  rooms: RoomRecord[]
+  connectors: StairConnector[]
+}
+
 export interface UnitRect {
   x: number
   y: number
@@ -64,6 +77,19 @@ export function parseRooms(data: unknown): RoomRecord[] {
   }
 
   return data.map((entry, index) => parseRoom(entry, index))
+}
+
+/** Rooms, plus the stair connectors. An older list of rooms has no connectors. */
+export function parseHouse(data: unknown): HouseData {
+  if (Array.isArray(data)) {
+    return { rooms: parseRooms(data), connectors: [] }
+  }
+  if (!isRecord(data) || !Array.isArray(data.rooms)) {
+    throw new Error('rooms.json must be a list of rooms')
+  }
+
+  const rooms = parseRooms(data.rooms)
+  return { rooms, connectors: parseConnectors(data.connectors, rooms) }
 }
 
 export function layoutHouse(rooms: readonly RoomRecord[]): HouseLayout {
@@ -257,6 +283,61 @@ export function openDoorSides(doors: readonly Doorway[], roomId: string): { left
     left: doors.some((door) => door.rightId === roomId),
     right: doors.some((door) => door.leftId === roomId),
   }
+}
+
+function parseConnectors(data: unknown, rooms: readonly RoomRecord[]): StairConnector[] {
+  if (data === undefined) {
+    return []
+  }
+  if (!Array.isArray(data)) {
+    throw new Error('rooms.json connectors must be a list')
+  }
+
+  const byId = new Map(rooms.map((room) => [room.id, room]))
+  const seen = new Set<string>()
+  return data.map((entry, index) => {
+    if (!isRecord(entry)) {
+      throw new Error(`Connector ${index + 1} in rooms.json must be an object`)
+    }
+    if (entry.kind !== 'stairs') {
+      throw new Error(`Connector ${index + 1} in rooms.json kind must be "stairs"`)
+    }
+
+    const id = connectorString(entry, 'id', index)
+    if (seen.has(id)) {
+      throw new Error(`Connector ${index + 1} in rooms.json repeats id "${id}"`)
+    }
+    seen.add(id)
+
+    const lowerId = connectorString(entry, 'lower', index)
+    const upperId = connectorString(entry, 'upper', index)
+    const lower = byId.get(lowerId)
+    const upper = byId.get(upperId)
+    if (!lower || !upper) {
+      throw new Error(`Connector ${index + 1} in rooms.json must join two rooms`)
+    }
+    if (lower.locked || upper.locked) {
+      throw new Error(`Connector ${index + 1} in rooms.json cannot use a locked room`)
+    }
+    if (lower.level !== 'lower' || upper.level !== 'upper') {
+      throw new Error(`Connector ${index + 1} in rooms.json must climb from a lower room to an upper room`)
+    }
+
+    const along = entry.along
+    if (typeof along !== 'number' || !Number.isFinite(along) || along <= 0 || along >= 1) {
+      throw new Error(`Connector ${index + 1} in rooms.json along must be a number between 0 and 1`)
+    }
+
+    return { id, lower: lowerId, upper: upperId, along }
+  })
+}
+
+function connectorString(entry: Record<string, unknown>, key: string, index: number): string {
+  const value = entry[key]
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new Error(`Connector ${index + 1} in rooms.json needs a ${key}`)
+  }
+  return value
 }
 
 function parseRoom(entry: unknown, index: number): RoomRecord {
