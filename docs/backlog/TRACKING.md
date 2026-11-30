@@ -35,7 +35,7 @@ One row per Ready story, pre-filled at first commit with the estimate frozen the
 | DH-033 | 1 | | | | | | | | | |
 | DH-034 | 5 | 1 | -4 | 0 | 10 | $4.18 list / $0.00 charged | ~0.7 | https://github.com/ImperialZenta/dollhouse-game/pull/11 | bc-651bc530-ecbb-5cfd-9503-050cc769ae3b (build), bc-3e786a5f-da57-489f-9309-1a6daa26b102 (coordinator) | Came in under estimate (1 run vs 5). The scroll, zoom and room-lock rules were already pure functions in src/house, so the harness could cover them in one run. Andrew's 10 minutes was the Windows check of npm install, npm test and npm run smoke, and it passed. |
 | DH-035 | 5 | 2 | -3 | 1 | 5 | $6.86 list / $0.00 charged | ~16.2 | https://github.com/ImperialZenta/dollhouse-game/pull/21 | bc-6f885080-4e64-594b-8e2d-cc83ab9bde75 (build), bc-3e786a5f-da57-489f-9309-1a6daa26b102 (coordinator) | Came in under estimate (2 runs vs 5). Layers sit on the doll DH-010 already draws and on the walk and climb from DH-008 and DH-009. One extra prompt: the first playtest found a redundant Tap to play box, fixed in run 2 (commit c3b11d1). His 5 minutes was the tablet playtest, and it passed: on the Android tablet the layered doll looked like one doll. She moved up and down the stairs (Andrew calls it the ladder) and all the layer components stayed on the doll. DH-035 is wardrobe tranche 1 (funded from banked runs), an added story outside the 34-run baseline set (DH-001 to DH-010 and DH-034). |
-| DH-036 | 3 | | | | | | | | | |
+| DH-036 | 3 | 1 | -2 | | | | | https://github.com/ImperialZenta/dollhouse-game/pull/22 | bc-d202247f-9713-5930-a726-f25e96084858 | |
 | DH-037 | 5 | | | | | | | | | |
 
 Notes:
@@ -91,7 +91,7 @@ Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. He approved
 | Spendable after Tranche 1 | 2 |
 | Tranche 2, approved, not funded (DH-038, DH-039, DH-040) | 9 |
 
-Tranche 1 spends 13 of the 15 spendable runs and leaves 2. Tranche 2's 9 runs are held until a value review after Tranche 1, and will be funded then from newly banked runs or a swap. The baseline is unchanged at 96. DH-038, DH-039 and DH-040 stay Draft, so they have no frozen tracking rows yet. DH-035, DH-036 and DH-037 moved to Ready with estimates frozen above. DH-035 is now Done; its row is filled in above, at 2 actual against the frozen estimate of 5, so it returns 3 funded runs to the bank. DH-036 and DH-037 stay Ready. The approval table is the 29 November decision and is unchanged. The baseline running total stays 34 estimated, 11 actual, $64.23 list, 175 minutes. Added stories so far are 5 estimated, 2 actual, $6.86 list, 5 minutes. Combined is 39 estimated, 13 actual, $71.09 list, 180 minutes.
+Tranche 1 spends 13 of the 15 spendable runs and leaves 2. Tranche 2's 9 runs are held until a value review after Tranche 1, and will be funded then from newly banked runs or a swap. The baseline is unchanged at 96. DH-038, DH-039 and DH-040 stay Draft, so they have no frozen tracking rows yet. DH-035, DH-036 and DH-037 moved to Ready with estimates frozen above. DH-035 is now Done; its row is filled in above, at 2 actual against the frozen estimate of 5, so it returns 3 funded runs to the bank. DH-036 is in Testing. DH-037 stays Ready. The approval table is the 29 November decision and is unchanged. The baseline running total stays 34 estimated, 11 actual, $64.23 list, 175 minutes. Added stories so far are 5 estimated, 2 actual, $6.86 list, 5 minutes. Combined is 39 estimated, 13 actual, $71.09 list, 180 minutes.
 
 Who fills what:
 
