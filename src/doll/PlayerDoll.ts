@@ -3,12 +3,25 @@ import { colourToNumber } from '../house/layout'
 import type { DollColours, DollSnapshot, DollStand } from './doll'
 import { figureLayout, type DressPart, type FigureLayout, type RectPart } from './figure'
 import { idlePose } from './idle'
+import type { Facing } from './walk'
 
 const OUTLINE = 0x6e5340
 const EYE = 0x3f3a34
 
+export interface DollPose {
+  feetX: number
+  feetY: number
+  floorY: number
+  roomId: string
+  height: number
+  roomHeight: number
+  facing: Facing
+  walking: boolean
+}
+
 export interface PlayerDollView {
   applyIdle(timeMs: number): void
+  setPose(pose: DollPose): void
   read(): DollSnapshot
 }
 
@@ -16,10 +29,16 @@ export interface PlayerDollView {
  * Grey-box doll in world space: a head, a body and a dress.
  * The container sits on the floor line, so zoom and scroll move her with the house.
  */
-export function createPlayerDoll(scene: Phaser.Scene, stand: DollStand, colours: DollColours): PlayerDollView {
+export function createPlayerDoll(
+  scene: Phaser.Scene,
+  stand: DollStand,
+  colours: DollColours,
+  facing: Facing,
+): PlayerDollView {
   const layout = figureLayout(stand.height)
   const container = scene.add.container(stand.feetX, stand.feetY)
   container.setDepth(10)
+  container.setScale(facing, 1)
   container.setName('player-doll')
 
   const dress = scene.add.graphics()
@@ -41,23 +60,47 @@ export function createPlayerDoll(scene: Phaser.Scene, stand: DollStand, colours:
 
   const headRestY = layout.head.cy
   let sway = 0
+  let walking = false
+  let roomId = stand.roomId
+  let floorY = stand.floorY
+  let height = stand.height
+  let roomHeight = stand.roomHeight
+  let facingNow: Facing = facing
 
   return {
+    setPose(pose: DollPose): void {
+      container.setPosition(pose.feetX, pose.feetY)
+      container.setScale(pose.facing, 1)
+      walking = pose.walking
+      roomId = pose.roomId
+      floorY = pose.floorY
+      height = pose.height
+      roomHeight = pose.roomHeight
+      facingNow = pose.facing
+    },
     applyIdle(timeMs: number): void {
+      if (walking) {
+        sway = 0
+        container.setRotation(0)
+        head.setY(headRestY)
+        return
+      }
       const pose = idlePose(timeMs)
       sway = pose.swayRadians
       container.setRotation(pose.swayRadians)
-      head.setY(headRestY + pose.headBob * stand.height)
+      head.setY(headRestY + pose.headBob * height)
     },
     read(): DollSnapshot {
       return {
-        roomId: stand.roomId,
+        roomId,
         feetX: container.x,
         feetY: container.y,
-        floorY: stand.floorY,
-        height: stand.height,
-        roomHeight: stand.roomHeight,
+        floorY,
+        height,
+        roomHeight,
         sway,
+        facing: facingNow,
+        walking,
       }
     },
   }
@@ -105,6 +148,8 @@ function fillRound(g: Phaser.GameObjects.Graphics, rect: RectPart, radius: numbe
 function paintHair(g: Phaser.GameObjects.Graphics, layout: FigureLayout, colour: number): void {
   g.fillStyle(colour, 1)
   g.fillCircle(0, layout.hair.cy - layout.head.cy, layout.hair.radius)
+  const lock = layout.sideHair
+  g.fillRoundedRect(lock.x, lock.y - layout.head.cy, lock.width, lock.height, Math.max(2, lock.width * 0.4))
 }
 
 function paintFace(g: Phaser.GameObjects.Graphics, layout: FigureLayout, skin: number): void {

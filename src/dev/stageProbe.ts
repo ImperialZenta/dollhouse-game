@@ -24,17 +24,26 @@ interface DollReader {
   readLabels: () => string[]
 }
 
+interface RoomReader {
+  readRooms: () => { id: string; level: string; locked: boolean; x: number; y: number; width: number; height: number }[]
+}
+
 declare global {
   interface Window {
     __stage?: {
       read: () => StageReadout | null
       readDoll: () => DollReadout | null
+      readRooms: () => { id: string; level: string; locked: boolean; x: number; y: number; width: number; height: number }[]
     }
   }
 }
 
 function isCameraReader(scene: Phaser.Scene): scene is Phaser.Scene & CameraReader {
   return typeof (scene as Partial<CameraReader>).readCamera === 'function'
+}
+
+function isRoomReader(scene: Phaser.Scene): scene is Phaser.Scene & RoomReader {
+  return typeof (scene as Partial<RoomReader>).readRooms === 'function'
 }
 
 function isDollReader(scene: Phaser.Scene): scene is Phaser.Scene & DollReader {
@@ -61,6 +70,13 @@ export function installStageProbe(game: Phaser.Game): void {
         return null
       }
       return { doll: scene.readDoll(), labels: scene.readLabels() }
+    },
+    readRooms: () => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isRoomReader(scene)) {
+        return []
+      }
+      return scene.readRooms()
     },
   }
 }
