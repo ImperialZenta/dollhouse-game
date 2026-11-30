@@ -1,9 +1,9 @@
 import Phaser from 'phaser'
-import { colourToNumber } from '../house/layout'
 import type { DollColours, DollSnapshot, DollStand } from './doll'
 import { figureLayout } from './figure'
 import { idlePose } from './idle'
-import { paintBody, paintDress, paintFace, paintHair, type Pen } from './paint'
+import { DOLL_LAYERS, layerMarks, layerParent, type DollLayerId, type LayerPoint } from './layers'
+import { paintLayer, type Pen } from './paint'
 import type { Facing } from './walk'
 
 export interface DollPose {
@@ -21,11 +21,14 @@ export interface PlayerDollView {
   applyIdle(timeMs: number): void
   setPose(pose: DollPose): void
   read(): DollSnapshot
+  /** World position of one point on each layer. Gameplay does not call this. */
+  readLayers(): LayerPoint[]
 }
 
 /**
- * Grey-box doll in world space: a head, a body and a dress.
- * The container sits on the floor line, so zoom and scroll move her with the house.
+ * Grey-box doll in world space, drawn as separate layers on one container.
+ * The container sits on the floor line, so zoom, scroll, walking and climbing
+ * move every layer together. The head only bobs while she is standing still.
  */
 export function createPlayerDoll(
   scene: Phaser.Scene,
@@ -40,21 +43,22 @@ export function createPlayerDoll(
   container.setName('player-doll')
 
   const worn: DollColours = { ...colours }
-  const dress = scene.add.graphics()
-  paintDress(penFor(dress), layout.dress, colourToNumber(worn.dress))
-  const body = scene.add.graphics()
-  paintBody(penFor(body), layout, colourToNumber(worn.body), colourToNumber(worn.skin))
-
+  const marks = layerMarks(layout)
+  const nodes = new Map<DollLayerId, Phaser.GameObjects.Graphics>()
   const head = scene.add.container(0, layout.head.cy)
-  const hair = scene.add.graphics()
-  paintHair(penFor(hair), layout, colourToNumber(worn.hair))
-  const face = scene.add.graphics()
-  paintFace(penFor(face), layout, colourToNumber(worn.skin))
-  head.add(hair)
-  head.add(face)
+  head.setName('doll-layer-head')
 
-  container.add(dress)
-  container.add(body)
+  for (const id of DOLL_LAYERS) {
+    const layer = scene.add.graphics()
+    layer.setName(`doll-layer-${id}`)
+    paintLayer(id, penFor(layer), layout, worn)
+    nodes.set(id, layer)
+    if (layerParent(id) === 'head') {
+      head.add(layer)
+    } else {
+      container.add(layer)
+    }
+  }
   container.add(head)
 
   const headRestY = layout.head.cy
@@ -102,6 +106,16 @@ export function createPlayerDoll(
         walking,
         colours: worn,
       }
+    },
+    readLayers(): LayerPoint[] {
+      return marks.map((mark) => {
+        const node = nodes.get(mark.id)
+        if (!node) {
+          throw new Error(`doll layer ${mark.id} is missing`)
+        }
+        const point = node.getWorldTransformMatrix().transformPoint(mark.x, mark.y)
+        return { id: mark.id, x: point.x, y: point.y }
+      })
     },
   }
 }

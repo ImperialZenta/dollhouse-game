@@ -21,5 +21,12 @@ describe('doll figure', () => {
     expect(layout.arms.right.x).toBeGreaterThan(layout.body.x)
     expect(layout.sideHair.x).toBeGreaterThan(0)
     expect(layout.sideHair.width).toBeGreaterThan(0)
+
+    expect(layout.top.y).toBe(layout.body.y)
+    expect(layout.top.y + layout.top.height).toBeGreaterThan(layout.dress.topY)
+    expect(layout.top.y + layout.top.height).toBeLessThan(layout.dress.hemY)
+    expect(layout.shoes.left.y + layout.shoes.left.height).toBe(0)
+    expect(layout.shoes.right.x).toBeGreaterThan(0)
+    expect(layout.accessory.cx).toBeLessThan(-layout.head.radius)
   })
 })

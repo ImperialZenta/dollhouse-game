@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import dollJson from '../data/doll.json'
 import looksJson from '../data/looks.json'
-import { chooseLook, coloursFromChoices, parseLooks, startingChoices } from './looks'
+import { chooseLook, coloursFromChoices, fixedColours, parseLooks, startingChoices } from './looks'
 
 describe('looks.json', () => {
   it('offers three skin tones, four hair colours and four dress colours', () => {
@@ -17,7 +17,7 @@ describe('looks.json', () => {
     expect(choices.skin).toBe(dollJson.colours.skin)
     expect(choices.hair).toBe(dollJson.colours.hair)
     expect(choices.dress).toBe(dollJson.colours.dress)
-    expect(coloursFromChoices(choices, dollJson.colours.body)).toEqual(dollJson.colours)
+    expect(coloursFromChoices(choices, fixedColours(dollJson.colours))).toEqual(dollJson.colours)
   })
 
   it('changes one row and leaves the others', () => {

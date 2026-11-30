@@ -197,7 +197,7 @@ Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026
 | **I want** | my doll to be made of separate parts I can change one at a time |
 | **So that** | I can mix a hairstyle with a top, a dress and shoes |
 
-**Parent:** F-02.04 · **Priority:** Should · **State:** Ready · **Estimate:** 5 · **Depends on:** DH-010, DH-009
+**Parent:** F-02.04 · **Priority:** Should · **State:** In Progress · **Estimate:** 5 · **Depends on:** DH-010, DH-009
 
 **Funding:** Tranche 1 (funded Nov 29, 2026)
 
