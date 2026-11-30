@@ -3,6 +3,7 @@ import roomsJson from '../data/rooms.json'
 import dollJson from '../data/doll.json'
 import { placeDoll, type DollSnapshot } from '../doll/doll'
 import { createPlayerDoll, type DollPose, type PlayerDollView } from '../doll/PlayerDoll'
+import { figureLayout } from '../doll/figure'
 import { floorSpotAt, sampleWalk, walkPath, walkSpeed, type Facing, type WalkPoint, type WalkSample } from '../doll/walk'
 import {
   colourToNumber,
@@ -11,7 +12,7 @@ import {
   doorwayAboveFloor,
   layoutHouse,
   openDoorSides,
-  parseRooms,
+  parseHouse,
   placeHouse,
   roomBackDepth,
   roomFloorDepth,
@@ -21,6 +22,7 @@ import {
   type PixelRect,
   type RoomRecord,
 } from '../house/layout'
+import { STAIR_WIDTH_OF_DOLL, stairwaysFor, type Stairway } from '../house/stairs'
 import {
   EDGE_OVERSCROLL_OF_NARROWEST_ROOM,
   cameraScrollBounds,
@@ -53,6 +55,8 @@ import { isUpright } from '../stage/sideways'
 const FRAME_COLOUR = 0x6e5340
 const ROOF_COLOUR = 0x7d5a40
 const FLOOR_COLOUR = 0x5c4636
+const STAIR_SHAFT = 0xf6e7c8
+const STAIR_TREAD = 0x8d6844
 const LABEL_COLOUR = '#3f3a34'
 const LABEL_FONT = 'Georgia, "Palatino Linotype", serif'
 
@@ -128,6 +132,7 @@ export class StageScene extends Phaser.Scene {
   private dollPlace: DollPlace | null = null
   private dollHeightOfRoom = 0
   private walkPlan: WalkPlan | null = null
+  private stairs: Stairway[] = []
   private dragPress: ScreenPress | null = null
 
   private heldView: { scrollX: number; scrollY: number; zoom: number } | null = null
@@ -538,7 +543,8 @@ export class StageScene extends Phaser.Scene {
     try {
       const viewWidth = this.scale.width
       const viewHeight = this.scale.height
-      const placement = placeHouse(layoutHouse(parseRooms(roomsJson)), viewWidth, viewHeight)
+      const house = parseHouse(roomsJson)
+      const placement = placeHouse(layoutHouse(house.rooms), viewWidth, viewHeight)
       const doll = placeDoll(placement, dollJson)
       this.placement = placement
       this.zoomLimit = zoomLimits(
@@ -566,6 +572,10 @@ export class StageScene extends Phaser.Scene {
         }
         this.add.rectangle(door.gap.x, door.gap.y, door.gap.width, door.gap.height, FLOOR_COLOUR).setOrigin(0, 0)
       }
+      this.stairs = stairwaysFor(placement.rooms, house.connectors, figureLayout(doll.stand.height).dress.hemWidth * STAIR_WIDTH_OF_DOLL)
+      for (const stair of this.stairs) {
+        this.drawStair(stair)
+      }
       this.walkPlan = null
       const stand = this.standDoll(placement, doll.stand)
       this.playerDoll = createPlayerDoll(this, stand, doll.colours, this.dollPlace?.facing ?? 1)
@@ -581,6 +591,7 @@ export class StageScene extends Phaser.Scene {
       this.placement = null
       this.boundsX = null
       this.boundsY = null
+      this.stairs = []
       const message = error instanceof Error ? error.message : 'Could not read rooms.json'
       this.add
         .text(this.scale.width / 2, this.scale.height / 2, message, {
@@ -864,7 +875,7 @@ export class StageScene extends Phaser.Scene {
       return
     }
 
-    const spot = floorSpotAt(this.placement.rooms, worldX, worldY, home.room.level)
+    const spot = floorSpotAt(this.placement.rooms, worldX, worldY)
     if (!spot) {
       return
     }
@@ -882,7 +893,7 @@ export class StageScene extends Phaser.Scene {
     )
     const named = this.placement.rooms.find((placed) => placed.room.id === from.roomId)
     const width = (under ?? named)?.rect.width ?? 0
-    const points = walkPath(from, spot, this.placement.rooms)
+    const points = walkPath(from, spot, this.placement.rooms, this.stairs)
     const speed = walkSpeed(width)
     const turned = sampleWalk(points, 0, speed, this.dollPlace.facing)
     if (!turned.walking) {
@@ -950,6 +961,31 @@ export class StageScene extends Phaser.Scene {
     doll.setPose(pose)
   }
 
+  private drawStair(stair: Stairway): void {
+    const { column, climb } = stair
+    const rail = Math.max(3, column.width * 0.08)
+    const shaft = this.add.graphics()
+    shaft.setDepth(1)
+    shaft.fillStyle(STAIR_SHAFT, 1)
+    shaft.fillRect(column.x, column.y, column.width, column.height)
+    shaft.lineStyle(rail, FRAME_COLOUR, 1)
+    shaft.beginPath()
+    shaft.moveTo(column.x + rail / 2, column.y)
+    shaft.lineTo(column.x + rail / 2, column.y + column.height)
+    shaft.moveTo(column.x + column.width - rail / 2, column.y)
+    shaft.lineTo(column.x + column.width - rail / 2, column.y + column.height)
+    shaft.strokePath()
+
+    const steps = this.add.graphics()
+    steps.setDepth(2)
+    steps.fillStyle(STAIR_TREAD, 1)
+    const gaps = Math.max(climb.length - 1, 1)
+    const slab = Math.max(4, (column.height / gaps) * 0.42)
+    for (const point of climb) {
+      steps.fillRect(column.x + rail, point.y, Math.max(0, column.width - rail * 2), slab)
+    }
+  }
+
   /** Read-only room rectangles for the dev stage hook. Gameplay does not call this. */
   readRooms(): { id: string; level: string; locked: boolean; x: number; y: number; width: number; height: number }[] {
     return (this.placement?.rooms ?? []).map((placed) => ({
@@ -960,6 +996,19 @@ export class StageScene extends Phaser.Scene {
       y: placed.rect.y,
       width: placed.rect.width,
       height: placed.rect.height,
+    }))
+  }
+
+  /** Read-only stair shafts for the dev stage hook. Gameplay does not call this. */
+  readStairs(): { id: string; lowerId: string; upperId: string; x: number; y: number; width: number; height: number }[] {
+    return this.stairs.map((stair) => ({
+      id: stair.id,
+      lowerId: stair.lowerId,
+      upperId: stair.upperId,
+      x: stair.column.x,
+      y: stair.column.y,
+      width: stair.column.width,
+      height: stair.column.height,
     }))
   }
 

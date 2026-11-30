@@ -1,18 +1,24 @@
 import { describe, expect, it } from 'vitest'
+import dollJson from '../data/doll.json'
 import roomsJson from '../data/rooms.json'
+import { parseDoll } from './doll'
+import { figureLayout } from './figure'
 import {
   doorwaysFor,
   layoutHouse,
-  parseRooms,
+  parseHouse,
   placeHouse,
   roomBackDepth,
   roomFloorLine,
   roomSideWidth,
   type PlacedPixelRoom,
 } from '../house/layout'
+import { STAIR_WIDTH_OF_DOLL, stairwaysFor, type Stairway } from '../house/stairs'
 import { ROOM_CROSSING_MS, floorSpotAt, sampleWalk, walkPath, walkSpeed, type WalkPoint } from './walk'
 
-const placement = placeHouse(layoutHouse(parseRooms(roomsJson)), 1280, 800)
+const house = parseHouse(roomsJson)
+const placement = placeHouse(layoutHouse(house.rooms), 1280, 800)
+const doll = parseDoll(dollJson)
 
 function room(id: string): PlacedPixelRoom {
   const found = placement.rooms.find((placed) => placed.room.id === id)
@@ -157,9 +163,242 @@ describe('walking', () => {
     expect(Math.abs(later.x - mid.x)).toBeLessThan(living.rect.width * 0.25)
   })
 
-  it('does not build a path through the ceiling to another level', () => {
+  it('turns back from the doorway without walking on to the door first', () => {
+    const from = spot(living, 0.36)
+    const kitchenSpot = spot(kitchen, 0.55)
+    const outward = walkPath(from, kitchenSpot, placement.rooms)
+    const door = outward.find((point) => point.roomId === 'kitchen' && point.x < kitchen.rect.x)
+    if (!door) {
+      throw new Error('the path should reach the kitchen doorway')
+    }
+    const inTheGap = { x: door.x - 12, y: door.y, roomId: 'kitchen' }
+    const back = spot(living, 0.28)
+    const turned = walkPath(inTheGap, back, placement.rooms)
+    const next = turned[1]
+    expect(next).toBeDefined()
+    expect(next && next.x).toBeLessThan(inTheGap.x)
+    expect(turned.some((point) => Math.abs(point.x - door.x) < 1 && point !== inTheGap)).toBe(false)
+  })
+
+  it('does not build a path through the ceiling when the house has no stairs', () => {
     const from = spot(living, 0.4)
     const upstairs = spot(room('bedroom'), 0.5)
-    expect(walkPath(from, upstairs, placement.rooms)).toEqual([from])
+    expect(walkPath(from, upstairs, placement.rooms, [])).toEqual([from])
   })
 })
+
+describe('stairs', () => {
+  const living = room('living-room')
+  const kitchen = room('kitchen')
+  const bedroom = room('bedroom')
+  const nook = room('reading-nook')
+  const stairs = placedStairs()
+  const flight = stairs[0]
+  if (!flight) {
+    throw new Error('the living room stairway is missing')
+  }
+
+  it('draws one flight in the living room, a little wider than the doll, clear of the locked nook', () => {
+    expect(house.connectors).toHaveLength(1)
+    expect(stairs).toHaveLength(1)
+    expect(flight.lowerId).toBe('living-room')
+    expect(flight.upperId).toBe('bedroom')
+
+    const hem = figureLayout(living.rect.height * doll.heightOfRoom).dress.hemWidth
+    expect(flight.width).toBeGreaterThan(hem)
+    expect(flight.width / hem).toBeCloseTo(STAIR_WIDTH_OF_DOLL, 2)
+    expect(flight.width).toBeLessThan(hem * 1.35)
+
+    expect(flight.column.x).toBeGreaterThanOrEqual(living.rect.x)
+    expect(flight.column.x + flight.column.width).toBeLessThanOrEqual(living.rect.x + living.rect.width)
+    expect(flight.column.x).toBeGreaterThanOrEqual(bedroom.rect.x)
+    expect(flight.column.x + flight.column.width).toBeLessThanOrEqual(bedroom.rect.x + bedroom.rect.width)
+    expect(flight.column.x + flight.column.width).toBeLessThanOrEqual(nook.rect.x)
+    expect(nook.room.locked).toBe(true)
+  })
+
+  it('walks to the stairs, climbs, and then walks to an upstairs spot', () => {
+    const from = spot(living, 0.36)
+    const to = spot(bedroom, 0.62)
+    const path = walkPath(from, to, placement.rooms, stairs)
+    expect(staysOnFloorsOrStairs(path, stairs)).toBe(true)
+    expect(climbs(path, flight)).toBe(true)
+
+    const speed = walkSpeed(living.rect.width)
+    const started = sampleWalk(path, 0, speed, 1)
+    expect(started.x).toBeCloseTo(from.x)
+    expect(started.y).toBeCloseTo(from.y)
+    expect(started.walking).toBe(true)
+
+    const arrived = sampleWalk(path, 20_000, speed, 1)
+    expect(arrived.walking).toBe(false)
+    expect(arrived.roomId).toBe('bedroom')
+    expect(arrived.x).toBeCloseTo(to.x)
+    expect(arrived.y).toBeCloseTo(to.y)
+  })
+
+  it('walks to the stairs, descends, and then walks into the kitchen', () => {
+    const from = spot(bedroom, 0.7)
+    const to = spot(kitchen, 0.45)
+    const path = walkPath(from, to, placement.rooms, stairs)
+    expect(staysOnFloorsOrStairs(path, stairs)).toBe(true)
+    expect(climbs(path, flight)).toBe(true)
+
+    const arrived = sampleWalk(path, 20_000, walkSpeed(bedroom.rect.width), -1)
+    expect(arrived.walking).toBe(false)
+    expect(arrived.roomId).toBe('kitchen')
+    expect(arrived.x).toBeCloseTo(to.x)
+    expect(arrived.y).toBeCloseTo(to.y)
+  })
+
+  it('finishes to the nearer end of the stairs before taking a new spot', () => {
+    const from = spot(living, 0.36)
+    const upstairs = spot(bedroom, 0.7)
+    const outward = walkPath(from, upstairs, placement.rooms, stairs)
+    const speed = walkSpeed(living.rect.width)
+    const low = sampleOnFlight(outward, speed, 0.28)
+    const high = sampleOnFlight(outward, speed, 0.72)
+    expect(low.y).toBeGreaterThan(high.y)
+
+    const kitchenSpot = spot(kitchen, 0.4)
+    const downFirst = walkPath({ x: low.x, y: low.y, roomId: low.roomId }, kitchenSpot, placement.rooms, stairs)
+    expect(downFirst[0]).toMatchObject({ x: low.x, y: low.y })
+    expect(reachesEndBeforeLeaving(downFirst, flight, 'lower')).toBe(true)
+    expect(staysOnFloorsOrStairs(downFirst, stairs)).toBe(true)
+    const downArrived = sampleWalk(downFirst, 20_000, speed, 1)
+    expect(downArrived.roomId).toBe('kitchen')
+    expect(downArrived.x).toBeCloseTo(kitchenSpot.x)
+
+    const upFirst = walkPath({ x: high.x, y: high.y, roomId: high.roomId }, kitchenSpot, placement.rooms, stairs)
+    expect(upFirst[0]).toMatchObject({ x: high.x, y: high.y })
+    expect(reachesEndBeforeLeaving(upFirst, flight, 'upper')).toBe(true)
+    expect(staysOnFloorsOrStairs(upFirst, stairs)).toBe(true)
+    const upArrived = sampleWalk(upFirst, 20_000, speed, 1)
+    expect(upArrived.roomId).toBe('kitchen')
+    expect(upArrived.y).toBeCloseTo(kitchenSpot.y)
+  })
+})
+
+function placedStairs(): Stairway[] {
+  const living = room('living-room')
+  const width = figureLayout(living.rect.height * doll.heightOfRoom).dress.hemWidth * STAIR_WIDTH_OF_DOLL
+  return stairwaysFor(placement.rooms, house.connectors, width)
+}
+
+function staysOnFloorsOrStairs(path: readonly WalkPoint[], stairs: readonly Stairway[]): boolean {
+  for (let index = 1; index < path.length; index += 1) {
+    const prev = path[index - 1]
+    const next = path[index]
+    if (!prev || !next) {
+      return false
+    }
+    if (onOneFloor(prev, next) || onFlight(prev, next, stairs)) {
+      continue
+    }
+    return false
+  }
+  return path.length > 1
+}
+
+function onOneFloor(prev: WalkPoint, next: WalkPoint): boolean {
+  if (Math.abs(prev.y - next.y) > 1.5) {
+    return false
+  }
+  const rooms = placement.rooms.filter((placed) => !placed.room.locked && Math.abs(roomFloorLine(placed.rect) - prev.y) <= 1.5)
+  if (rooms.length === 0) {
+    return false
+  }
+  const minX = Math.min(...rooms.map((placed) => placed.rect.x)) - 2
+  const maxX = Math.max(...rooms.map((placed) => placed.rect.x + placed.rect.width)) + 2
+  return prev.x >= minX && prev.x <= maxX && next.x >= minX && next.x <= maxX
+}
+
+function onFlight(prev: WalkPoint, next: WalkPoint, stairs: readonly Stairway[]): boolean {
+  return stairs.some((stair) => pointOnClimb(stair, prev) && pointOnClimb(stair, next))
+}
+
+function pointOnClimb(stair: Stairway, point: WalkPoint): boolean {
+  for (let index = 1; index < stair.climb.length; index += 1) {
+    const start = stair.climb[index - 1]
+    const end = stair.climb[index]
+    if (!start || !end) {
+      continue
+    }
+    const dx = end.x - start.x
+    const dy = end.y - start.y
+    const length = Math.hypot(dx, dy)
+    if (length < 0.001) {
+      continue
+    }
+    const along = ((point.x - start.x) * dx + (point.y - start.y) * dy) / (length * length)
+    if (along < -0.02 || along > 1.02) {
+      continue
+    }
+    const px = start.x + dx * Math.min(1, Math.max(0, along))
+    const py = start.y + dy * Math.min(1, Math.max(0, along))
+    if (Math.hypot(point.x - px, point.y - py) <= 1.5) {
+      return true
+    }
+  }
+  return false
+}
+
+function climbs(path: readonly WalkPoint[], stair: Stairway): boolean {
+  const foot = stair.climb[0]
+  const head = stair.climb[stair.climb.length - 1]
+  if (!foot || !head) {
+    return false
+  }
+  return path.some((point) => Math.hypot(point.x - foot.x, point.y - foot.y) < 1.5) &&
+    path.some((point) => Math.hypot(point.x - head.x, point.y - head.y) < 1.5)
+}
+
+function sampleOnFlight(
+  path: readonly WalkPoint[],
+  speed: number,
+  fraction: number,
+): { x: number; y: number; roomId: string } {
+  const flight = placedStairs()[0]
+  if (!flight) {
+    throw new Error('missing stairs')
+  }
+  const foot = flight.climb[0]
+  const head = flight.climb[flight.climb.length - 1]
+  if (!foot || !head) {
+    throw new Error('missing stair ends')
+  }
+  const targetY = foot.y + (head.y - foot.y) * fraction
+  let elapsed = 0
+  let previous = sampleWalk(path, 0, speed, 1)
+  for (let step = 0; step < 400; step += 1) {
+    elapsed += 40
+    const sample = sampleWalk(path, elapsed, speed, 1)
+    const crossed = (previous.y - targetY) * (sample.y - targetY) <= 0 && Math.abs(previous.y - sample.y) > 0.5
+    if (crossed && pointOnClimb(flight, sample)) {
+      return sample
+    }
+    previous = sample
+  }
+  throw new Error(`no sample at ${fraction} of the flight`)
+}
+
+function reachesEndBeforeLeaving(path: readonly WalkPoint[], stair: Stairway, end: 'lower' | 'upper'): boolean {
+  const landing = end === 'lower' ? stair.climb[0] : stair.climb[stair.climb.length - 1]
+  if (!landing) {
+    return false
+  }
+  let seenLanding = false
+  for (const point of path) {
+    if (Math.hypot(point.x - landing.x, point.y - landing.y) < 1.5) {
+      seenLanding = true
+      continue
+    }
+    if (!seenLanding && !pointOnClimb(stair, point)) {
+      return false
+    }
+    if (seenLanding) {
+      continue
+    }
+  }
+  return seenLanding
+}

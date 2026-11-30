@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import dollJson from '../data/doll.json'
 import roomsJson from '../data/rooms.json'
-import { layoutHouse, parseRooms, placeHouse, roomFloorDepth, roomFloorLine } from '../house/layout'
+import { layoutHouse, parseHouse, placeHouse, roomFloorDepth, roomFloorLine } from '../house/layout'
 import { parseDoll, placeDoll } from './doll'
 
-const rooms = parseRooms(roomsJson)
+const rooms = parseHouse(roomsJson).rooms
 
 describe('doll.json', () => {
   it('stands one doll in the living room, about a third of the room, on the floor', () => {
