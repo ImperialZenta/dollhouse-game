@@ -197,13 +197,13 @@ Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026
 | **I want** | my doll to be made of separate parts I can change one at a time |
 | **So that** | I can mix a hairstyle with a top, a dress and shoes |
 
-**Parent:** F-02.04 · **Priority:** Should · **State:** Testing · **Estimate:** 5 · **Depends on:** DH-010, DH-009
+**Parent:** F-02.04 · **Priority:** Should · **State:** Done · **Estimate:** 5 · **Depends on:** DH-010, DH-009
 
 **Funding:** Tranche 1 (funded Nov 29, 2026)
 
 **Estimate reason:** Medium ambiguity on the slot set, touches figure, paint, walk, climb and the maker preview, new layering model, feel-heavy (layers must stay aligned), partly unit-testable.
 
-**Note:** Placeholder shapes only. Skin stays a body colour, not a slot. Walking and climbing must keep working with the layers locked together.
+**Note:** Placeholder shapes only. Skin stays a body colour, not a slot. Walking and climbing must keep working with the layers locked together. Playtest (30 November 2026, America/Vancouver): on the Android tablet the layered doll looked like one doll. She moved up and down the stairs (Andrew calls it the ladder) and all the layer components stayed on the doll. Reported by Andrew Rose in Grok Bot chat, Nov 30, 2026, 2:34 PM PT.
 
 #### Open questions
 
