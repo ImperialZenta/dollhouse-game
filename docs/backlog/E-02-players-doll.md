@@ -56,7 +56,7 @@ Tap a spot and the doll walks there, including between levels.
 | **I want** | to tap a spot on the floor and watch my doll walk there |
 | **So that** | I can tell stories by moving her around the house |
 
-**Parent:** F-02.02 · **Priority:** Must · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-007, DH-003
+**Parent:** F-02.02 · **Priority:** Must · **State:** Done · **Estimate:** 3 · **Depends on:** DH-007, DH-003
 
 **Estimate reason:** Low ambiguity, input plus movement, medium novelty, walking has to feel calm and right, path maths is unit-testable.
 
