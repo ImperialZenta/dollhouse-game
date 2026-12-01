@@ -4,21 +4,21 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, that is not blocked by a pending Foundational decision (FD-05 does not block), and that is not marked Deferred: after Gray box prototype done while that milestone is still open. A deferred story keeps its Draft or Ready state and is not taken until the milestone is reached.
 
-Draft: 6 · Ready: 22 · In Progress: 0 · Testing: 0 · Done: 14 · Estimated runs: 96
+Draft: 6 · Ready: 21 · In Progress: 0 · Testing: 0 · Done: 15 · Estimated runs: 96
 
 Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, not funded at the value review, and stays Draft. DH-041 adds 1 funded run, taking spendable banked runs from 11 to 10; reserve stays 8. DH-042 is unestimated and not counted. Story estimates in the tables sum to 119, plus DH-042 unestimated: 96 locked baseline, 22 wardrobe, 1 for DH-041.
 
-Running total (DH-001 to DH-010 and DH-034): 34 runs estimated, 11 actual, $64.23 list, 175 minutes of Andrew's time.
+Running total (DH-001 to DH-011 and DH-034): 37 runs estimated, 12 actual, $66.75 list, 180 minutes of Andrew's time.
 
 Added stories (DH-035, DH-036 and DH-037, wardrobe tranche 1, outside that baseline): 13 runs estimated, 4 actual, $17.28 list, 25 minutes of Andrew's time.
 
-Combined (baseline plus added stories): 47 runs estimated, 15 actual, $81.51 list, 200 minutes of Andrew's time.
+Combined (baseline plus added stories): 50 runs estimated, 16 actual, $84.03 list, 205 minutes of Andrew's time.
 
 ## Milestone: Gray box prototype done
 
 Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
-The milestone is reached when all 20 stories below are Done. All high-fidelity art and look-and-feel work waits until after this milestone, then gets planned as its own phase.
+The milestone is reached when all 20 stories below are Done. Progress: 1 of 20 Done. DH-011 is the first. All high-fidelity art and look-and-feel work waits until after this milestone, then gets planned as its own phase.
 
 In scope (20 stories, 50 estimated runs):
 
@@ -174,7 +174,7 @@ Let the child arrange and recolour furniture so the house feels like theirs.
 | ID | Title | Parent | Pri | State | Est | Depends on |
 |---|---|---|---|---|---|---|
 | **F-03.01** | **Placing furniture** | E-03 | | | 11 | |
-| DH-011 | Browse furniture in a tray | F-03.01 | Must | Ready | 3 | DH-002 |
+| DH-011 | Browse furniture in a tray | F-03.01 | Must | Done | 3 | DH-002 |
 | DH-012 | Place furniture in a room | F-03.01 | Must | Ready | 3 | DH-011, DH-003 |
 | DH-013 | Move a piece of furniture | F-03.01 | Must | Ready | 3 | DH-012 |
 | DH-014 | Put furniture away | F-03.01 | Must | Ready | 2 | DH-012 |

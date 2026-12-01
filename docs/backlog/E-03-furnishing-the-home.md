@@ -16,11 +16,11 @@ Browse, place, move and put away about a dozen pieces.
 | **I want** | to open a tray showing the furniture I can use |
 | **So that** | I can pick things for my house |
 
-**Parent:** F-03.01 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-002
+**Parent:** F-03.01 · **Priority:** Must · **State:** Done · **Estimate:** 3 · **Depends on:** DH-002
 
 **Estimate reason:** Low ambiguity, one UI panel plus data, low novelty, little feel, the data check is automatic.
 
-**Note:** items.json holds about 12 pieces: bed, table, chair, sofa, lamp, bookshelf, stove, fridge, rug, plant, wardrobe, desk. Each has a name, size, default colour and taste tags such as cozy, kitchen, books, sittable.
+**Note:** items.json holds about 12 pieces: bed, table, chair, sofa, lamp, bookshelf, stove, fridge, rug, plant, wardrobe, desk. Each has a name, size, default colour and taste tags such as cozy, kitchen, books, sittable. Playtest (30 November 2026, America/Vancouver): on the Android tablet the Furniture button opens the tray; all pieces are visible and browsable; the house can still scroll and the doll can still walk while the tray is open (acceptable, not a defect); closing the tray works and the doll still moves afterwards. Reported by Andrew Rose in Grok Bot chat, Nov 30, 2026, 8:54 PM PT.
 
 ```gherkin
 Feature: DH-011 Browse furniture in a tray
