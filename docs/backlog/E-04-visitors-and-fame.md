@@ -16,13 +16,11 @@ A visible fame total, plus a dev-only way to set it for tests.
 | **I want** | to see how famous my house is |
 | **So that** | I know how close I am to something new |
 
-**Parent:** F-04.01 · **Priority:** Must · **State:** Testing · **Estimate:** 2 · **Depends on:** DH-002
+**Parent:** F-04.01 · **Priority:** Must · **State:** Done · **Estimate:** 2 · **Depends on:** DH-002
 
 **Estimate reason:** Low ambiguity, one HUD element plus a small JSON config, low novelty, no feel, the value and the file are checkable.
 
-**Note:** This story creates src/data/fame.json with defaults from FD-03: likedPieceFame 5, quietVisitFame 1, readingNookCost 30. Later fame stories read from this file.
-
-**Playtest note:** Andrew Rose, Nov 30, 2026, 8:58 PM PT: the fame display at the top blocked the house. It now sits in a slim side menu with the Furniture button. Later buttons (visitors, shop) use that same menu. The dev-only three-second hold stays on the fame display.
+**Note:** This story creates src/data/fame.json with defaults from FD-03: likedPieceFame 5, quietVisitFame 1, readingNookCost 30. Later fame stories read from this file. The fame display and the Furniture button sit in a slim side menu so they do not block the house (Reported by Andrew Rose in Grok Bot chat, Nov 30, 2026, 8:58 PM PT). The side menu is a reusable HUD container for later buttons (visitors, shop). The dev-only three-second hold stays on the fame display and overlaps DH-041 (Dev-only fame editor), which may shrink. Playtest (30 November 2026, America/Vancouver): on the Android tablet a slim left side menu shows the fame star and number plus the Furniture button; the house view is clear; Furniture opens and closes the tray; the dev-only 3-second hold adds 10 fame and reload resets to 0. Reported by Andrew Rose in Grok Bot chat, Nov 30, 2026, 9:21 PM PT.
 
 #### Open questions
 
