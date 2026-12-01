@@ -293,7 +293,7 @@ Feature: DH-036 Collection grid per slot
 | **I want** | to recolour parts of a piece I picked |
 | **So that** | two dolls can wear the same dress in different colours |
 
-**Parent:** F-02.04 · **Priority:** Should · **State:** In Progress · **Estimate:** 5 · **Depends on:** DH-036
+**Parent:** F-02.04 · **Priority:** Should · **State:** Testing · **Estimate:** 5 · **Depends on:** DH-036
 
 **Funding:** Tranche 1 (funded Nov 29, 2026)
 
