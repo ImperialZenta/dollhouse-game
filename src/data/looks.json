@@ -1,5 +1,30 @@
 {
   "skin": ["#e8b896", "#c68642", "#6f3d2e"],
-  "hair": ["#6b4226", "#2c2c2c", "#e6c15a", "#a33b24"],
-  "dress": ["#c45c78", "#3d6f99", "#5e8a54", "#e0a33a"]
+  "slots": {
+    "hair": [
+      { "id": "hair-bob", "label": "Bob", "shape": "bob", "colour": "#6b4226" },
+      { "id": "hair-ponytail", "label": "Ponytail", "shape": "ponytail", "colour": "#2c2c2c" },
+      { "id": "hair-bun", "label": "Bun", "shape": "bun", "colour": "#e6c15a" }
+    ],
+    "top": [
+      { "id": "top-shirt", "label": "Shirt", "shape": "shirt", "colour": "#6f8fbf" },
+      { "id": "top-vest", "label": "Vest", "shape": "vest", "colour": "#8f6f4a" },
+      { "id": "top-sweater", "label": "Sweater", "shape": "sweater", "colour": "#9a4e5c" }
+    ],
+    "dress": [
+      { "id": "dress-flare", "label": "Flare", "shape": "flare", "colour": "#c45c78" },
+      { "id": "dress-straight", "label": "Straight", "shape": "straight", "colour": "#3d6f99" },
+      { "id": "dress-full", "label": "Full", "shape": "full", "colour": "#5e8a54" }
+    ],
+    "shoes": [
+      { "id": "shoes-flats", "label": "Flats", "shape": "flats", "colour": "#3d342f" },
+      { "id": "shoes-boots", "label": "Boots", "shape": "boots", "colour": "#6b4226" },
+      { "id": "shoes-sneakers", "label": "Sneakers", "shape": "sneakers", "colour": "#2c4a6e" }
+    ],
+    "accessory": [
+      { "id": "accessory-bow", "label": "Bow", "shape": "bow", "colour": "#e0a33a" },
+      { "id": "accessory-flower", "label": "Flower", "shape": "flower", "colour": "#c45c78" },
+      { "id": "accessory-band", "label": "Band", "shape": "band", "colour": "#3d6f99" }
+    ]
+  }
 }

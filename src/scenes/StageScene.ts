@@ -1,7 +1,8 @@
 import Phaser from 'phaser'
 import roomsJson from '../data/rooms.json'
 import dollJson from '../data/doll.json'
-import { placeDoll, type DollColours, type DollSnapshot } from '../doll/doll'
+import { placeDoll, type DollSnapshot } from '../doll/doll'
+import type { DollLook } from '../doll/looks'
 import type { LayerPoint } from '../doll/layers'
 import { createPlayerDoll, type DollPose, type PlayerDollView } from '../doll/PlayerDoll'
 import { figureLayout } from '../doll/figure'
@@ -135,7 +136,7 @@ export class StageScene extends Phaser.Scene {
   private walkPlan: WalkPlan | null = null
   private stairs: Stairway[] = []
   private dragPress: ScreenPress | null = null
-  private dollColours: DollColours | null = null
+  private dollLook: DollLook | null = null
 
   private heldView: { scrollX: number; scrollY: number; zoom: number } | null = null
 
@@ -537,8 +538,12 @@ export class StageScene extends Phaser.Scene {
    * The maker calls this when the child taps Done.
    * The house stays hidden until then, and a reload shows the maker again until DH-028 saves.
    */
-  showHouse(colours: DollColours): void {
-    this.dollColours = { ...colours }
+  showHouse(look: DollLook): void {
+    this.dollLook = {
+      colours: { ...look.colours },
+      shapes: { ...look.shapes },
+      pieces: { ...look.pieces },
+    }
     if (isUpright(window.innerWidth, window.innerHeight)) {
       return
     }
@@ -546,7 +551,7 @@ export class StageScene extends Phaser.Scene {
   }
 
   private drawHouse = (): void => {
-    const worn = this.dollColours
+    const worn = this.dollLook
     if (!worn) {
       return
     }

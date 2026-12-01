@@ -1,6 +1,7 @@
 import type { DollColours } from './doll'
-import { figureLayout } from './figure'
-import { DOLL_LAYERS, layerMarks, type DollLayerId, type LayerMark } from './layers'
+import { figureLayout, type FigureLayout } from './figure'
+import { DOLL_LAYERS, layerMarks, type ClothingSlot, type DollLayerId, type LayerMark } from './layers'
+import type { DollLook, PieceShapes } from './looks'
 import { paintLayer, type Pen } from './paint'
 
 export interface SamplePoint {
@@ -26,7 +27,7 @@ export function previewSamples(width: number, height: number): Record<DollLayerI
 }
 
 /** Grey-box doll for the maker. Feet sit near the bottom of the canvas. */
-export function paintDollPreview(canvas: HTMLCanvasElement, colours: DollColours): void {
+export function paintDollPreview(canvas: HTMLCanvasElement, look: DollLook): void {
   const ctx = canvas.getContext('2d')
   if (!ctx) {
     return
@@ -50,9 +51,88 @@ export function paintDollPreview(canvas: HTMLCanvasElement, colours: DollColours
     if (id === 'hair') {
       ctx.translate(0, layout.head.cy)
     }
-    paintLayer(id, pen, layout, colours)
+    paintLayer(id, pen, layout, look.colours, look.shapes)
   }
   ctx.restore()
+}
+
+const ICON_SCALE: Record<ClothingSlot, number> = {
+  hair: 1.55,
+  top: 3.1,
+  dress: 1.35,
+  shoes: 6.4,
+  accessory: 4.8,
+}
+
+/** One piece, large enough to read inside a wardrobe tile. */
+export function paintPieceIcon(
+  canvas: HTMLCanvasElement,
+  slot: ClothingSlot,
+  shape: PieceShapes[ClothingSlot],
+  colour: string,
+): void {
+  const ctx = canvas.getContext('2d')
+  if (!ctx) {
+    return
+  }
+  const size = canvas.width
+  ctx.clearRect(0, 0, size, size)
+  const layout = figureLayout(size * ICON_SCALE[slot])
+  const anchor = iconAnchor(slot, layout)
+  ctx.save()
+  ctx.translate(size / 2 - anchor.x, size / 2 - anchor.y)
+  paintLayer(slot, canvasPen(ctx), layout, iconColours(slot, colour), iconShapes(slot, shape))
+  ctx.restore()
+}
+
+function iconAnchor(slot: ClothingSlot, layout: FigureLayout): SamplePoint {
+  if (slot === 'hair') {
+    return { x: layout.head.radius * 0.15, y: layout.hair.cy - layout.head.cy + layout.hair.radius * 0.35 }
+  }
+  if (slot === 'top') {
+    return { x: 0, y: layout.top.y + layout.top.height / 2 }
+  }
+  if (slot === 'dress') {
+    return { x: 0, y: (layout.dress.topY + layout.dress.hemY) / 2 }
+  }
+  if (slot === 'shoes') {
+    return { x: 0, y: layout.shoes.left.y + layout.shoes.left.height / 2 }
+  }
+  return { x: layout.accessory.cx, y: layout.accessory.cy - layout.head.cy }
+}
+
+function iconColours(slot: ClothingSlot, colour: string): DollColours {
+  return {
+    skin: '#000000',
+    body: '#000000',
+    hair: slot === 'hair' ? colour : '#000000',
+    top: slot === 'top' ? colour : '#000000',
+    dress: slot === 'dress' ? colour : '#000000',
+    shoes: slot === 'shoes' ? colour : '#000000',
+    accessory: slot === 'accessory' ? colour : '#000000',
+  }
+}
+
+function iconShapes(slot: ClothingSlot, shape: PieceShapes[ClothingSlot]): PieceShapes {
+  const shapes: PieceShapes = {
+    hair: 'bob',
+    top: 'shirt',
+    dress: 'flare',
+    shoes: 'flats',
+    accessory: 'bow',
+  }
+  if (slot === 'hair') {
+    shapes.hair = shape as PieceShapes['hair']
+  } else if (slot === 'top') {
+    shapes.top = shape as PieceShapes['top']
+  } else if (slot === 'dress') {
+    shapes.dress = shape as PieceShapes['dress']
+  } else if (slot === 'shoes') {
+    shapes.shoes = shape as PieceShapes['shoes']
+  } else {
+    shapes.accessory = shape as PieceShapes['accessory']
+  }
+  return shapes
 }
 
 function markToCanvas(mark: LayerMark, originX: number, feetY: number, headY: number): SamplePoint {

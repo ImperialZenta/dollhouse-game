@@ -246,13 +246,13 @@ Feature: DH-035 Layered doll slots
 | **I want** | to pick a piece from a few choices in each part of my doll's outfit |
 | **So that** | I can mix and match without a long list |
 
-**Parent:** F-02.04 · **Priority:** Should · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-035
+**Parent:** F-02.04 · **Priority:** Should · **State:** Done · **Estimate:** 3 · **Depends on:** DH-035
 
 **Funding:** Tranche 1 (funded Nov 29, 2026)
 
 **Estimate reason:** Low to medium ambiguity, mainly maker UI plus data in the style of looks.json, familiar pattern, medium feel (64 CSS px tiles, few choices), hard to check automatically.
 
-**Note:** Two or three placeholder pieces per slot, defined in data (extend or replace looks.json). One slot's grid is on screen at a time. Skin colour stays as it is in DH-010.
+**Note:** Two or three placeholder pieces per slot, defined in data (extend or replace looks.json). One slot's grid is on screen at a time. Skin colour stays as it is in DH-010. Playtest (30 November 2026, America/Vancouver): on the Android tablet Andrew dressed the doll using the per-slot collection grids, then walked her around the house and up and down the stairs; everything worked as expected. Reported by Andrew Rose in Grok Bot chat, Nov 30, 2026, 4:44 PM PT.
 
 ```gherkin
 Feature: DH-036 Collection grid per slot
