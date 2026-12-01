@@ -24,15 +24,29 @@ export interface PieceShapes {
   accessory: AccessoryShape
 }
 
+/** One named region of a piece. A piece has one or two of these. */
+export interface DyeArea {
+  id: string
+  label: string
+  colour: string
+}
+
 export interface WardrobePiece<S extends string = string> {
   id: string
   label: string
   shape: S
+  /** Colour of the first dye area. The layer sample sits in that region. */
   colour: string
+  areas: readonly DyeArea[]
 }
+
+/** Worn dye colours, in the same order as the piece's areas. */
+export type SlotDyes = Record<ClothingSlot, readonly string[]>
 
 export interface LookCatalog {
   skin: readonly string[]
+  /** The old dress-colour row. Every dye button uses this list. */
+  dyeColours: readonly string[]
   slots: {
     hair: readonly WardrobePiece<HairShape>[]
     top: readonly WardrobePiece<TopShape>[]
@@ -45,11 +59,14 @@ export interface LookCatalog {
 export interface LookChoices {
   skin: string
   pieces: Record<ClothingSlot, string>
+  /** Dye colours kept per piece, so switching away and back restores them. */
+  dyes: Record<string, Record<string, string>>
 }
 
 /** What the doll is wearing. Skin is a body colour. Each slot holds one piece from looks.json. */
 export interface DollLook {
   colours: DollColours
+  dyes: SlotDyes
   shapes: PieceShapes
   pieces: Record<ClothingSlot, string>
 }
@@ -66,7 +83,7 @@ const SHAPES = {
 } as const
 
 /**
- * Skin colours and wardrobe pieces live in looks.json.
+ * Skin colours, the dye row and wardrobe pieces live in looks.json.
  * Saving the choice waits for DH-028. Until then the maker runs on every start.
  */
 export function parseLooks(data: unknown): LookCatalog {
@@ -75,14 +92,16 @@ export function parseLooks(data: unknown): LookCatalog {
   }
 
   const skin = requiredColours(data, 'skin')
+  const dyeColours = requiredColours(data, 'dyes')
   const slots = data.slots
   if (!isRecord(slots)) {
     throw new Error('looks.json needs a slots object')
   }
 
   const seen = new Set<string>()
-  const catalog = {
+  return {
     skin,
+    dyeColours,
     slots: {
       hair: requiredPieces(slots, 'hair', seen),
       top: requiredPieces(slots, 'top', seen),
@@ -91,17 +110,25 @@ export function parseLooks(data: unknown): LookCatalog {
       accessory: requiredPieces(slots, 'accessory', seen),
     },
   }
-  return catalog
 }
 
 export function startingChoices(catalog: LookCatalog, current: DollColours): LookChoices {
   const pieces = {} as Record<ClothingSlot, string>
+  const dyes: Record<string, Record<string, string>> = {}
   for (const slot of CLOTHING_SLOTS) {
+    for (const piece of catalog.slots[slot]) {
+      const areas: Record<string, string> = {}
+      for (const area of piece.areas) {
+        areas[area.id] = area.colour
+      }
+      dyes[piece.id] = areas
+    }
     pieces[slot] = startingPiece(catalog.slots[slot], current[slot]).id
   }
   return {
     skin: pickColour(catalog.skin, current.skin),
     pieces,
+    dyes,
   }
 }
 
@@ -124,21 +151,58 @@ export function choosePiece(
   return { ...choices, pieces: { ...choices.pieces, [slot]: pieceId } }
 }
 
+export function chooseDye(
+  choices: LookChoices,
+  pieceId: string,
+  areaId: string,
+  colour: string,
+  catalog: LookCatalog,
+): LookChoices {
+  const dye = catalog.dyeColours.find((entry) => entry.toLowerCase() === colour.toLowerCase())
+  const piece = findPiece(catalog, pieceId)
+  if (!dye || !piece || !piece.areas.some((area) => area.id === areaId)) {
+    return choices
+  }
+  const current = choices.dyes[pieceId] ?? {}
+  if (current[areaId]?.toLowerCase() === dye.toLowerCase()) {
+    return choices
+  }
+  return {
+    ...choices,
+    dyes: {
+      ...choices.dyes,
+      [pieceId]: { ...current, [areaId]: dye },
+    },
+  }
+}
+
 export function lookFromChoices(choices: LookChoices, catalog: LookCatalog, body: string): DollLook {
   const hair = pieceById(catalog, 'hair', choices.pieces.hair)
   const top = pieceById(catalog, 'top', choices.pieces.top)
   const dress = pieceById(catalog, 'dress', choices.pieces.dress)
   const shoes = pieceById(catalog, 'shoes', choices.pieces.shoes)
   const accessory = pieceById(catalog, 'accessory', choices.pieces.accessory)
+  const hairDyes = wornAreas(choices, hair)
+  const topDyes = wornAreas(choices, top)
+  const dressDyes = wornAreas(choices, dress)
+  const shoeDyes = wornAreas(choices, shoes)
+  const accessoryDyes = wornAreas(choices, accessory)
   return {
     colours: {
       skin: choices.skin,
       body,
-      hair: hair.colour,
-      top: top.colour,
-      dress: dress.colour,
-      shoes: shoes.colour,
-      accessory: accessory.colour,
+      hair: hairDyes[0] ?? hair.colour,
+      top: topDyes[0] ?? top.colour,
+      dress: dressDyes[0] ?? dress.colour,
+      shoes: shoeDyes[0] ?? shoes.colour,
+      accessory: accessoryDyes[0] ?? accessory.colour,
+    },
+    dyes: {
+      hair: hairDyes,
+      top: topDyes,
+      dress: dressDyes,
+      shoes: shoeDyes,
+      accessory: accessoryDyes,
     },
     shapes: {
       hair: hair.shape,
@@ -157,6 +221,26 @@ export function lookFromChoices(choices: LookChoices, catalog: LookCatalog, body
   }
 }
 
+export function copyLook(look: DollLook): DollLook {
+  return {
+    colours: { ...look.colours },
+    dyes: {
+      hair: [...look.dyes.hair],
+      top: [...look.dyes.top],
+      dress: [...look.dyes.dress],
+      shoes: [...look.dyes.shoes],
+      accessory: [...look.dyes.accessory],
+    },
+    shapes: { ...look.shapes },
+    pieces: { ...look.pieces },
+  }
+}
+
+function wornAreas(choices: LookChoices, piece: WardrobePiece): readonly string[] {
+  const stored = choices.dyes[piece.id] ?? {}
+  return piece.areas.map((area) => stored[area.id] ?? area.colour)
+}
+
 function startingPiece<S extends string>(pieces: readonly WardrobePiece<S>[], colour: string): WardrobePiece<S> {
   const match = pieces.find((piece) => piece.colour.toLowerCase() === colour.toLowerCase())
   const piece = match ?? pieces[0]
@@ -172,6 +256,16 @@ function pieceById<S extends ClothingSlot>(catalog: LookCatalog, slot: S, pieceI
     throw new Error(`looks.json has no ${slot} piece "${pieceId}"`)
   }
   return piece
+}
+
+function findPiece(catalog: LookCatalog, pieceId: string): WardrobePiece | undefined {
+  for (const slot of CLOTHING_SLOTS) {
+    const piece = catalog.slots[slot].find((entry) => entry.id === pieceId)
+    if (piece) {
+      return piece
+    }
+  }
+  return undefined
 }
 
 function pickColour(options: readonly string[], current: string): string {
@@ -220,11 +314,12 @@ function requiredPieces<S extends ClothingSlot>(
       throw new Error(`looks.json slots.${slot} pieces must be objects`)
     }
     const id = requiredToken(entry, 'id', slot)
-    const label = requiredLabel(entry, slot)
+    const label = requiredLabel(entry, 'label', slot)
     const shape = requiredToken(entry, 'shape', slot)
-    const colour = entry.colour
-    if (typeof colour !== 'string' || !HEX.test(colour)) {
-      throw new Error(`looks.json slots.${slot} colours must be #RRGGBB`)
+    const areas = requiredAreas(entry, slot)
+    const colour = areas[0]?.colour
+    if (!colour) {
+      throw new Error(`looks.json slots.${slot} needs a dye area`)
     }
     if (!(allowed as readonly string[]).includes(shape)) {
       throw new Error(`looks.json slots.${slot} shape "${shape}" is not a ${slot} shape`)
@@ -242,9 +337,41 @@ function requiredPieces<S extends ClothingSlot>(
     seen.add(id)
     shapes.add(shape)
     colours.add(colourKey)
-    pieces.push({ id, label, shape, colour })
+    pieces.push({ id, label, shape, colour, areas })
   }
   return pieces as LookCatalog['slots'][S]
+}
+
+function requiredAreas(entry: Record<string, unknown>, slot: ClothingSlot): DyeArea[] {
+  const value = entry.areas
+  if (!Array.isArray(value) || value.length < 1 || value.length > 2) {
+    throw new Error(`looks.json slots.${slot} needs one or two dye areas`)
+  }
+
+  const areas: DyeArea[] = []
+  const ids = new Set<string>()
+  const labels = new Set<string>()
+  for (const area of value) {
+    if (!isRecord(area)) {
+      throw new Error(`looks.json slots.${slot} dye areas must be objects`)
+    }
+    const id = requiredToken(area, 'id', slot)
+    const label = requiredLabel(area, 'label', slot)
+    const colour = area.colour
+    if (typeof colour !== 'string' || !HEX.test(colour)) {
+      throw new Error(`looks.json slots.${slot} dye colours must be #RRGGBB`)
+    }
+    if (ids.has(id)) {
+      throw new Error(`looks.json slots.${slot} dye area "${id}" is repeated`)
+    }
+    if (labels.has(label)) {
+      throw new Error(`looks.json slots.${slot} dye label "${label}" is repeated`)
+    }
+    ids.add(id)
+    labels.add(label)
+    areas.push({ id, label, colour })
+  }
+  return areas
 }
 
 function requiredToken(entry: Record<string, unknown>, key: 'id' | 'shape', slot: ClothingSlot): string {
@@ -255,8 +382,8 @@ function requiredToken(entry: Record<string, unknown>, key: 'id' | 'shape', slot
   return value
 }
 
-function requiredLabel(entry: Record<string, unknown>, slot: ClothingSlot): string {
-  const value = entry.label
+function requiredLabel(entry: Record<string, unknown>, key: 'label', slot: ClothingSlot): string {
+  const value = entry[key]
   if (typeof value !== 'string' || value.trim() === '' || value.trim() !== value) {
     throw new Error(`looks.json slots.${slot} needs a label`)
   }

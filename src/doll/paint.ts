@@ -2,7 +2,7 @@ import { colourToNumber } from '../house/layout'
 import type { DollColours } from './doll'
 import type { DressPart, FigureLayout, RectPart } from './figure'
 import type { DollLayerId } from './layers'
-import type { AccessoryShape, DressShape, HairShape, PieceShapes, ShoeShape, TopShape } from './looks'
+import type { AccessoryShape, DressShape, HairShape, PieceShapes, ShoeShape, SlotDyes, TopShape } from './looks'
 
 const OUTLINE = 0x6e5340
 const EYE = 0x3f3a34
@@ -24,6 +24,15 @@ export interface Pen {
   strokePath(): void
 }
 
+/**
+ * Where the hem dye starts, as a fraction down the skirt.
+ * The dress layer sample sits above this for every dress shape.
+ */
+export const DRESS_HEM_START = 0.72
+
+/** A point inside the hem, above the shoes. */
+export const DRESS_HEM_SAMPLE = 0.84
+
 /** Paints one placeholder layer. Callers draw DOLL_LAYERS in order, back to front. */
 export function paintLayer(
   id: DollLayerId,
@@ -31,13 +40,15 @@ export function paintLayer(
   layout: FigureLayout,
   colours: DollColours,
   shapes: PieceShapes,
+  dyes: SlotDyes,
 ): void {
   if (id === 'shoes') {
-    paintShoes(pen, layout, colourToNumber(colours.shoes), shapes.shoes)
+    paintShoes(pen, layout, slotColour(colours.shoes, dyes.shoes), shapes.shoes)
     return
   }
   if (id === 'dress') {
-    paintDress(pen, layout.dress, colourToNumber(colours.dress), shapes.dress)
+    const dress = dyes.dress.length > 0 ? dyes.dress : [colours.dress]
+    paintDress(pen, layout.dress, dress.map(colourToNumber), shapes.dress)
     return
   }
   if (id === 'body') {
@@ -45,18 +56,24 @@ export function paintLayer(
     return
   }
   if (id === 'top') {
-    paintTop(pen, layout, colourToNumber(colours.top), shapes.top)
+    paintTop(pen, layout, slotColour(colours.top, dyes.top), shapes.top)
     return
   }
   if (id === 'hair') {
-    paintHair(pen, layout, colourToNumber(colours.hair), shapes.hair)
+    paintHair(pen, layout, slotColour(colours.hair, dyes.hair), shapes.hair)
     return
   }
   if (id === 'face') {
     paintFace(pen, layout, colourToNumber(colours.skin))
     return
   }
-  paintAccessory(pen, layout, colourToNumber(colours.accessory), shapes.accessory)
+  paintAccessory(pen, layout, slotColour(colours.accessory, dyes.accessory), shapes.accessory)
+}
+
+/** Feet-space y of a point in the hem dye, for the worn dress shape. */
+export function dressHemLocalY(dress: DressPart, shape: DressShape): number {
+  const worn = dressPart(dress, shape)
+  return worn.topY + (worn.hemY - worn.topY) * DRESS_HEM_SAMPLE
 }
 
 const STRIPE = 0xf4efe6
@@ -108,14 +125,21 @@ export function paintAccessory(pen: Pen, layout: FigureLayout, colour: number, s
   pen.strokeCircle(cx, cy, bow.radius * 0.38)
 }
 
-export function paintDress(pen: Pen, dress: DressPart, colour: number, shape: DressShape): void {
+export function paintDress(pen: Pen, dress: DressPart, colours: readonly number[], shape: DressShape): void {
   const worn = dressPart(dress, shape)
-  traceDress(pen, worn)
-  pen.fillStyle(colour, 1)
-  pen.fillPath()
-  pen.lineStyle(Math.max(2, worn.hemWidth * 0.025), OUTLINE, 1)
-  traceDress(pen, worn)
-  pen.strokePath()
+  const primary = colours[0]
+  if (primary === undefined) {
+    return
+  }
+  const secondary = colours[1]
+  if (secondary === undefined) {
+    fillDress(pen, worn, primary)
+    return
+  }
+  const splitY = worn.topY + (worn.hemY - worn.topY) * DRESS_HEM_START
+  const splitWidth = widthAt(worn.topY, worn.topWidth, worn.hemY, worn.hemWidth, splitY)
+  fillBand(pen, worn.topY, worn.topWidth, splitY, splitWidth, primary, worn.hemWidth)
+  fillBand(pen, splitY, splitWidth, worn.hemY, worn.hemWidth, secondary, worn.hemWidth)
 }
 
 export function paintBody(pen: Pen, layout: FigureLayout, bodyColour: number, skin: number): void {
@@ -272,6 +296,54 @@ function paintBand(pen: Pen, layout: FigureLayout, colour: number): void {
   pen.lineStyle(Math.max(2, height * 0.14), OUTLINE, 1)
   pen.strokeRoundedRect(band.x, band.y, band.width, band.height, height / 2)
   pen.strokeCircle(markX, markY, knot)
+}
+
+function slotColour(fallback: string, dyes: readonly string[]): number {
+  return colourToNumber(dyes[0] ?? fallback)
+}
+
+function fillDress(pen: Pen, dress: DressPart, colour: number): void {
+  traceDress(pen, dress)
+  pen.fillStyle(colour, 1)
+  pen.fillPath()
+  pen.lineStyle(Math.max(2, dress.hemWidth * 0.025), OUTLINE, 1)
+  traceDress(pen, dress)
+  pen.strokePath()
+}
+
+function fillBand(
+  pen: Pen,
+  topY: number,
+  topWidth: number,
+  bottomY: number,
+  bottomWidth: number,
+  colour: number,
+  outlineWidth: number,
+): void {
+  traceBand(pen, topY, topWidth, bottomY, bottomWidth)
+  pen.fillStyle(colour, 1)
+  pen.fillPath()
+  pen.lineStyle(Math.max(2, outlineWidth * 0.025), OUTLINE, 1)
+  traceBand(pen, topY, topWidth, bottomY, bottomWidth)
+  pen.strokePath()
+}
+
+function widthAt(topY: number, topWidth: number, bottomY: number, bottomWidth: number, y: number): number {
+  const span = bottomY - topY
+  if (span === 0) {
+    return topWidth
+  }
+  const t = (y - topY) / span
+  return topWidth + (bottomWidth - topWidth) * t
+}
+
+function traceBand(pen: Pen, topY: number, topWidth: number, bottomY: number, bottomWidth: number): void {
+  pen.beginPath()
+  pen.moveTo(-topWidth / 2, topY)
+  pen.lineTo(topWidth / 2, topY)
+  pen.lineTo(bottomWidth / 2, bottomY)
+  pen.lineTo(-bottomWidth / 2, bottomY)
+  pen.closePath()
 }
 
 function traceDress(pen: Pen, dress: DressPart): void {

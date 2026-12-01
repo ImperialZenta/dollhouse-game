@@ -1,8 +1,8 @@
 import type { DollColours } from './doll'
 import { figureLayout, type FigureLayout } from './figure'
 import { DOLL_LAYERS, layerMarks, type ClothingSlot, type DollLayerId, type LayerMark } from './layers'
-import type { DollLook, PieceShapes } from './looks'
-import { paintLayer, type Pen } from './paint'
+import type { DollLook, PieceShapes, SlotDyes } from './looks'
+import { dressHemLocalY, paintLayer, type Pen } from './paint'
 
 export interface SamplePoint {
   x: number
@@ -33,17 +33,25 @@ export function paintDollPreview(canvas: HTMLCanvasElement, look: DollLook): voi
     return
   }
 
+  const dollHeight = canvas.height * 0.86
+  const layout = figureLayout(dollHeight)
   const samples = previewSamples(canvas.width, canvas.height)
   for (const id of DOLL_LAYERS) {
     const name = id === 'face' ? 'skin' : id
     canvas.dataset[`${name}X`] = String(samples[id].x)
     canvas.dataset[`${name}Y`] = String(samples[id].y)
   }
+  if (look.dyes.dress.length > 1) {
+    const hemY = dressHemLocalY(layout.dress, look.shapes.dress)
+    canvas.dataset.dressHemX = String(Math.round(canvas.width / 2))
+    canvas.dataset.dressHemY = String(Math.round(canvas.height * 0.94 + hemY))
+  } else {
+    delete canvas.dataset.dressHemX
+    delete canvas.dataset.dressHemY
+  }
 
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   ctx.globalAlpha = 1
-  const dollHeight = canvas.height * 0.86
-  const layout = figureLayout(dollHeight)
   ctx.save()
   ctx.translate(canvas.width / 2, canvas.height * 0.94)
   const pen = canvasPen(ctx)
@@ -51,7 +59,7 @@ export function paintDollPreview(canvas: HTMLCanvasElement, look: DollLook): voi
     if (id === 'hair') {
       ctx.translate(0, layout.head.cy)
     }
-    paintLayer(id, pen, layout, look.colours, look.shapes)
+    paintLayer(id, pen, layout, look.colours, look.shapes, look.dyes)
   }
   ctx.restore()
 }
@@ -69,19 +77,20 @@ export function paintPieceIcon(
   canvas: HTMLCanvasElement,
   slot: ClothingSlot,
   shape: PieceShapes[ClothingSlot],
-  colour: string,
+  colours: readonly string[],
 ): void {
   const ctx = canvas.getContext('2d')
   if (!ctx) {
     return
   }
   const size = canvas.width
+  const worn = colours.length > 0 ? colours : ['#000000']
   ctx.clearRect(0, 0, size, size)
   const layout = figureLayout(size * ICON_SCALE[slot])
   const anchor = iconAnchor(slot, layout)
   ctx.save()
   ctx.translate(size / 2 - anchor.x, size / 2 - anchor.y)
-  paintLayer(slot, canvasPen(ctx), layout, iconColours(slot, colour), iconShapes(slot, shape))
+  paintLayer(slot, canvasPen(ctx), layout, iconColours(slot, worn[0] ?? '#000000'), iconShapes(slot, shape), iconDyes(slot, worn))
   ctx.restore()
 }
 
@@ -99,6 +108,17 @@ function iconAnchor(slot: ClothingSlot, layout: FigureLayout): SamplePoint {
     return { x: 0, y: layout.shoes.left.y + layout.shoes.left.height / 2 }
   }
   return { x: layout.accessory.cx, y: layout.accessory.cy - layout.head.cy }
+}
+
+function iconDyes(slot: ClothingSlot, colours: readonly string[]): SlotDyes {
+  const blank = ['#000000']
+  return {
+    hair: slot === 'hair' ? colours : blank,
+    top: slot === 'top' ? colours : blank,
+    dress: slot === 'dress' ? colours : blank,
+    shoes: slot === 'shoes' ? colours : blank,
+    accessory: slot === 'accessory' ? colours : blank,
+  }
 }
 
 function iconColours(slot: ClothingSlot, colour: string): DollColours {

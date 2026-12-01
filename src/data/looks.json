@@ -1,30 +1,115 @@
 {
   "skin": ["#e8b896", "#c68642", "#6f3d2e"],
+  "dyes": ["#c45c78", "#3d6f99", "#5e8a54", "#e0a33a"],
   "slots": {
     "hair": [
-      { "id": "hair-bob", "label": "Bob", "shape": "bob", "colour": "#6b4226" },
-      { "id": "hair-ponytail", "label": "Ponytail", "shape": "ponytail", "colour": "#2c2c2c" },
-      { "id": "hair-bun", "label": "Bun", "shape": "bun", "colour": "#e6c15a" }
+      {
+        "id": "hair-bob",
+        "label": "Bob",
+        "shape": "bob",
+        "areas": [{ "id": "hair", "label": "Hair", "colour": "#6b4226" }]
+      },
+      {
+        "id": "hair-ponytail",
+        "label": "Ponytail",
+        "shape": "ponytail",
+        "areas": [{ "id": "hair", "label": "Hair", "colour": "#2c2c2c" }]
+      },
+      {
+        "id": "hair-bun",
+        "label": "Bun",
+        "shape": "bun",
+        "areas": [{ "id": "hair", "label": "Hair", "colour": "#e6c15a" }]
+      }
     ],
     "top": [
-      { "id": "top-shirt", "label": "Shirt", "shape": "shirt", "colour": "#6f8fbf" },
-      { "id": "top-vest", "label": "Vest", "shape": "vest", "colour": "#8f6f4a" },
-      { "id": "top-sweater", "label": "Sweater", "shape": "sweater", "colour": "#9a4e5c" }
+      {
+        "id": "top-shirt",
+        "label": "Shirt",
+        "shape": "shirt",
+        "areas": [{ "id": "shirt", "label": "Shirt", "colour": "#6f8fbf" }]
+      },
+      {
+        "id": "top-vest",
+        "label": "Vest",
+        "shape": "vest",
+        "areas": [{ "id": "vest", "label": "Vest", "colour": "#8f6f4a" }]
+      },
+      {
+        "id": "top-sweater",
+        "label": "Sweater",
+        "shape": "sweater",
+        "areas": [{ "id": "sweater", "label": "Sweater", "colour": "#9a4e5c" }]
+      }
     ],
     "dress": [
-      { "id": "dress-flare", "label": "Flare", "shape": "flare", "colour": "#c45c78" },
-      { "id": "dress-straight", "label": "Straight", "shape": "straight", "colour": "#3d6f99" },
-      { "id": "dress-full", "label": "Full", "shape": "full", "colour": "#5e8a54" }
+      {
+        "id": "dress-flare",
+        "label": "Flare",
+        "shape": "flare",
+        "areas": [
+          { "id": "bodice", "label": "Bodice", "colour": "#c45c78" },
+          { "id": "hem", "label": "Hem", "colour": "#e0a33a" }
+        ]
+      },
+      {
+        "id": "dress-straight",
+        "label": "Straight",
+        "shape": "straight",
+        "areas": [
+          { "id": "bodice", "label": "Bodice", "colour": "#3d6f99" },
+          { "id": "hem", "label": "Hem", "colour": "#5e8a54" }
+        ]
+      },
+      {
+        "id": "dress-full",
+        "label": "Full",
+        "shape": "full",
+        "areas": [
+          { "id": "bodice", "label": "Bodice", "colour": "#5e8a54" },
+          { "id": "hem", "label": "Hem", "colour": "#c45c78" }
+        ]
+      }
     ],
     "shoes": [
-      { "id": "shoes-flats", "label": "Flats", "shape": "flats", "colour": "#3d342f" },
-      { "id": "shoes-boots", "label": "Boots", "shape": "boots", "colour": "#6b4226" },
-      { "id": "shoes-sneakers", "label": "Sneakers", "shape": "sneakers", "colour": "#2c4a6e" }
+      {
+        "id": "shoes-flats",
+        "label": "Flats",
+        "shape": "flats",
+        "areas": [{ "id": "shoe", "label": "Shoe", "colour": "#3d342f" }]
+      },
+      {
+        "id": "shoes-boots",
+        "label": "Boots",
+        "shape": "boots",
+        "areas": [{ "id": "shoe", "label": "Shoe", "colour": "#6b4226" }]
+      },
+      {
+        "id": "shoes-sneakers",
+        "label": "Sneakers",
+        "shape": "sneakers",
+        "areas": [{ "id": "shoe", "label": "Shoe", "colour": "#2c4a6e" }]
+      }
     ],
     "accessory": [
-      { "id": "accessory-bow", "label": "Bow", "shape": "bow", "colour": "#e0a33a" },
-      { "id": "accessory-flower", "label": "Flower", "shape": "flower", "colour": "#c45c78" },
-      { "id": "accessory-band", "label": "Band", "shape": "band", "colour": "#3d6f99" }
+      {
+        "id": "accessory-bow",
+        "label": "Bow",
+        "shape": "bow",
+        "areas": [{ "id": "bow", "label": "Bow", "colour": "#e0a33a" }]
+      },
+      {
+        "id": "accessory-flower",
+        "label": "Flower",
+        "shape": "flower",
+        "areas": [{ "id": "flower", "label": "Flower", "colour": "#c45c78" }]
+      },
+      {
+        "id": "accessory-band",
+        "label": "Band",
+        "shape": "band",
+        "areas": [{ "id": "band", "label": "Band", "colour": "#3d6f99" }]
+      }
     ]
   }
 }
