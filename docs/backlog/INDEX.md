@@ -2,11 +2,11 @@
 
 The registry agents traverse to find epics, features and stories. One row per item. Any status change updates the story in its epic file and this table in the same PR.
 
-Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, and that is not blocked by a pending Foundational decision (FD-05 does not block).
+Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, that is not blocked by a pending Foundational decision (FD-05 does not block), and that is not marked Deferred: after Gray box prototype done while that milestone is still open. A deferred story keeps its Draft or Ready state and is not taken until the milestone is reached.
 
-Draft: 7 · Ready: 19 · In Progress: 0 · Testing: 0 · Done: 14 · Estimated runs: 96
+Draft: 6 · Ready: 22 · In Progress: 0 · Testing: 0 · Done: 14 · Estimated runs: 96
 
-Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 holds 9 runs unfunded (DH-038, DH-039, DH-040) and stays Draft until Andrew's value review of tranche 1.
+Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, not funded at the value review, and stays Draft. DH-041 adds 1 funded run, taking spendable banked runs from 11 to 10; reserve stays 8. DH-042 is unestimated and not counted. Story estimates in the tables sum to 119, plus DH-042 unestimated: 96 locked baseline, 22 wardrobe, 1 for DH-041.
 
 Running total (DH-001 to DH-010 and DH-034): 34 runs estimated, 11 actual, $64.23 list, 175 minutes of Andrew's time.
 
@@ -14,9 +14,55 @@ Added stories (DH-035, DH-036 and DH-037, wardrobe tranche 1, outside that basel
 
 Combined (baseline plus added stories): 47 runs estimated, 15 actual, $81.51 list, 200 minutes of Andrew's time.
 
+## Milestone: Gray box prototype done
+
+Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+
+The milestone is reached when all 20 stories below are Done. All high-fidelity art and look-and-feel work waits until after this milestone, then gets planned as its own phase.
+
+In scope (20 stories, 50 estimated runs):
+
+| ID | Title | Est |
+|---|---|---|
+| DH-011 | Browse furniture in a tray | 3 |
+| DH-012 | Place furniture in a room | 3 |
+| DH-013 | Move a piece of furniture | 3 |
+| DH-014 | Put furniture away | 2 |
+| DH-015 | Change a piece’s colour | 2 |
+| DH-019 | See my fame | 2 |
+| DH-041 | Dev-only fame editor | 1 |
+| DH-020 | A visitor arrives at the front door | 3 |
+| DH-021 | A visitor goes to the things they like | 5 |
+| DH-022 | A visitor shows how the visit feels | 3 |
+| DH-023 | A visitor says goodbye and leaves | 2 |
+| DH-024 | A happy visit earns fame | 3 |
+| DH-026 | See what fame can buy | 2 |
+| DH-027 | Add a new room with fame | 5 |
+| DH-028 | Progress saves on this tablet | 3 |
+| DH-029 | Pick up where I left off | 2 |
+| DH-030 | Start a new house | 2 |
+| DH-031 | Comfortable for small fingers | 2 |
+| DH-032 | Private by design | 1 |
+| DH-033 | Rebuild from a clean install | 1 |
+
+The 50 estimated runs are 49 already inside the locked 96-run baseline, plus DH-041's 1 run funded from banked runs. DH-012 (3) and DH-020 (3) were already inside that 96 while they were Draft. Moving them to Ready does not add runs and does not change the locked 96.
+
+Deferred until after this milestone. Each story keeps its current state. The deferral note on every one is: Deferred: after Gray box prototype done.
+
+- DH-016 My doll sits on furniture (Ready). Sit poses are better redone with hi-fi doll art.
+- DH-025 A quiet visit is still a kind visit (Ready). Emotional polish, better with hi-fi visitor art.
+- DH-017 Take the bed apart (Draft). Could-have, not in the gray box.
+- DH-018 Put the bed back together (Draft). Could-have, not in the gray box.
+- DH-038 Save my look (Draft). Wait for hi-fi doll, clothing and house.
+- DH-039 Outfit tabs and randomize (Draft). Randomize is not a must-have.
+- DH-040 Real doll and clothing art after layers are frozen (Draft). Split: this half is doll and clothing art only.
+- DH-042 Swap room background art (Draft, unestimated, not counted). The other half of the DH-040 split: high-fidelity wall and background art per room.
+
+Wardrobe tranche 2 (DH-038 to DH-040) value review result: not funded, all deferred.
+
 ## Foundational decisions
 
-Resolved 2026-11-28 (America/Vancouver). Story-specific questions live on the stories themselves, not here. If a new foundational decision is added later, it must be resolved before the stories it touches move to In Progress, unless it says it does not block.
+FD-01 to FD-05 were resolved 2026-11-28 (America/Vancouver). FD-06 is pending and blocks the stories it touches. Story-specific questions live on the stories themselves, not here. If a new foundational decision is added later, it must be resolved before the stories it touches move to In Progress, unless it says it does not block.
 
 ### FD-01 — Save timing
 
@@ -68,6 +114,13 @@ When the backlog files are first committed, should TRACKING.md be pre-filled wit
 
 Touches: TRACKING.md and every story that is Ready at commit
 
+### FD-06 - Gray box prototype gate
+
+**Status:** Pending until the Gray box prototype done milestone is reached. This blocks the stories it touches. It does not block the 20 in-scope stories.
+
+Stories deferred until after that milestone stay in Draft or Ready, and they are not taken. The milestone section records the reason for each one. Resolve this when every in-scope story is Done, then plan the deferred work, including high-fidelity art. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+
+Touches: DH-016, DH-017, DH-018, DH-025, DH-038, DH-039, DH-040, DH-042
 
 ## E-01 — The Dollhouse Stage ([file](E-01-dollhouse-stage.md))
 
@@ -86,6 +139,10 @@ Render the dollhouse so the stage is set and players can explore it.
 | DH-006 | Play sideways in fullscreen | F-01.03 | Must | Done | 3 | DH-001 |
 | **F-01.04** | **Committed checks** | E-01 | | | 5 | |
 | DH-034 | Committed test harness (unit + touch smoke) | F-01.04 | Must | Done | 5 | DH-005 |
+| **F-01.05** | **Room backgrounds** | E-01 | | | TBD | |
+| DH-042 | Swap room background art. Deferred: after Gray box prototype done | F-01.05 | Could | Draft | TBD | DH-002 |
+
+DH-042 is unestimated and not counted in the 96 or in the 50-run milestone. Deferred: after Gray box prototype done.
 
 ## E-02 — The Player’s Doll ([file](E-02-players-doll.md))
 
@@ -104,11 +161,11 @@ Give the child a doll of their own who walks wherever they tap.
 | DH-035 | Layered doll slots | F-02.04 | Should | Done | 5 | DH-010, DH-009 |
 | DH-036 | Collection grid per slot | F-02.04 | Should | Done | 3 | DH-035 |
 | DH-037 | Dye channels per piece | F-02.04 | Should | Done | 5 | DH-036 |
-| DH-038 | Save my look | F-02.04 | Should | Draft | 3 | DH-028, DH-037 |
-| DH-039 | Outfit tabs and randomize | F-02.04 | Could | Draft | 3 | DH-038 |
-| DH-040 | Real art after layers are frozen | F-02.04 | Could | Draft | 3 | DH-035, DH-037, DH-038 |
+| DH-038 | Save my look. Deferred: after Gray box prototype done | F-02.04 | Should | Draft | 3 | DH-028, DH-037 |
+| DH-039 | Outfit tabs and randomize. Deferred: after Gray box prototype done | F-02.04 | Could | Draft | 3 | DH-038 |
+| DH-040 | Real doll and clothing art after layers are frozen. Deferred: after Gray box prototype done | F-02.04 | Could | Draft | 3 | DH-035, DH-037, DH-038 |
 
-F-02.04 is a change-controlled addition. Its 22 runs are not part of the locked 96-run baseline. Tranche 1 (DH-035, DH-036, DH-037) is 13 funded runs and is complete: 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, approved and not funded, and stays Draft until Andrew's value review of tranche 1.
+F-02.04 is a change-controlled addition. Its 22 runs are not part of the locked 96-run baseline. Tranche 1 (DH-035, DH-036, DH-037) is 13 funded runs and is complete: 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) is 9 runs. Value review result: not funded, all deferred. Deferred: after Gray box prototype done. DH-040 is doll and clothing art only. Room wall and background art is DH-042.
 
 ## E-03 — Furnishing the Home ([file](E-03-furnishing-the-home.md))
 
@@ -118,16 +175,16 @@ Let the child arrange and recolour furniture so the house feels like theirs.
 |---|---|---|---|---|---|---|
 | **F-03.01** | **Placing furniture** | E-03 | | | 11 | |
 | DH-011 | Browse furniture in a tray | F-03.01 | Must | Ready | 3 | DH-002 |
-| DH-012 | Place furniture in a room | F-03.01 | Must | Draft | 3 | DH-011, DH-003 |
+| DH-012 | Place furniture in a room | F-03.01 | Must | Ready | 3 | DH-011, DH-003 |
 | DH-013 | Move a piece of furniture | F-03.01 | Must | Ready | 3 | DH-012 |
 | DH-014 | Put furniture away | F-03.01 | Must | Ready | 2 | DH-012 |
 | **F-03.02** | **Colour tint** | E-03 | | | 2 | |
 | DH-015 | Change a piece’s colour | F-03.02 | Must | Ready | 2 | DH-014 |
 | **F-03.03** | **Free role-play** | E-03 | | | 3 | |
-| DH-016 | My doll sits on furniture | F-03.03 | Should | Ready | 3 | DH-008, DH-014 |
+| DH-016 | My doll sits on furniture. Deferred: after Gray box prototype done | F-03.03 | Should | Ready | 3 | DH-008, DH-014 |
 | **F-03.04** | **Take a bed apart (stretch)** | E-03 | | | 8 | |
-| DH-017 | Take the bed apart | F-03.04 | Could | Draft | 5 | DH-012 |
-| DH-018 | Put the bed back together | F-03.04 | Could | Draft | 3 | DH-013, DH-017 |
+| DH-017 | Take the bed apart. Deferred: after Gray box prototype done | F-03.04 | Could | Draft | 5 | DH-012 |
+| DH-018 | Put the bed back together. Deferred: after Gray box prototype done | F-03.04 | Could | Draft | 3 | DH-013, DH-017 |
 
 ## E-04 — Visitors and Fame ([file](E-04-visitors-and-fame.md))
 
@@ -135,16 +192,19 @@ Visiting dolls with tastes make the child’s furnishing choices matter, and pay
 
 | ID | Title | Parent | Pri | State | Est | Depends on |
 |---|---|---|---|---|---|---|
-| **F-04.01** | **Fame bar** | E-04 | | | 2 | |
+| **F-04.01** | **Fame bar** | E-04 | | | 3 | |
 | DH-019 | See my fame | F-04.01 | Must | Ready | 2 | DH-002 |
+| DH-041 | Dev-only fame editor | F-04.01 | Must | Ready | 1 | DH-019 |
 | **F-04.02** | **Visiting dolls** | E-04 | | | 13 | |
-| DH-020 | A visitor arrives at the front door | F-04.02 | Must | Draft | 3 | DH-009 |
+| DH-020 | A visitor arrives at the front door | F-04.02 | Must | Ready | 3 | DH-009 |
 | DH-021 | A visitor goes to the things they like | F-04.02 | Must | Ready | 5 | DH-020, DH-012 |
 | DH-022 | A visitor shows how the visit feels | F-04.02 | Must | Ready | 3 | DH-021 |
 | DH-023 | A visitor says goodbye and leaves | F-04.02 | Must | Ready | 2 | DH-022 |
 | **F-04.03** | **Earning fame** | E-04 | | | 5 | |
 | DH-024 | A happy visit earns fame | F-04.03 | Must | Ready | 3 | DH-023, DH-019 |
-| DH-025 | A quiet visit is still a kind visit | F-04.03 | Should | Ready | 2 | DH-024 |
+| DH-025 | A quiet visit is still a kind visit. Deferred: after Gray box prototype done | F-04.03 | Should | Ready | 2 | DH-024 |
+
+DH-041's 1 run is the change-controlled part of F-04.01. It is funded from banked runs and is not part of the locked 96. DH-019's 2 runs stay inside the 96. DH-025 keeps State Ready. Deferred: after Gray box prototype done.
 
 ## E-05 — Growing the House ([file](E-05-growing-the-house.md))
 
@@ -181,6 +241,6 @@ Save progress and make the alpha safe and simple to hand to a child.
 - Optional errands
 - Crafted goods market and second currency
 - Monetization (fame cap, full unlock, parent gate, packs)
-- Art direction, animation, music and sound
+- Art direction, animation, music and sound. High-fidelity art and look-and-feel wait until after the Gray box prototype done milestone. Doll and clothing art is DH-040. Room wall and background art is DH-042.
 - App store packaging and Steam port
 - Accounts, online features and analytics
