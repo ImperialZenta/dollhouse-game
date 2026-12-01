@@ -48,6 +48,12 @@ export async function pinch(
   await dispatch(cdp, 'touchEnd', [])
 }
 
+export async function hold(page: Page, cdp: CDPSession, point: Point, durationMs: number): Promise<void> {
+  await dispatch(cdp, 'touchStart', [{ ...point, id: 1 }])
+  await page.waitForTimeout(durationMs)
+  await dispatch(cdp, 'touchEnd', [])
+}
+
 export async function tap(page: Page, cdp: CDPSession, point: Point): Promise<void> {
   await dispatch(cdp, 'touchStart', [{ ...point, id: 1 }])
   await page.waitForTimeout(40)

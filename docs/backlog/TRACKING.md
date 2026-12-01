@@ -20,7 +20,7 @@ One row per Ready story, pre-filled at first commit with the estimate frozen the
 | DH-014 | 2 | | | | | | | | | |
 | DH-015 | 2 | | | | | | | | | |
 | DH-016 | 3 | | | | | | | | | |
-| DH-019 | 2 | | | | | | | | | |
+| DH-019 | 2 | 2 | 0 | 1 | | | | https://github.com/ImperialZenta/dollhouse-game/pull/26 | bc-4ad1e6ba-0862-51fb-a94c-3bb7f295fb9b (build), bc-3e786a5f-da57-489f-9309-1a6daa26b102 (coordinator) | Andrew asked to move fame and Furniture into a side menu so they do not block the house |
 | DH-020 | 3 | | | | | | | | | |
 | DH-021 | 5 | | | | | | | | | |
 | DH-022 | 3 | | | | | | | | | |

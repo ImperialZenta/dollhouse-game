@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import itemsJson from './data/items.json';
 import { installDollMaker } from './doll/maker';
+import { attachFameHold } from './fame/devHold';
 import { installFurnitureTray } from './furniture/trayView';
+import { createFameReadout, createSideMenu } from './hud/sideMenu';
 import { StageScene } from './scenes/StageScene';
 import { installSidewaysPlay, startSidewaysPlay } from './stage/sidewaysPlay';
 
@@ -45,14 +47,26 @@ const game = new Phaser.Game({
 });
 
 installSidewaysPlay(game);
-installFurnitureTray(itemsJson);
+const houseMenu = createSideMenu();
+const fameReadout = createFameReadout(houseMenu);
+installFurnitureTray(itemsJson, houseMenu);
 installDollMaker((look) => {
   startSidewaysPlay();
   const scene = game.scene.getScene('stage');
   if (scene instanceof StageScene) {
+    scene.setFameView((fame) => fameReadout.setFame(fame));
     scene.showHouse(look);
   }
 });
+
+if (import.meta.env.DEV) {
+  attachFameHold(fameReadout.element, (amount) => {
+    const scene = game.scene.getScene('stage');
+    if (scene instanceof StageScene) {
+      scene.grantFame(amount);
+    }
+  });
+}
 
 if (new URLSearchParams(window.location.search).has('stageHook')) {
   void import('./dev/stageProbe').then(({ installStageProbe }) => {

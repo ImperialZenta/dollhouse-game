@@ -53,6 +53,7 @@ import {
   type ZoomLimits,
 } from '../house/zoom'
 import { isUpright } from '../stage/sideways'
+import { addFame, createWallet, type FameWallet } from '../fame/fame'
 
 const FRAME_COLOUR = 0x6e5340
 const ROOF_COLOUR = 0x7d5a40
@@ -137,6 +138,8 @@ export class StageScene extends Phaser.Scene {
   private stairs: Stairway[] = []
   private dragPress: ScreenPress | null = null
   private dollLook: DollLook | null = null
+  private wallet: FameWallet = createWallet()
+  private fameView: ((fame: number) => void) | null = null
 
   private heldView: { scrollX: number; scrollY: number; zoom: number } | null = null
 
@@ -603,6 +606,7 @@ export class StageScene extends Phaser.Scene {
         this.applyFocus()
       }
       this.drawLockButton()
+      this.publishFame()
       this.routeCameras()
     } catch (error) {
       this.placement = null
@@ -1048,6 +1052,32 @@ export class StageScene extends Phaser.Scene {
       }
     })
     return labels
+  }
+
+  /** The side menu calls this when a dev hold adds fame. */
+  grantFame(amount: number): void {
+    this.wallet = addFame(this.wallet, amount)
+    this.publishFame()
+  }
+
+  /** Shows the wallet total in the side menu. */
+  setFameView(view: (fame: number) => void): void {
+    this.fameView = view
+    this.publishFame()
+  }
+
+  private publishFame(): void {
+    this.fameView?.(this.wallet.fame)
+  }
+
+  /** Read-only fame display for the dev stage hook. Gameplay does not call this. */
+  readFame(): { fame: number; x: number; y: number; width: number; height: number } | null {
+    const node = document.getElementById('fame-readout')
+    if (!node || !this.placement) {
+      return null
+    }
+    const box = node.getBoundingClientRect()
+    return { fame: this.wallet.fame, x: box.x, y: box.y, width: box.width, height: box.height }
   }
 
   /** Read-only camera snapshot for the dev stage hook. Gameplay does not call this. */

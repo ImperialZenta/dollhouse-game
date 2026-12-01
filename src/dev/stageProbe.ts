@@ -34,6 +34,10 @@ interface StairReader {
   readStairs: () => { id: string; lowerId: string; upperId: string; x: number; y: number; width: number; height: number }[]
 }
 
+interface FameReader {
+  readFame: () => { fame: number; x: number; y: number; width: number; height: number } | null
+}
+
 declare global {
   interface Window {
     __stage?: {
@@ -42,6 +46,7 @@ declare global {
       readLayers: () => LayerPoint[]
       readRooms: () => { id: string; level: string; locked: boolean; x: number; y: number; width: number; height: number }[]
       readStairs: () => { id: string; lowerId: string; upperId: string; x: number; y: number; width: number; height: number }[]
+      readFame: () => { fame: number; x: number; y: number; width: number; height: number } | null
     }
   }
 }
@@ -56,6 +61,10 @@ function isRoomReader(scene: Phaser.Scene): scene is Phaser.Scene & RoomReader {
 
 function isStairReader(scene: Phaser.Scene): scene is Phaser.Scene & StairReader {
   return typeof (scene as Partial<StairReader>).readStairs === 'function'
+}
+
+function isFameReader(scene: Phaser.Scene): scene is Phaser.Scene & FameReader {
+  return typeof (scene as Partial<FameReader>).readFame === 'function'
 }
 
 function isDollReader(scene: Phaser.Scene): scene is Phaser.Scene & DollReader {
@@ -103,6 +112,13 @@ export function installStageProbe(game: Phaser.Game): void {
         return []
       }
       return scene.readStairs()
+    },
+    readFame: () => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isFameReader(scene)) {
+        return null
+      }
+      return scene.readFame()
     },
   }
 }

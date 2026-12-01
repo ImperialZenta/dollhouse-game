@@ -1,10 +1,11 @@
 /**
- * The furniture button and the tray along the bottom of the house.
+ * The Furniture button lives in the side menu. The tray sits along the bottom.
  *
  * Opening and closing the tray does not move the camera. A swipe on the
  * strip scrolls the pieces. The house scene does not see those touches,
  * because this layer sits above the canvas.
  */
+import type { SideMenu } from '../hud/sideMenu'
 import { parseItems, type FurnitureItem } from './items'
 import {
   CLOSE_BUTTON_CSS_PX,
@@ -15,7 +16,7 @@ import {
   trayScrollAfterDrag,
 } from './tray'
 
-export function installFurnitureTray(data: unknown): void {
+export function installFurnitureTray(data: unknown, menu: SideMenu): void {
   const root = document.body
   const button = document.createElement('button')
   button.type = 'button'
@@ -65,7 +66,8 @@ export function installFurnitureTray(data: unknown): void {
 
   strip.append(row)
   tray.append(close, strip)
-  root.append(button, tray)
+  menu.add(button)
+  root.append(tray)
   bindStripScroll(strip)
 
   const setOpen = (open: boolean): void => {
