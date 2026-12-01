@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
+import itemsJson from './data/items.json';
 import { installDollMaker } from './doll/maker';
+import { installFurnitureTray } from './furniture/trayView';
 import { StageScene } from './scenes/StageScene';
 import { installSidewaysPlay, startSidewaysPlay } from './stage/sidewaysPlay';
 
@@ -43,6 +45,7 @@ const game = new Phaser.Game({
 });
 
 installSidewaysPlay(game);
+installFurnitureTray(itemsJson);
 installDollMaker((look) => {
   startSidewaysPlay();
   const scene = game.scene.getScene('stage');

@@ -1,0 +1,88 @@
+{
+  "items": [
+    {
+      "id": "bed",
+      "name": "Bed",
+      "size": { "width": 3, "height": 1.4 },
+      "colour": "#c4a484",
+      "tags": ["cozy", "sittable"]
+    },
+    {
+      "id": "table",
+      "name": "Table",
+      "size": { "width": 2.2, "height": 1.2 },
+      "colour": "#b9896a",
+      "tags": ["kitchen"]
+    },
+    {
+      "id": "chair",
+      "name": "Chair",
+      "size": { "width": 1, "height": 1.3 },
+      "colour": "#8d6a4a",
+      "tags": ["sittable"]
+    },
+    {
+      "id": "sofa",
+      "name": "Sofa",
+      "size": { "width": 3.2, "height": 1.3 },
+      "colour": "#c46b6b",
+      "tags": ["cozy", "sittable"]
+    },
+    {
+      "id": "lamp",
+      "name": "Lamp",
+      "size": { "width": 0.7, "height": 1.8 },
+      "colour": "#e0b84a",
+      "tags": ["cozy"]
+    },
+    {
+      "id": "bookshelf",
+      "name": "Bookshelf",
+      "size": { "width": 1.4, "height": 2.2 },
+      "colour": "#7d5a40",
+      "tags": ["books"]
+    },
+    {
+      "id": "stove",
+      "name": "Stove",
+      "size": { "width": 1.6, "height": 1.5 },
+      "colour": "#6e6a66",
+      "tags": ["kitchen"]
+    },
+    {
+      "id": "fridge",
+      "name": "Fridge",
+      "size": { "width": 1.2, "height": 2.1 },
+      "colour": "#d7e2ea",
+      "tags": ["kitchen"]
+    },
+    {
+      "id": "rug",
+      "name": "Rug",
+      "size": { "width": 2.6, "height": 1.6 },
+      "colour": "#8f4d3a",
+      "tags": ["cozy"]
+    },
+    {
+      "id": "plant",
+      "name": "Plant",
+      "size": { "width": 0.9, "height": 1.6 },
+      "colour": "#6a8f5a",
+      "tags": ["cozy"]
+    },
+    {
+      "id": "wardrobe",
+      "name": "Wardrobe",
+      "size": { "width": 1.6, "height": 2.2 },
+      "colour": "#6f5344",
+      "tags": ["cozy"]
+    },
+    {
+      "id": "desk",
+      "name": "Desk",
+      "size": { "width": 2, "height": 1.2 },
+      "colour": "#a9845a",
+      "tags": ["books"]
+    }
+  ]
+}

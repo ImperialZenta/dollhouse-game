@@ -16,7 +16,7 @@ Browse, place, move and put away about a dozen pieces.
 | **I want** | to open a tray showing the furniture I can use |
 | **So that** | I can pick things for my house |
 
-**Parent:** F-03.01 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-002
+**Parent:** F-03.01 · **Priority:** Must · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-002
 
 **Estimate reason:** Low ambiguity, one UI panel plus data, low novelty, little feel, the data check is automatic.
 
