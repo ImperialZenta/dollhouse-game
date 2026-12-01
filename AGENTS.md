@@ -27,7 +27,7 @@ Before starting a story:
 
 1. Open docs/backlog/INDEX.md. It is the registry of epics, features and stories.
 2. Check the limits: In Progress must be 0 and Testing must hold fewer than 2 stories. If not, stop and say which limit stopped you.
-3. Take the first Ready story in INDEX.md order whose Depends on stories are all Done, and that is not blocked by a pending Foundational decision in INDEX.md (FD-05 does not block). Testing is not Done. Take exactly one story.
+3. Skip stories marked Deferred: after Gray box prototype done (DH-016, DH-017, DH-018, DH-025, DH-038, DH-039, DH-040, DH-042) until that milestone is reached, then take the first Ready story in INDEX.md order whose Depends on stories are all Done, and that is not blocked by a pending Foundational decision in INDEX.md (FD-05 does not block). Pull order is otherwise unchanged. Testing is not Done. Take exactly one story.
 4. Read the story, its open questions and its acceptance criteria in its epic file under docs/backlog/. If a minor open question has a stated default, use that default. Do not invent answers to foundational decisions or to questions without a default. Do not invent new features.
 
 ## State rules
