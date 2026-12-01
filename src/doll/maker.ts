@@ -3,6 +3,7 @@ import looksJson from '../data/looks.json'
 import { CLOTHING_SLOTS, type ClothingSlot } from './layers'
 import {
   LOOK_BUTTON_CSS_PX,
+  chooseDye,
   choosePiece,
   chooseSkin,
   lookFromChoices,
@@ -11,6 +12,7 @@ import {
   type DollLook,
   type LookChoices,
   type LookCatalog,
+  type WardrobePiece,
 } from './looks'
 import { paintDollPreview, paintPieceIcon } from './preview'
 
@@ -27,6 +29,7 @@ const TILE_CSS_PX = 96
 /**
  * The doll maker covers the house until the child taps Done.
  * Skin stays a colour row. Each clothing slot shows one grid of pieces.
+ * The open piece shows one dye row per named area. Dye choices stay on that piece.
  * Nothing is written to storage. DH-028 is where the choice starts to stick,
  * so the next load shows this screen again. Done is the tap that enters the house.
  */
@@ -35,9 +38,10 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
   const rows = document.querySelector<HTMLElement>('#look-rows')
   const slotRow = document.querySelector<HTMLElement>('#slot-row')
   const grid = document.querySelector<HTMLElement>('#piece-grid')
+  const dyeRows = document.querySelector<HTMLElement>('#dye-rows')
   const canvas = document.querySelector<HTMLCanvasElement>('#doll-preview')
   const done = document.querySelector<HTMLButtonElement>('#doll-maker-done')
-  if (!root || !rows || !slotRow || !grid || !canvas || !done) {
+  if (!root || !rows || !slotRow || !grid || !dyeRows || !canvas || !done) {
     throw new Error('the doll maker is missing from the page')
   }
 
@@ -91,7 +95,7 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
       icon.width = 160
       icon.height = 160
       icon.setAttribute('aria-hidden', 'true')
-      paintPieceIcon(icon, slot, piece.shape, piece.colour)
+      paintPieceIcon(icon, slot, piece.shape, areaColours(choices, piece))
       button.append(icon)
       button.addEventListener('click', () => {
         choices = choosePiece(choices, slot, piece.id, catalog)
@@ -111,12 +115,65 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
       button.setAttribute('aria-pressed', slot === openSlot ? 'true' : 'false')
     }
     for (const button of tiles) {
-      const piece = button.dataset.piece
+      const pieceId = button.dataset.piece
       const slot = button.dataset.slot
-      const selected = slot === openSlot && piece !== undefined && choices.pieces[openSlot] === piece
+      const selected = slot === openSlot && pieceId !== undefined && choices.pieces[openSlot] === pieceId
       button.setAttribute('aria-pressed', selected ? 'true' : 'false')
+      if (!isSlot(slot) || !pieceId) {
+        continue
+      }
+      const piece = catalog.slots[slot].find((entry) => entry.id === pieceId)
+      const icon = button.querySelector('canvas')
+      if (!piece || !(icon instanceof HTMLCanvasElement)) {
+        continue
+      }
+      const colours = areaColours(choices, piece)
+      button.dataset.colour = colours[0] ?? piece.colour
+      paintPieceIcon(icon, slot, piece.shape, colours)
     }
+    renderDyes()
     paintDollPreview(canvas, lookFromChoices(choices, catalog, dollJson.colours.body))
+  }
+
+  const renderDyes = (): void => {
+    dyeRows.replaceChildren()
+    const piece = catalog.slots[openSlot].find((entry) => entry.id === choices.pieces[openSlot])
+    if (!piece) {
+      return
+    }
+    for (const area of piece.areas) {
+      const current = choices.dyes[piece.id]?.[area.id] ?? area.colour
+      const row = document.createElement('div')
+      row.className = 'look-row'
+      const label = document.createElement('span')
+      label.className = 'look-label'
+      label.id = `dye-${piece.id}-${area.id}-label`
+      label.textContent = area.label
+      const group = document.createElement('div')
+      group.className = 'look-swatches'
+      group.setAttribute('role', 'group')
+      group.setAttribute('aria-labelledby', label.id)
+      catalog.dyeColours.forEach((colour, index) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = 'look-swatch'
+        button.dataset.piece = piece.id
+        button.dataset.area = area.id
+        button.dataset.colour = colour
+        button.style.background = colour
+        button.style.width = `${LOOK_BUTTON_CSS_PX}px`
+        button.style.height = `${LOOK_BUTTON_CSS_PX}px`
+        button.setAttribute('aria-label', `${area.label} ${index + 1}`)
+        button.setAttribute('aria-pressed', current.toLowerCase() === colour.toLowerCase() ? 'true' : 'false')
+        button.addEventListener('click', () => {
+          choices = chooseDye(choices, piece.id, area.id, colour, catalog)
+          show()
+        })
+        group.append(button)
+      })
+      row.append(label, group)
+      dyeRows.append(row)
+    }
   }
 
   renderGrid(openSlot)
@@ -132,6 +189,15 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
     root.hidden = true
     document.documentElement.classList.remove('making-doll')
   })
+}
+
+function areaColours(choices: LookChoices, piece: WardrobePiece): readonly string[] {
+  const stored = choices.dyes[piece.id] ?? {}
+  return piece.areas.map((area) => stored[area.id] ?? area.colour)
+}
+
+function isSlot(value: string | undefined): value is ClothingSlot {
+  return (CLOTHING_SLOTS as readonly string[]).includes(value ?? '')
 }
 
 function skinRow(

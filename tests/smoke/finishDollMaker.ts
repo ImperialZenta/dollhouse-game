@@ -4,7 +4,7 @@ import { expect, type Page } from '@playwright/test'
 export async function finishDollMaker(page: Page): Promise<void> {
   const maker = page.locator('#doll-maker')
   await expect(maker).toBeVisible()
-  await expect(page.locator('#doll-maker .look-swatch')).toHaveCount(3)
+  await expect(page.locator('#look-rows .look-swatch')).toHaveCount(3)
   const tiles = await page.locator('#piece-grid .piece-tile').count()
   expect(tiles).toBeGreaterThanOrEqual(2)
   expect(tiles).toBeLessThanOrEqual(3)

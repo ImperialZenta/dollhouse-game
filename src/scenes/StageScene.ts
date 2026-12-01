@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import roomsJson from '../data/rooms.json'
 import dollJson from '../data/doll.json'
 import { placeDoll, type DollSnapshot } from '../doll/doll'
-import type { DollLook } from '../doll/looks'
+import { copyLook, type DollLook } from '../doll/looks'
 import type { LayerPoint } from '../doll/layers'
 import { createPlayerDoll, type DollPose, type PlayerDollView } from '../doll/PlayerDoll'
 import { figureLayout } from '../doll/figure'
@@ -539,11 +539,7 @@ export class StageScene extends Phaser.Scene {
    * The house stays hidden until then, and a reload shows the maker again until DH-028 saves.
    */
   showHouse(look: DollLook): void {
-    this.dollLook = {
-      colours: { ...look.colours },
-      shapes: { ...look.shapes },
-      pieces: { ...look.pieces },
-    }
+    this.dollLook = copyLook(look)
     if (isUpright(window.innerWidth, window.innerHeight)) {
       return
     }

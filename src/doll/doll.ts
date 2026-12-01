@@ -1,5 +1,6 @@
 import { roomFloorLine, type HousePlacement, type PixelRect } from '../house/layout'
 import type { ClothingSlot } from './layers'
+import type { SlotDyes } from './looks'
 
 export interface DollColours {
   skin: string
@@ -46,6 +47,8 @@ export interface DollSnapshot {
   walking: boolean
   colours: DollColours
   pieces: Record<ClothingSlot, string>
+  /** Dye colours in area order for the piece worn in each slot. */
+  dyes: SlotDyes
 }
 
 const COLOUR_KEYS = ['skin', 'body', 'hair', 'top', 'dress', 'shoes', 'accessory'] as const

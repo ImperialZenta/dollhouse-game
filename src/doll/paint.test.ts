@@ -9,8 +9,10 @@ import {
   SHOE_SHAPES,
   TOP_SHAPES,
   type PieceShapes,
+  type SlotDyes,
 } from './looks'
-import { paintLayer, type Pen } from './paint'
+import type { DollColours } from './doll'
+import { dressHemLocalY, paintLayer, type Pen } from './paint'
 
 interface Circle {
   x: number
@@ -56,6 +58,45 @@ describe('wardrobe piece shapes', () => {
       expect(new Set(drawn.map((recorded) => JSON.stringify(recorded))).size).toBe(SHAPES[slot].length)
     }
   })
+
+  it('paints a dress bodice and hem as separate dye areas', () => {
+    const layout = figureLayout(300)
+    const markY = layout.dress.topY / 2
+    const shoeTop = Math.min(layout.shoes.left.y, layout.shoes.right.y)
+
+    for (const shape of DRESS_SHAPES) {
+      const recorded = blankColours()
+      const shapes: PieceShapes = {
+        hair: 'bob',
+        top: 'shirt',
+        dress: shape,
+        shoes: 'flats',
+        accessory: 'bow',
+      }
+      paintLayer(
+        'dress',
+        colourPen(recorded),
+        layout,
+        dollJson.colours,
+        shapes,
+        flatDyes({ ...dollJson.colours, dress: '#c45c78' }, ['#c45c78', '#3d6f99']),
+      )
+      expect(recorded.polygons).toHaveLength(2)
+      const bodice = recorded.polygons[0]
+      const hem = recorded.polygons[1]
+      if (!bodice || !hem) {
+        throw new Error('the dress dye areas are missing')
+      }
+      expect(bodice.colour).toBe('#c45c78')
+      expect(hem.colour).toBe('#3d6f99')
+      expect(pointInPolygon(0, markY, bodice.points)).toBe(true)
+      expect(pointInPolygon(0, markY, hem.points)).toBe(false)
+      const hemY = dressHemLocalY(layout.dress, shape)
+      expect(hemY).toBeLessThan(shoeTop)
+      expect(pointInPolygon(0, hemY, hem.points)).toBe(true)
+      expect(pointInPolygon(0, hemY, bodice.points)).toBe(false)
+    }
+  })
 })
 
 function paintSlot(slot: ClothingSlot, shape: string): Recorded {
@@ -78,8 +119,18 @@ function paintSlot(slot: ClothingSlot, shape: string): Recorded {
   } else if (slot === 'accessory' && isShape(shape, ACCESSORY_SHAPES)) {
     shapes.accessory = shape
   }
-  paintLayer(slot, recordingPen(recorded), figureLayout(300), dollJson.colours, shapes)
+  paintLayer(slot, recordingPen(recorded), figureLayout(300), dollJson.colours, shapes, flatDyes(dollJson.colours))
   return recorded
+}
+
+function flatDyes(colours: DollColours, dress: readonly string[] = [colours.dress]): SlotDyes {
+  return {
+    hair: [colours.hair],
+    top: [colours.top],
+    dress,
+    shoes: [colours.shoes],
+    accessory: [colours.accessory],
+  }
 }
 
 function isShape<S extends string>(shape: string, allowed: readonly S[]): shape is S {
@@ -118,8 +169,47 @@ function pointInPolygon(x: number, y: number, points: { x: number; y: number }[]
   return inside
 }
 
+interface ColouredPolygon {
+  colour: string | null
+  points: { x: number; y: number }[]
+}
+
 function blank(): Recorded {
   return { circles: [], rects: [], polygons: [] }
+}
+
+function blankColours(): { polygons: ColouredPolygon[] } {
+  return { polygons: [] }
+}
+
+function colourPen(recorded: { polygons: ColouredPolygon[] }): Pen {
+  let path: { x: number; y: number }[] = []
+  let colour: string | null = null
+  return {
+    fillStyle(value: number): void {
+      colour = `#${value.toString(16).padStart(6, '0')}`
+    },
+    lineStyle(): void {},
+    fillRoundedRect(): void {},
+    strokeRoundedRect(): void {},
+    fillCircle(): void {},
+    strokeCircle(): void {},
+    beginPath(): void {
+      path = []
+    },
+    moveTo(x: number, y: number): void {
+      path = [{ x, y }]
+    },
+    lineTo(x: number, y: number): void {
+      path.push({ x, y })
+    },
+    arc(): void {},
+    closePath(): void {},
+    fillPath(): void {
+      recorded.polygons.push({ colour, points: path.map((point) => ({ ...point })) })
+    },
+    strokePath(): void {},
+  }
 }
 
 function recordingPen(recorded: Recorded): Pen {

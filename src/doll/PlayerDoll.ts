@@ -3,7 +3,7 @@ import type { DollSnapshot, DollStand } from './doll'
 import { figureLayout } from './figure'
 import { idlePose } from './idle'
 import { DOLL_LAYERS, layerMarks, layerParent, type DollLayerId, type LayerPoint } from './layers'
-import type { DollLook } from './looks'
+import { copyLook, type DollLook } from './looks'
 import { paintLayer, type Pen } from './paint'
 import type { Facing } from './walk'
 
@@ -43,11 +43,7 @@ export function createPlayerDoll(
   container.setScale(facing, 1)
   container.setName('player-doll')
 
-  const worn: DollLook = {
-    colours: { ...look.colours },
-    shapes: { ...look.shapes },
-    pieces: { ...look.pieces },
-  }
+  const worn = copyLook(look)
   const marks = layerMarks(layout)
   const nodes = new Map<DollLayerId, Phaser.GameObjects.Graphics>()
   const head = scene.add.container(0, layout.head.cy)
@@ -56,7 +52,7 @@ export function createPlayerDoll(
   for (const id of DOLL_LAYERS) {
     const layer = scene.add.graphics()
     layer.setName(`doll-layer-${id}`)
-    paintLayer(id, penFor(layer), layout, worn.colours, worn.shapes)
+    paintLayer(id, penFor(layer), layout, worn.colours, worn.shapes, worn.dyes)
     nodes.set(id, layer)
     if (layerParent(id) === 'head') {
       head.add(layer)
@@ -109,8 +105,15 @@ export function createPlayerDoll(
         sway,
         facing: facingNow,
         walking,
-        colours: worn.colours,
-        pieces: worn.pieces,
+        colours: { ...worn.colours },
+        pieces: { ...worn.pieces },
+        dyes: {
+          hair: [...worn.dyes.hair],
+          top: [...worn.dyes.top],
+          dress: [...worn.dyes.dress],
+          shoes: [...worn.dyes.shoes],
+          accessory: [...worn.dyes.accessory],
+        },
       }
     },
     readLayers(): LayerPoint[] {

@@ -174,7 +174,7 @@ test('pick a piece from each slot, then see her in the living room', async ({ pa
   expect(stored).toBe(0)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
-  await expect(page.locator('#doll-maker .look-swatch')).toHaveCount(3)
+  await expect(page.locator('#look-rows .look-swatch')).toHaveCount(3)
   const reopened = await page.locator('#piece-grid .piece-tile').count()
   expect(reopened).toBeGreaterThanOrEqual(2)
   expect(reopened).toBeLessThanOrEqual(3)
