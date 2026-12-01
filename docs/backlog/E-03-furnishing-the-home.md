@@ -58,11 +58,11 @@ Feature: DH-011 Browse furniture in a tray
 | **I want** | to drag a piece of furniture from the tray into a room |
 | **So that** | I can furnish my house |
 
-**Parent:** F-03.01 · **Priority:** Must · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-011, DH-003
+**Parent:** F-03.01 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-011, DH-003
 
 **Estimate reason:** Medium ambiguity (what fits where), input plus placement rules, dragging an item conflicts with the camera, feel-heavy.
 
-**Note:** Furniture stands on the floor and pieces cannot overlap.
+**Note:** Furniture stands on the floor and pieces cannot overlap. Moved to Ready because it is a prerequisite of in-scope gray box stories. The estimate stays 3 and was already inside the locked 96-run baseline; it is frozen in TRACKING.md. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
 #### Open questions
 
@@ -226,6 +226,8 @@ The doll can sit down and just play.
 
 **Parent:** F-03.03 · **Priority:** Should · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-008, DH-014
 
+Deferred: after Gray box prototype done. Sit poses are better redone with hi-fi doll art. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+
 **Estimate reason:** Medium ambiguity (what counts as sittable), doll plus furniture plus state, low novelty, medium feel, hard to check automatically.
 
 ```gherkin
@@ -264,9 +266,11 @@ Optional stretch: take one bed apart into parts and put it back together.
 
 **Parent:** F-03.04 · **Priority:** Could · **State:** Draft · **Estimate:** 5 · **Depends on:** DH-012
 
+Deferred: after Gray box prototype done. Could-have, not in the gray box. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+
 **Estimate reason:** High ambiguity (how it starts, how the parts look), new behaviour, several systems; Draft until the design is settled.
 
-**Note:** Optional stretch from the alpha scope.
+**Note:** Optional stretch from the alpha scope. Stays Draft.
 
 #### Open questions
 
@@ -299,6 +303,8 @@ Feature: DH-017 Take the bed apart
 | **So that** | I can move a whole bed by taking it apart |
 
 **Parent:** F-03.04 · **Priority:** Could · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-013, DH-017
+
+Deferred: after Gray box prototype done. Could-have, not in the gray box. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
 **Estimate reason:** High ambiguity (how parts join), builds on DH-017, one new interaction; Draft until DH-017 is designed.
 

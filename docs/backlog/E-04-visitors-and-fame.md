@@ -6,7 +6,7 @@ Back to [INDEX](INDEX.md) · [CONVENTIONS](CONVENTIONS.md)
 
 ## F-04.01 — Fame bar
 
-A visible fame total.
+A visible fame total, plus a dev-only way to set it for tests.
 
 ### DH-019 — See my fame
 
@@ -50,6 +50,57 @@ Feature: DH-019 See my fame
 
 ---
 
+### DH-041 - Dev-only fame editor
+
+| | |
+|---|---|
+| **As a** | grown-up playtester |
+| **I want** | a hidden panel that can top up or set fame |
+| **So that** | I can try buying a room without playing through visits |
+
+**Parent:** F-04.01 · **Priority:** Must · **State:** Ready · **Estimate:** 1 · **Depends on:** DH-019
+
+**Funding:** 1 run from banked runs. Spendable goes from 11 to 10. Reserve stays 8. Not part of the locked 96-run baseline. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+
+**Estimate reason:** Low ambiguity, one hidden panel on the fame wallet, low novelty, no kid-facing feel, set and top-up are unit-testable.
+
+**Note:** Developer debug panel only, hidden behind a debug flag, not visible to kids. It tops up or sets fame so DH-026 and DH-027 can be tested without a visit. Intended to be refactored out later. The fame store is called wallet in code for now. The kid-facing name is undecided and is out of scope here; the panel says fame, the same word as the bar from DH-019.
+
+#### Open questions
+
+- [ ] How is the debug flag turned on? Default if unanswered: the panel is shown only when the address includes ?debug=1, and it is absent otherwise.
+- [ ] What should the panel call the value, while the code store is named wallet and the kid-facing name is undecided? Default if unanswered: label it fame, matching the bar from DH-019.
+
+```gherkin
+Feature: DH-041 Dev-only fame editor
+
+  Scenario: Hidden without the debug flag
+    Given the house is on screen and the address has no debug flag
+    When I look at the screen and tap the fame bar
+    Then no fame editor is shown
+    And nothing a child can tap opens one
+
+  Scenario: The panel shows the wallet
+    Given I open the game with ?debug=1
+    When the house is on screen
+    Then a developer panel shows the fame number held in the wallet store
+    And its buttons are at least 48 CSS px
+
+  Scenario: Set fame
+    Given the debug panel is open and the wallet holds 0
+    When I set fame to 30
+    Then the fame bar shows 30
+    And the wallet store holds 30
+
+  Scenario: Top up fame
+    Given the debug panel is open and the wallet holds 5
+    When I top up by 10
+    Then the fame bar shows 15
+    And the wallet store holds 15
+```
+
+---
+
 ## F-04.02 — Visiting dolls
 
 Visitors arrive, go to what they like, react, and leave.
@@ -62,9 +113,11 @@ Visitors arrive, go to what they like, react, and leave.
 | **I want** | a visiting doll to come to my front door |
 | **So that** | my house has guests to welcome |
 
-**Parent:** F-04.02 · **Priority:** Must · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-009
+**Parent:** F-04.02 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-009
 
 **Estimate reason:** High ambiguity (how often visitors come), timers plus spawning plus data, low novelty, medium feel because it must not feel like a timer; timers are unit-testable.
+
+**Note:** Moved to Ready because it is a prerequisite of in-scope gray box stories. The estimate stays 3 and was already inside the locked 96-run baseline; it is frozen in TRACKING.md. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
 #### Open questions
 
@@ -245,6 +298,8 @@ Feature: DH-024 A happy visit earns fame
 | **So that** | I never feel I did something wrong |
 
 **Parent:** F-04.03 · **Priority:** Should · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-024
+
+Deferred: after Gray box prototype done. Emotional polish, better with hi-fi visitor art. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
 **Estimate reason:** Low ambiguity, a small variation on DH-024, low novelty, low feel, checkable by unit test.
 

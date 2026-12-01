@@ -330,3 +330,52 @@ Done when npm test and npm run smoke pass locally and in CI and the PR is open (
 ```
 
 ---
+
+## F-01.05 - Room backgrounds
+
+High-fidelity wall and background art for each room. This is house look-and-feel, separate from doll and clothing art (DH-040).
+
+### DH-042 - Swap room background art
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to choose a wall and background look for a room |
+| **So that** | that room matches the story I am playing |
+
+**Parent:** F-01.05 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-002
+
+Deferred: after Gray box prototype done. This is the other half of the DH-040 split: high-fidelity wall and background art only. Doll and clothing art stays on DH-040. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+
+**Estimate reason:** Unestimated. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone.
+
+**Note:** Each room can have 3 or 4 styles. The Living room is the example. The child chooses one style for that room. Grey-box furniture stays on top of the new background. All high-fidelity art and look-and-feel work waits until after the Gray box prototype done milestone, then gets planned as its own phase.
+
+#### Open questions
+
+- [ ] Does the chosen background need to be in the save, and is 3 or 4 the count for every room? Default if unanswered: 3 or 4 styles per room in data, and the choice lasts for the session until a later save story covers it. The estimate stays TBD until Andrew sets it.
+
+```gherkin
+Feature: DH-042 Swap room background art
+
+  Scenario: Styles for the Living room
+    Given the Living room is on screen
+    When I open its background choices
+    Then I see 3 or 4 high-fidelity wall and background styles for that room
+    And each choice is at least 64 CSS px
+
+  Scenario: Choose a look
+    Given the Living room background choices are open
+    When I tap a style
+    Then that room's walls and background change to the style I tapped
+    And the furniture stays where it is
+
+  Scenario: Another room keeps its own look
+    Given I have chosen a Living room style
+    And another room has its own styles in data
+    When I choose a style in that other room
+    Then only that room changes
+    And the Living room keeps the style I already picked
+```
+
+---
