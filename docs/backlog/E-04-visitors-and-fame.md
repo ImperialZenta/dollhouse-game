@@ -16,25 +16,28 @@ A visible fame total, plus a dev-only way to set it for tests.
 | **I want** | to see how famous my house is |
 | **So that** | I know how close I am to something new |
 
-**Parent:** F-04.01 · **Priority:** Must · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-002
+**Parent:** F-04.01 · **Priority:** Must · **State:** Done · **Estimate:** 2 · **Depends on:** DH-002
 
 **Estimate reason:** Low ambiguity, one HUD element plus a small JSON config, low novelty, no feel, the value and the file are checkable.
 
-**Note:** This story creates src/data/fame.json with defaults from FD-03: likedPieceFame 5, quietVisitFame 1, readingNookCost 30. Later fame stories read from this file.
+**Note:** This story creates src/data/fame.json with defaults from FD-03: likedPieceFame 5, quietVisitFame 1, readingNookCost 30. Later fame stories read from this file. The fame display and the Furniture button sit in a slim side menu so they do not block the house (Reported by Andrew Rose in Grok Bot chat, Nov 30, 2026, 8:58 PM PT). The side menu is a reusable HUD container for later buttons (visitors, shop). The dev-only three-second hold stays on the fame display and overlaps DH-041 (Dev-only fame editor), which may shrink. Playtest (30 November 2026, America/Vancouver): on the Android tablet a slim left side menu shows the fame star and number plus the Furniture button; the house view is clear; Furniture opens and closes the tray; the dev-only 3-second hold adds 10 fame and reload resets to 0. Reported by Andrew Rose in Grok Bot chat, Nov 30, 2026, 9:21 PM PT.
 
 #### Open questions
 
-- [ ] Is a hidden, dev-build-only long-press on the fame bar (three seconds adds 10 fame) acceptable as a test helper? It is absent from the production build. Default if unanswered: yes, include it on dev builds only.
+- [ ] Is a hidden, dev-build-only long-press on the fame display (three seconds adds 10 fame) acceptable as a test helper? It is absent from the production build. Default if unanswered: yes, include it on dev builds only.
 
 ```gherkin
 Feature: DH-019 See my fame
 
-  Scenario: The fame bar
+  Scenario: The fame display
     Given the house is on screen
-    When I look at the top of the screen
-    Then a fame bar with a star and the number 0 is visible
-    And it stays in place when I scroll or zoom
-    And it is at least 48 CSS px tall and does not cover other buttons
+    When I look at the side menu
+    Then a fame display with a star and the number 0 is visible
+    And the Furniture button is in that same menu
+    And the display stays in place when I scroll or zoom
+    And the display is at least 48 CSS px tall
+    And the menu does not cover the lock button
+    And the fame display is not across the top of the house
 
   Scenario: Fame config
     Given a fresh project after this story
@@ -44,7 +47,7 @@ Feature: DH-019 See my fame
 
   Scenario: Test helper
     Given I am on a dev build
-    When I long-press the fame bar for three seconds
+    When I long-press the fame display for three seconds
     Then 10 fame is added and the number updates
 ```
 
