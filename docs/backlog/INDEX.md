@@ -4,15 +4,15 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, and that is not blocked by a pending Foundational decision (FD-05 does not block).
 
-Draft: 7 · Ready: 19 · In Progress: 0 · Testing: 1 · Done: 13 · Estimated runs: 96
+Draft: 7 · Ready: 19 · In Progress: 0 · Testing: 0 · Done: 14 · Estimated runs: 96
 
-Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037). Tranche 2 holds 9 runs unfunded (DH-038, DH-039, DH-040).
+Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 holds 9 runs unfunded (DH-038, DH-039, DH-040) and stays Draft until Andrew's value review of tranche 1.
 
 Running total (DH-001 to DH-010 and DH-034): 34 runs estimated, 11 actual, $64.23 list, 175 minutes of Andrew's time.
 
-Added stories (DH-035 and DH-036, wardrobe tranche 1, outside that baseline): 8 runs estimated, 3 actual, $12.11 list, 15 minutes of Andrew's time.
+Added stories (DH-035, DH-036 and DH-037, wardrobe tranche 1, outside that baseline): 13 runs estimated, 4 actual, $17.28 list, 25 minutes of Andrew's time.
 
-Combined (baseline plus added stories): 42 runs estimated, 14 actual, $76.34 list, 190 minutes of Andrew's time.
+Combined (baseline plus added stories): 47 runs estimated, 15 actual, $81.51 list, 200 minutes of Andrew's time.
 
 ## Foundational decisions
 
@@ -103,12 +103,12 @@ Give the child a doll of their own who walks wherever they tap.
 | **F-02.04** | **Doll wardrobe** | E-02 | | | 22 | |
 | DH-035 | Layered doll slots | F-02.04 | Should | Done | 5 | DH-010, DH-009 |
 | DH-036 | Collection grid per slot | F-02.04 | Should | Done | 3 | DH-035 |
-| DH-037 | Dye channels per piece | F-02.04 | Should | Testing | 5 | DH-036 |
+| DH-037 | Dye channels per piece | F-02.04 | Should | Done | 5 | DH-036 |
 | DH-038 | Save my look | F-02.04 | Should | Draft | 3 | DH-028, DH-037 |
 | DH-039 | Outfit tabs and randomize | F-02.04 | Could | Draft | 3 | DH-038 |
 | DH-040 | Real art after layers are frozen | F-02.04 | Could | Draft | 3 | DH-035, DH-037, DH-038 |
 
-F-02.04 is a change-controlled addition. Its 22 runs are not part of the locked 96-run baseline. Tranche 1 (DH-035, DH-036, DH-037) is 13 funded runs. Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, approved and not funded.
+F-02.04 is a change-controlled addition. Its 22 runs are not part of the locked 96-run baseline. Tranche 1 (DH-035, DH-036, DH-037) is 13 funded runs and is complete: 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, approved and not funded, and stays Draft until Andrew's value review of tranche 1.
 
 ## E-03 — Furnishing the Home ([file](E-03-furnishing-the-home.md))
 

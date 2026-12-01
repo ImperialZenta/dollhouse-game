@@ -187,7 +187,7 @@ Feature: DH-010 Design my doll
 
 A kid-scaled wardrobe: separate slots, a collection grid, dyes, a saved look, and later a place for real art.
 
-Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) is funded now. Tranche 2 (DH-038, DH-039, DH-040) is approved and not funded, and is released only after Andrew reviews the value delivered by Tranche 1.
+Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) was funded from banked runs and is complete (30 November 2026): 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) is approved and not funded, and stays Draft until Andrew reviews the value delivered by Tranche 1.
 
 ### DH-035 - Layered doll slots
 
@@ -293,13 +293,13 @@ Feature: DH-036 Collection grid per slot
 | **I want** | to recolour parts of a piece I picked |
 | **So that** | two dolls can wear the same dress in different colours |
 
-**Parent:** F-02.04 · **Priority:** Should · **State:** Testing · **Estimate:** 5 · **Depends on:** DH-036
+**Parent:** F-02.04 · **Priority:** Should · **State:** Done · **Estimate:** 5 · **Depends on:** DH-036
 
 **Funding:** Tranche 1 (funded Nov 29, 2026)
 
 **Estimate reason:** Medium ambiguity (how many channels, and how a child picks them), touches paint, piece data and the maker, new to this codebase (regions, not a flat tint like DH-015), feel-heavy, hard to check automatically.
 
-**Note:** This is not a second copy of DH-015. Each wardrobe piece has one or two named dye areas in data. The single dress-colour row in DH-010 moves into this. Skin stays a separate colour row, not a dye channel.
+**Note:** This is not a second copy of DH-015. Each wardrobe piece has one or two named dye areas in data. The single dress-colour row in DH-010 moves into this. Skin stays a separate colour row, not a dye channel. Playtest (30 November 2026, America/Vancouver): on the Android tablet each dye swatch recoloured only its area; dye stayed on a piece when switching to another dress and back, and when switching to Shoes and back; the Living room doll wore the same pieces and colours as the preview. Reported by Andrew Rose in Grok Bot chat, Nov 30, 2026, 5:37 PM PT.
 
 #### Open questions
 
