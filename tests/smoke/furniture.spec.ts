@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { drag } from './touch'
+import { drag, dragTo } from './touch'
 import { finishDollMaker } from './finishDollMaker'
 import { tapToPlay } from './tapToPlay'
 
@@ -239,7 +239,7 @@ test('drag furniture onto a free floor, bounce off a bad spot, and leave the cam
   const chairTarget = await project(page, chairSpot.x, chairSpot.y)
   const cdp = await page.context().newCDPSession(page)
 
-  await drag(page, cdp, await cardCenter(page, 'chair'), chairTarget, 420, async () => {
+  await dragTo(cdp, await cardCenter(page, 'chair'), chairTarget, async () => {
     const ghost = page.locator('.furniture-ghost')
     await expect(ghost).toHaveCount(1)
     await expect(ghost).toHaveAttribute('data-fit', 'yes')
@@ -267,14 +267,14 @@ test('drag furniture onto a free floor, bounce off a bad spot, and leave the cam
   await page.screenshot({ path: 'artifacts/smoke/furniture-placed.png' })
 
   const lampTarget = await project(page, lampSpot.x, lampSpot.y)
-  await drag(page, cdp, await cardCenter(page, 'lamp'), lampTarget, 420)
+  await dragTo(cdp, await cardCenter(page, 'lamp'), lampTarget)
   const both = await readPieces(page)
   expect(both.map((piece) => piece.itemId).sort()).toEqual(['chair', 'lamp'])
   expect(both.every((piece) => piece.roomId === 'bedroom')).toBe(true)
   await expect(tray).toBeVisible()
 
   let sawReturn: Promise<unknown> | null = null
-  await drag(page, cdp, await cardCenter(page, 'chair'), chairTarget, 420, async () => {
+  await dragTo(cdp, await cardCenter(page, 'chair'), chairTarget, async () => {
     sawReturn = page.waitForFunction(() => document.querySelector('.furniture-ghost[data-returning="true"]'))
     await expect(page.locator('.furniture-ghost')).toHaveAttribute('data-fit', 'no')
   })
@@ -284,7 +284,7 @@ test('drag furniture onto a free floor, bounce off a bad spot, and leave the cam
   await expect(page.locator('[role="alert"], .furniture-error')).toHaveCount(0)
 
   const roof = await project(page, bedroom.x + bedroom.width / 2, bedroom.y - 36)
-  await drag(page, cdp, await cardCenter(page, 'bed'), roof, 420, async () => {
+  await dragTo(cdp, await cardCenter(page, 'bed'), roof, async () => {
     await expect(page.locator('.furniture-ghost')).toHaveAttribute('data-fit', 'no')
     expectCameraStill(await readCamera(page), before)
   })
@@ -293,14 +293,14 @@ test('drag furniture onto a free floor, bounce off a bad spot, and leave the cam
 
   const locked = openFloor(nook, 0.5)
   const lockedTarget = await project(page, locked.x, locked.y)
-  await drag(page, cdp, await cardCenter(page, 'table'), lockedTarget, 420, async () => {
+  await dragTo(cdp, await cardCenter(page, 'table'), lockedTarget, async () => {
     await expect(page.locator('.furniture-ghost')).toHaveAttribute('data-fit', 'no')
   })
   await page.waitForFunction(() => document.querySelector('.furniture-ghost') === null)
   expect(await readPieces(page)).toHaveLength(2)
   await expect(page.locator('[role="alert"], .furniture-error')).toHaveCount(0)
 
-  await drag(page, cdp, await cardCenter(page, 'sofa'), { x: 1264, y: 28 }, 420, async () => {
+  await dragTo(cdp, await cardCenter(page, 'sofa'), { x: 1264, y: 28 }, async () => {
     expectCameraStill(await readCamera(page), before)
   })
   expectCameraStill(await settled(page), before)
