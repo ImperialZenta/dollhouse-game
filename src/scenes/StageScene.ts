@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import roomsJson from '../data/rooms.json'
 import dollJson from '../data/doll.json'
+import itemsJson from '../data/items.json'
 import { placeDoll, type DollSnapshot } from '../doll/doll'
 import { copyLook, type DollLook } from '../doll/looks'
 import type { LayerPoint } from '../doll/layers'
@@ -54,6 +55,8 @@ import {
 } from '../house/zoom'
 import { isUpright } from '../stage/sideways'
 import { addFame, createWallet, type FameWallet } from '../fame/fame'
+import { parseItems, type FurnitureItem } from '../furniture/items'
+import { placementSpot, type FloorRoom, type OccupiedSpan, type PlacementSpot } from '../furniture/place'
 
 const FRAME_COLOUR = 0x6e5340
 const ROOF_COLOUR = 0x7d5a40
@@ -111,6 +114,32 @@ interface WalkPlan {
   facing: Facing
 }
 
+interface StandingPiece {
+  id: string
+  itemId: string
+  roomId: string
+  /** Left edge, in the same units as the room size, from the room's left. */
+  leftUnits: number
+}
+
+export interface StandingReadout {
+  id: string
+  itemId: string
+  roomId: string
+  x: number
+  y: number
+  width: number
+  height: number
+  floorY: number
+  colour: string
+}
+
+export interface PlacementPreview {
+  fits: boolean
+  width: number
+  height: number
+}
+
 export class StageScene extends Phaser.Scene {
   private placement: HousePlacement | null = null
   private boundsX: ScrollBounds | null = null
@@ -140,6 +169,10 @@ export class StageScene extends Phaser.Scene {
   private dollLook: DollLook | null = null
   private wallet: FameWallet = createWallet()
   private fameView: ((fame: number) => void) | null = null
+  private cameraHeld = false
+  private catalog: ReadonlyMap<string, FurnitureItem> | null = null
+  private standing: StandingPiece[] = []
+  private nextStanding = 1
 
   private heldView: { scrollX: number; scrollY: number; zoom: number } | null = null
 
@@ -269,6 +302,10 @@ export class StageScene extends Phaser.Scene {
   }
 
   private onPointerDown = (pointer: Phaser.Input.Pointer): void => {
+    if (this.cameraHeld) {
+      return
+    }
+
     if (!this.boundsX || !this.boundsY || pointer.button !== 0) {
       return
     }
@@ -311,6 +348,10 @@ export class StageScene extends Phaser.Scene {
   }
 
   private onPointerMove = (pointer: Phaser.Input.Pointer): void => {
+    if (this.cameraHeld) {
+      return
+    }
+
     if (this.heldRoomId) {
       return
     }
@@ -362,6 +403,10 @@ export class StageScene extends Phaser.Scene {
   }
 
   private onPointerUp = (pointer: Phaser.Input.Pointer): void => {
+    if (this.cameraHeld) {
+      return
+    }
+
     if (this.buttonPress && pointer.id === this.buttonPress.id) {
       const press = this.buttonPress
       this.buttonPress = null
@@ -597,6 +642,7 @@ export class StageScene extends Phaser.Scene {
         this.drawStair(stair)
       }
       this.walkPlan = null
+      this.paintAllStanding()
       const stand = this.standDoll(placement, doll.stand)
       this.playerDoll = createPlayerDoll(this, stand, worn, this.dollPlace?.facing ?? 1)
       if (frame) {
@@ -1080,6 +1126,216 @@ export class StageScene extends Phaser.Scene {
     return { fame: this.wallet.fame, x: box.x, y: box.y, width: box.width, height: box.height }
   }
 
+  /**
+   * While a piece is on the finger, scrolling and pinching stay still.
+   * The tray calls this. Placed pieces are not saved (DH-028).
+   */
+  holdCamera(held: boolean): void {
+    this.cameraHeld = held
+    if (held) {
+      this.stopGestures()
+      this.glide = null
+    }
+  }
+
+  /** Ghost size and whether the floor under the finger can take this piece. */
+  previewPlacement(itemId: string, clientX: number, clientY: number, blocked: boolean): PlacementPreview | null {
+    const measured = this.measurePiece(itemId, clientX, clientY, blocked)
+    if (!measured) {
+      return null
+    }
+    return { fits: measured.spot.fits, width: measured.screenWidth, height: measured.screenHeight }
+  }
+
+  /** Stand the piece on the floor when the spot fits. Another copy can follow. */
+  dropPlacement(itemId: string, clientX: number, clientY: number, blocked: boolean): boolean {
+    const measured = this.measurePiece(itemId, clientX, clientY, blocked)
+    if (!measured || !measured.spot.fits || !measured.spot.roomId || !measured.room) {
+      return false
+    }
+
+    const scale = unitScale(measured.room.rect.width, measured.room.room.size.width)
+    this.standing.push({
+      id: `standing-${this.nextStanding}`,
+      itemId,
+      roomId: measured.spot.roomId,
+      leftUnits: (measured.spot.left - measured.room.rect.x) / scale,
+    })
+    this.nextStanding += 1
+    this.paintAllStanding()
+    this.routeCameras()
+    return true
+  }
+
+  /** World position under a client pixel. The dev stage hook uses this. */
+  project(worldX: number, worldY: number): { x: number; y: number } | null {
+    const canvas = this.game.canvas
+    const box = canvas.getBoundingClientRect()
+    if (!(box.width > 0) || !(box.height > 0) || !this.placement) {
+      return null
+    }
+    const zoom = this.cameras.main.zoom || 1
+    const screenX = (worldX - this.cameras.main.scrollX - this.scale.width / 2) * zoom + this.scale.width / 2
+    const screenY = (worldY - this.cameras.main.scrollY - this.scale.height / 2) * zoom + this.scale.height / 2
+    return {
+      x: box.left + (screenX / this.scale.width) * box.width,
+      y: box.top + (screenY / this.scale.height) * box.height,
+    }
+  }
+
+  /** Read-only placed pieces for the dev stage hook. Gameplay does not call this. */
+  readPieces(): StandingReadout[] {
+    const placement = this.placement
+    if (!placement) {
+      return []
+    }
+    const readouts: StandingReadout[] = []
+    for (const piece of this.standing) {
+      const painted = this.pieceRect(piece, placement)
+      if (!painted) {
+        continue
+      }
+      readouts.push({
+        id: piece.id,
+        itemId: piece.itemId,
+        roomId: piece.roomId,
+        x: painted.left,
+        y: painted.top,
+        width: painted.width,
+        height: painted.height,
+        floorY: painted.floorY,
+        colour: painted.colour,
+      })
+    }
+    return readouts
+  }
+
+  private measurePiece(
+    itemId: string,
+    clientX: number,
+    clientY: number,
+    blocked: boolean,
+  ): { spot: PlacementSpot; screenWidth: number; screenHeight: number; room: HousePlacement['rooms'][number] | null } | null {
+    const placement = this.placement
+    const item = this.items().get(itemId)
+    if (!placement || !item) {
+      return null
+    }
+
+    const scale = unitScale(placement.rooms[0]?.rect.width ?? 0, placement.rooms[0]?.room.size.width ?? 0)
+    const zoom = this.cameras.main.zoom || 1
+    const worldWidth = item.size.width * scale
+    const worldHeight = item.size.height * scale
+    const screenWidth = Math.max(1, worldWidth * zoom)
+    const screenHeight = Math.max(1, worldHeight * zoom)
+    const world = this.clientToWorld(clientX, clientY)
+    if (!world || blocked) {
+      return {
+        spot: { fits: false, roomId: null, left: world ? world.x - worldWidth / 2 : 0, floorY: world?.y ?? 0 },
+        screenWidth,
+        screenHeight,
+        room: null,
+      }
+    }
+
+    const spot = placementSpot(floorRooms(placement), this.occupiedSpans(placement, scale), worldWidth, world.x, world.y)
+    const room = placement.rooms.find((placed) => placed.room.id === spot.roomId) ?? null
+    return { spot, screenWidth, screenHeight, room }
+  }
+
+  private occupiedSpans(placement: HousePlacement, scale: number): OccupiedSpan[] {
+    const spans: OccupiedSpan[] = []
+    for (const piece of this.standing) {
+      const item = this.items().get(piece.itemId)
+      const room = placement.rooms.find((placed) => placed.room.id === piece.roomId)
+      if (!item || !room) {
+        continue
+      }
+      spans.push({
+        roomId: piece.roomId,
+        left: room.rect.x + piece.leftUnits * scale,
+        width: item.size.width * scale,
+      })
+    }
+    return spans
+  }
+
+  private clientToWorld(clientX: number, clientY: number): { x: number; y: number } | null {
+    const box = this.game.canvas.getBoundingClientRect()
+    if (!(box.width > 0) || !(box.height > 0)) {
+      return null
+    }
+    const screenX = ((clientX - box.left) / box.width) * this.scale.width
+    const screenY = ((clientY - box.top) / box.height) * this.scale.height
+    const zoom = this.cameras.main.zoom || 1
+    return {
+      x: worldUnderScreen(this.cameras.main.scrollX, screenX, this.scale.width, zoom),
+      y: worldUnderScreen(this.cameras.main.scrollY, screenY, this.scale.height, zoom),
+    }
+  }
+
+  private items(): ReadonlyMap<string, FurnitureItem> {
+    if (!this.catalog) {
+      this.catalog = new Map(parseItems(itemsJson).map((item) => [item.id, item]))
+    }
+    return this.catalog
+  }
+
+  private paintAllStanding(): void {
+    const placement = this.placement
+    if (!placement) {
+      return
+    }
+    this.clearStandingGraphics()
+    for (const piece of this.standing) {
+      const painted = this.pieceRect(piece, placement)
+      if (!painted) {
+        continue
+      }
+      const block = this.add
+        .rectangle(painted.left, painted.top, painted.width, painted.height, colourToNumber(painted.colour))
+        .setOrigin(0, 0)
+        .setStrokeStyle(Math.max(3, painted.width * 0.04), 0x3f3a34)
+      block.setDepth(4)
+      block.setName(`furniture-${piece.id}`)
+    }
+  }
+
+  private clearStandingGraphics(): void {
+    const named: Phaser.GameObjects.GameObject[] = []
+    this.children.each((child) => {
+      if (child.name.startsWith('furniture-')) {
+        named.push(child)
+      }
+    })
+    for (const child of named) {
+      child.destroy()
+    }
+  }
+
+  private pieceRect(
+    piece: StandingPiece,
+    placement: HousePlacement,
+  ): { left: number; top: number; width: number; height: number; floorY: number; colour: string } | null {
+    const item = this.items().get(piece.itemId)
+    const room = placement.rooms.find((placed) => placed.room.id === piece.roomId)
+    if (!item || !room) {
+      return null
+    }
+    const scale = unitScale(room.rect.width, room.room.size.width)
+    const width = item.size.width * scale
+    const height = item.size.height * scale
+    const floorY = roomFloorLine(room.rect)
+    return {
+      left: room.rect.x + piece.leftUnits * scale,
+      top: floorY - height,
+      width,
+      height,
+      floorY,
+      colour: item.colour,
+    }
+  }
+
   /** Read-only camera snapshot for the dev stage hook. Gameplay does not call this. */
   readCamera(): { scrollX: number; scrollY: number; zoom: number; locked: boolean; gliding: boolean; paused: boolean } {
     return {
@@ -1157,6 +1413,24 @@ function fingerVelocity(samples: readonly FlickSample[], now: number, axis: 'x' 
   }
 
   return ((last[axis] - first[axis]) / (last.time - first.time)) * 1000
+}
+
+function floorRooms(placement: HousePlacement): FloorRoom[] {
+  return placement.rooms.map((placed) => ({
+    id: placed.room.id,
+    locked: placed.room.locked,
+    x: placed.rect.x,
+    y: placed.rect.y,
+    width: placed.rect.width,
+    height: placed.rect.height,
+  }))
+}
+
+function unitScale(roomWidthPx: number, roomWidthUnits: number): number {
+  if (!(roomWidthPx > 0) || !(roomWidthUnits > 0)) {
+    return 1
+  }
+  return roomWidthPx / roomWidthUnits
 }
 
 function tallestRoomHeight(placement: HousePlacement): number {

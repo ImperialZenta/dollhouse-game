@@ -49,7 +49,28 @@ const game = new Phaser.Game({
 installSidewaysPlay(game);
 const houseMenu = createSideMenu();
 const fameReadout = createFameReadout(houseMenu);
-installFurnitureTray(itemsJson, houseMenu);
+installFurnitureTray(itemsJson, houseMenu, {
+  holdCamera(held) {
+    const scene = game.scene.getScene('stage');
+    if (scene instanceof StageScene) {
+      scene.holdCamera(held);
+    }
+  },
+  preview(itemId, clientX, clientY, blocked) {
+    const scene = game.scene.getScene('stage');
+    if (!(scene instanceof StageScene)) {
+      return null;
+    }
+    return scene.previewPlacement(itemId, clientX, clientY, blocked);
+  },
+  drop(itemId, clientX, clientY, blocked) {
+    const scene = game.scene.getScene('stage');
+    if (!(scene instanceof StageScene)) {
+      return false;
+    }
+    return scene.dropPlacement(itemId, clientX, clientY, blocked);
+  },
+});
 installDollMaker((look) => {
   startSidewaysPlay();
   const scene = game.scene.getScene('stage');

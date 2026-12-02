@@ -13,7 +13,14 @@ async function dispatch(cdp: CDPSession, type: 'touchStart' | 'touchMove' | 'tou
   await cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
 }
 
-export async function drag(page: Page, cdp: CDPSession, from: Point, to: Point, durationMs: number): Promise<void> {
+export async function drag(
+  page: Page,
+  cdp: CDPSession,
+  from: Point,
+  to: Point,
+  durationMs: number,
+  beforeRelease?: () => Promise<void>,
+): Promise<void> {
   const steps = Math.max(2, Math.round(durationMs / 16))
   await dispatch(cdp, 'touchStart', [{ ...from, id: 1 }])
   for (let step = 1; step <= steps; step += 1) {
@@ -22,6 +29,9 @@ export async function drag(page: Page, cdp: CDPSession, from: Point, to: Point, 
       { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t, id: 1 },
     ])
     await page.waitForTimeout(durationMs / steps)
+  }
+  if (beforeRelease) {
+    await beforeRelease()
   }
   await dispatch(cdp, 'touchEnd', [])
 }
