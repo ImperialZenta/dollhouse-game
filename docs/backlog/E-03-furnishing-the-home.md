@@ -58,7 +58,7 @@ Feature: DH-011 Browse furniture in a tray
 | **I want** | to drag a piece of furniture from the tray into a room |
 | **So that** | I can furnish my house |
 
-**Parent:** F-03.01 · **Priority:** Must · **State:** In Progress · **Estimate:** 3 · **Depends on:** DH-011, DH-003
+**Parent:** F-03.01 · **Priority:** Must · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-011, DH-003
 
 **Estimate reason:** Medium ambiguity (what fits where), input plus placement rules, dragging an item conflicts with the camera, feel-heavy.
 
