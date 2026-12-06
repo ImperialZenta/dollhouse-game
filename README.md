@@ -4,6 +4,12 @@ A cozy landscape-tablet dollhouse for children ages 5-10. A child designs a doll
 
 <!-- TODO: add docs/screenshot.gif (landscape house + doll maker) -->
 
+## Where it's headed
+
+![Concept art of the finished pixel art dollhouse](docs/concept-art.jpg)
+
+*Concept art: the target look once the pixel art assets are built. It's not in the build yet; today's build is a gray box.*
+
 ## What this is
 
 The game started from watching a daughter play with a physical toy dollhouse, and with tablet games where she builds paper dolls and tells stories. The feeling to protect is that toy-like openness: a house that opens at the front, stacked levels, rooms to peek into, and a doll you can walk from floor to floor.
