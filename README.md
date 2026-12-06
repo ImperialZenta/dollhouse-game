@@ -1,10 +1,46 @@
-# dollhouse-game
+# Dollhouse
 
-A cozy landscape tablet dollhouse for children ages 5–10, where a child designs a house, dresses a doll, and welcomes visitors without timers, ads, or pressure.
+A cozy landscape-tablet dollhouse for children ages 5-10. A child designs a doll, explores a cutaway house, and, as the alpha grows, furnishes rooms and welcomes visitors - with no timers, ads, or pressure.
 
-This is the grey-box alpha. The screen shows a two-level cutaway house: Living room and Kitchen downstairs, Bedroom upstairs, and a dimmed locked Reading Nook beside the Bedroom. The house is wider than the screen. Drag one finger across the house and the view slides with your finger. A quick flick glides for a moment, then stops. The view stops a little past either side of the house. Pinch two fingers apart to zoom in until one room fills most of the screen, or pinch them together until the whole house fits. The view does not zoom further than either of those. A lock button in the bottom-right corner holds the room nearest the middle of the screen: the view glides until that room fills the screen, and dragging or pinching stays still until the lock is tapped again. A slim menu on the left holds a fame display, a star and 0, and a Furniture button. The fame display stays put when the house scrolls or zooms. On a dev build, holding it for three seconds adds 10 fame. A production build does not. Fame starts over on every reload until saving arrives. The Furniture button opens a tray of grey-box pieces from `src/data/items.json`. Swipe along the tray to see every piece. Tap Furniture again, or Close, to put the tray away. The house stays where it was. Room names, colours, sizes and which slot is locked come from `src/data/rooms.json`. That file also lists the one stairway, a connector in the Living room. Tap a floor spot and she walks there. Tap the other level and she walks to those stairs, climbs or descends, then walks to the spot.
+<!-- TODO: add docs/screenshot.gif (landscape house + doll maker) -->
 
-## Run it
+## What this is
+
+The game started from watching a daughter play with a physical toy dollhouse, and with tablet games where she builds paper dolls and tells stories. The feeling to protect is that toy-like openness: a house that opens at the front, stacked levels, rooms to peek into, and a doll you can walk from floor to floor.
+
+This repository is the grey-box alpha: coloured rectangles and simple shapes, played in a tablet browser, so the core loops can be tried before any production art. It is a work in progress. The first playable slice is a two-level cutaway house on a landscape tablet, a doll you design and walk around, and the beginnings of furniture and fame.
+
+## What's in the build today
+
+Play starts on a **Make your doll** screen. Choose a skin colour, then pick pieces for hair, top, dress, shoes, and an accessory from a grid, and dye named areas on the open piece. Tap **Done** to enter the house. The look is not saved yet, so a reload brings you back to this screen.
+
+The house is a two-level cutaway: Living room and Kitchen downstairs, Bedroom upstairs, and a dimmed, locked Reading Nook beside the Bedroom. Room names, colours, sizes, the locked slot, and the stairway come from `src/data/rooms.json`. The house is wider than the screen.
+
+- Drag one finger to scroll. A quick flick glides, then stops.
+- Pinch two fingers to zoom from the whole house down to one room.
+- The lock button in the bottom-right holds the room nearest the middle of the screen until you tap it again.
+- Tap a floor spot and the doll walks there. Tap the other level and she walks to the stairs in the Living room, climbs or descends, then walks to the spot.
+- A slim menu on the left shows fame (a star and 0) and a Furniture button. Fame stays put when the house scrolls or zooms. It starts over on every reload until saving arrives. On a dev build, holding the fame display for three seconds adds 10 fame. A production build does not.
+- Furniture opens a tray of grey-box pieces from `src/data/items.json` (bed, table, chair, sofa, lamp, bookshelf, stove, fridge, rug, plant, wardrobe, and desk). Swipe along the tray to see every piece. You can browse the tray; placing pieces in rooms is not in the build yet.
+
+The game is landscape only. On Android Chrome, **Done** can fill the screen and ask the browser to lock landscape, and that tap hides **Tap to play**. Turn the tablet upright and a "Please turn your tablet sideways" message covers the house; turn it sideways again and play continues from where it was. iPad Safari cannot lock orientation, so that message is what keeps play sideways. The house is never rearranged into a portrait layout.
+
+## Tech stack
+
+- [Phaser](https://phaser.io) 4.2.1, TypeScript (strict), and Vite 7
+- Web build only, for a tablet browser. Android Chrome is the primary test device; iPad Safari is also checked
+- Game content lives in JSON under `src/data/`
+- Vitest for unit tests, Playwright for touch smoke tests
+- GitHub Actions (`.github/workflows/check.yml`) runs lint, build, unit tests, and smoke tests on Node 24
+- No accounts, no analytics, no network calls for gameplay, and no personal data. Progress is meant to stay on the device once saving lands.
+
+## How it's built
+
+I'm Andrew Rose, a senior agile delivery leader and enterprise coach, not a traditional coder. I set the design, steer the work, and playtest every story on an Android tablet. AI coding agents in Cursor and Grok write the code.
+
+The working agreement is in [`AGENTS.md`](AGENTS.md). Agents take one backlog story at a time, leave the game playable after every pull request, and never mark a story Done - only I do that, after a tablet playtest. Design intent lives in [`docs/01-game-concept.md`](docs/01-game-concept.md), the alpha slice in [`docs/02-alpha-scope.md`](docs/02-alpha-scope.md), and the stack choices in [`docs/03-tech-brief.md`](docs/03-tech-brief.md). The story backlog is in [`docs/backlog/INDEX.md`](docs/backlog/INDEX.md).
+
+## Getting started
 
 Use **Node 24** (`node -v` should report 24 or newer).
 
@@ -13,9 +49,7 @@ npm install
 npm run dev -- --host
 ```
 
-The dev server prints a **Network** address, such as `http://192.168.1.20:5173`, as well as localhost. On the Android tablet, join the same Wi-Fi, open that network address in Chrome, and hold the tablet sideways. Tap the big **Tap to play** button. On Android Chrome that fills the screen, the address bar goes away, and the game asks the browser to lock landscape. Dragging one finger slides the house. Pinch two fingers to zoom in and out. Tap the lock in the bottom-right corner to hold one room still. The web page itself should not scroll, bounce, or zoom.
-
-Turn the tablet upright and the message "Please turn your tablet sideways" covers the house, with a picture of a tablet turning. The house waits behind that message. Turn it sideways again and play continues from where it was. iPad Safari cannot lock orientation, so the same message is what keeps the house sideways. The house is never rearranged into a portrait layout.
+The dev server prints a **Network** address, such as `http://192.168.1.20:5173`, as well as localhost. On the Android tablet, join the same Wi-Fi, open that network address in Chrome, and hold the tablet sideways. Design your doll and tap **Done**. Dragging one finger slides the house. Pinch two fingers to zoom. The web page itself should not scroll, bounce, or zoom.
 
 For a production-style check:
 
@@ -26,43 +60,27 @@ npm run preview -- --host
 
 `npm run lint` is a strict TypeScript check. `npm run build` runs that check, then writes the static site to `dist/`.
 
-### Troubleshooting
-
-If the tablet shows an older house, pull the latest code and install again, then start the dev server:
-
-```bash
-git pull
-npm install
-npm run dev -- --host
-```
-
-If the dev server says port 5173 is already in use, a previous Vite process is still holding it. The config sets `strictPort`, so Vite will not switch ports on its own. Find that process and stop it:
-
-```bash
-lsof -nP -iTCP:5173 -sTCP:LISTEN
-kill <pid>
-```
-
-Or leave it and start on a different port, then open the Network address that command prints:
+If the tablet shows an older house, pull the latest code, run `npm install` again, and restart the dev server. If port 5173 is already in use, the Vite config sets `strictPort`, so Vite will not switch ports on its own. Stop the process holding that port, or start on another one:
 
 ```bash
 npm run dev -- --host --port 5174
 ```
 
-## Testing
-
-`npm test` runs the Vitest unit tests for scroll, zoom, room lock, sideways play, the house layout and the furniture tray.
-
-`npm run smoke` installs Playwright's Chromium browser if it is missing, builds the production site, serves it with `vite preview`, and runs the touch tests. One taps Tap to play, then performs a drag, a flick, a pinch, a lock tap, and a drag while that room is locked. Another checks that an upright window shows the turn message, pauses the house, and hides it again when the window is sideways. Another checks that fame and Furniture sit in the side menu, that the fame display shows 0 and stays put while the house moves, and that holding it does not add fame in the production build. Screenshots from the camera test are written to `artifacts/`, which git ignores.
+### Tests
 
 ```bash
 npm test
 npm run smoke
 ```
 
-## Design docs
+`npm test` runs the Vitest unit tests. `npm run smoke` installs Playwright's Chromium browser if it is missing, builds the production site, and runs the touch tests (camera, sideways play, the doll maker, clothing layers, dyeing a piece, the standing doll, walking, stairs, the furniture tray, and fame).
 
-- [Game concept](docs/01-game-concept.md)
-- [Alpha scope](docs/02-alpha-scope.md)
-- [Tech brief](docs/03-tech-brief.md)
-- [Alpha backlog](docs/backlog/INDEX.md) and [agent guide](AGENTS.md)
+## What's next
+
+The current milestone is a complete grey-box prototype (see the backlog). Next up is placing, moving, and putting away furniture, then tinting pieces, visiting dolls who care about what's in the rooms, earning and spending fame to unlock the Reading Nook, and saving progress on the tablet.
+
+Work planned for after that prototype - high-fidelity art, a deeper wardrobe, and later systems from the concept doc - waits until the grey-box loops feel right.
+
+## Follow along
+
+I'm posting about the build at [@ATAMOPodcast](https://x.com/ATAMOPodcast).
