@@ -58,11 +58,11 @@ Feature: DH-011 Browse furniture in a tray
 | **I want** | to tap a piece and then tap the spot where it should stand |
 | **So that** | I can furnish my house |
 
-**Parent:** F-03.01 · **Priority:** Must · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-011, DH-003
+**Parent:** F-03.01 · **Priority:** Must · **State:** Done · **Estimate:** 3 · **Depends on:** DH-011, DH-003
 
 **Estimate reason:** Medium ambiguity (what fits where), input plus placement rules, dragging an item conflicts with the camera, feel-heavy.
 
-**Note:** Furniture stands on the floor and pieces cannot overlap. Moved to Ready because it is a prerequisite of in-scope gray box stories. The estimate stays 3 and was already inside the locked 96-run baseline; it is frozen in TRACKING.md. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT. Playtest (5 December 2026, America/Vancouver): Andrew chose tap to place. Tapping a piece closes the tray, and the next tap on a free floor spot stands the piece there. A bad spot does not place it. Close, or tapping that same piece again, cancels. The floor stays clear while choosing. Folded into the acceptance criteria.
+**Note:** Furniture stands on the floor and pieces cannot overlap. Moved to Ready because it is a prerequisite of in-scope gray box stories. The estimate stays 3 and was already inside the locked 96-run baseline; it is frozen in TRACKING.md. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT. Playtest (5 December 2026, America/Vancouver): Andrew chose tap to place instead of drag from the tray. Tapping a piece closes the tray, and the next tap on a free floor spot stands the piece there. A bad spot does not place it. Close, or tapping that same piece again, cancels. The floor stays clear while choosing. Folded into the acceptance criteria. Playtest result (pass) on the Android tablet: tap-to-place furniture works. His 20 minutes was that playtest. Reported by Andrew Rose in Grok Bot chat, Dec 5, 2026, 10:19 PM PT. The acceptance criteria describe tap to place. The estimate reason still names the original drag-versus-camera conflict; the frozen estimate stays 3. Later stories were not rewritten and their estimates were not changed. DH-013 still moves a placed piece by press-and-drag, which is a different gesture from tap-to-place and still makes sense. DH-014 puts a piece away by tapping it and tapping Put away, not by dragging it back to the tray, so it still makes sense; a tap on a placed piece (the pop-up) has to stay distinct from a drag (DH-013). DH-017 says dragging a bed part moves like any other piece of furniture, and it depends on DH-012, not on DH-013, so that line assumes the drag-to-move model.
 
 #### Open questions
 
