@@ -1,6 +1,7 @@
 import type Phaser from 'phaser'
 import type { DollSnapshot } from '../doll/doll'
 import type { LayerPoint } from '../doll/layers'
+import type { StandingReadout } from '../scenes/StageScene'
 
 export interface StageReadout {
   scrollX: number
@@ -38,6 +39,11 @@ interface FameReader {
   readFame: () => { fame: number; x: number; y: number; width: number; height: number } | null
 }
 
+interface PieceReader {
+  readPieces: () => StandingReadout[]
+  project: (worldX: number, worldY: number) => { x: number; y: number } | null
+}
+
 declare global {
   interface Window {
     __stage?: {
@@ -47,6 +53,8 @@ declare global {
       readRooms: () => { id: string; level: string; locked: boolean; x: number; y: number; width: number; height: number }[]
       readStairs: () => { id: string; lowerId: string; upperId: string; x: number; y: number; width: number; height: number }[]
       readFame: () => { fame: number; x: number; y: number; width: number; height: number } | null
+      readPieces: () => StandingReadout[]
+      project: (worldX: number, worldY: number) => { x: number; y: number } | null
     }
   }
 }
@@ -65,6 +73,11 @@ function isStairReader(scene: Phaser.Scene): scene is Phaser.Scene & StairReader
 
 function isFameReader(scene: Phaser.Scene): scene is Phaser.Scene & FameReader {
   return typeof (scene as Partial<FameReader>).readFame === 'function'
+}
+
+function isPieceReader(scene: Phaser.Scene): scene is Phaser.Scene & PieceReader {
+  const reader = scene as Partial<PieceReader>
+  return typeof reader.readPieces === 'function' && typeof reader.project === 'function'
 }
 
 function isDollReader(scene: Phaser.Scene): scene is Phaser.Scene & DollReader {
@@ -119,6 +132,20 @@ export function installStageProbe(game: Phaser.Game): void {
         return null
       }
       return scene.readFame()
+    },
+    readPieces: () => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isPieceReader(scene)) {
+        return []
+      }
+      return scene.readPieces()
+    },
+    project: (worldX: number, worldY: number) => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isPieceReader(scene)) {
+        return null
+      }
+      return scene.project(worldX, worldY)
     },
   }
 }
