@@ -350,6 +350,16 @@
         background: #d9d3c7;
       }
 
+      .furniture-piece[aria-pressed='true'] {
+        background: #e7d3b0;
+        box-shadow: 0 0 0 4px #3f3a34;
+      }
+
+      #furniture-button[data-placing] {
+        background: #e7d3b0;
+        box-shadow: 0 0 0 4px #2f7d32;
+      }
+
       .furniture-picture {
         width: 72px;
         height: 72px;
@@ -377,24 +387,6 @@
         margin: 0;
         align-self: center;
         font: 600 22px Georgia, "Palatino Linotype", serif;
-      }
-
-      .furniture-ghost {
-        position: fixed;
-        z-index: 3;
-        box-sizing: border-box;
-        pointer-events: none;
-        border: 3px solid #3f3a34;
-        border-radius: 4px;
-        opacity: 0.92;
-      }
-
-      .furniture-ghost[data-fit='yes'] {
-        box-shadow: 0 0 0 4px #2f7d32;
-      }
-
-      .furniture-ghost[data-fit='no'] {
-        box-shadow: 0 0 0 4px #a33b3b;
       }
 
       html.making-doll #side-menu,

@@ -5,7 +5,7 @@
  * be sent to: the open part of an unlocked room, or the floor band along the
  * bottom. A spot fits when the whole piece sits inside that room and does not
  * overlap a piece already there. Touching edges is allowed. The tray keeps
- * every card, so each drop can place another copy. Nothing here is saved.
+ * every card, so each placement can put down another copy. Nothing here is saved.
  */
 import { roomBackDepth, roomFloorDepth, roomSideWidth } from '../house/layout'
 
@@ -30,14 +30,6 @@ export interface PlacementSpot {
   /** Left edge in world pixels if the piece is centered on the finger. */
   left: number
   floorY: number
-}
-
-/** Soft slide back to the tray: 0 at the drop, past 1 near the end, then 1. */
-export function returnProgress(t: number): number {
-  const clamped = Math.min(1, Math.max(0, t))
-  const overshoot = 1.15
-  const cubic = overshoot + 1
-  return 1 + cubic * (clamped - 1) ** 3 + overshoot * (clamped - 1) ** 2
 }
 
 export function placementSpot(

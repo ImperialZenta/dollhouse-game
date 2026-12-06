@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { drag, dragTo } from './touch'
+import { drag, tap } from './touch'
 import { finishDollMaker } from './finishDollMaker'
 import { tapToPlay } from './tapToPlay'
 
@@ -194,14 +194,6 @@ function openFloor(room: RoomBox, along: number): { x: number; y: number } {
   }
 }
 
-async function cardCenter(page: Page, itemId: string): Promise<{ x: number; y: number }> {
-  const box = await page.locator(`.furniture-piece[data-item="${itemId}"]`).boundingBox()
-  if (!box) {
-    throw new Error(`the ${itemId} card has no box`)
-  }
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-}
-
 function expectCameraStill(now: Camera, before: Camera): void {
   expect(now.scrollX).toBeCloseTo(before.scrollX, 0)
   expect(now.scrollY).toBeCloseTo(before.scrollY, 0)
@@ -209,7 +201,7 @@ function expectCameraStill(now: Camera, before: Camera): void {
   expect(now.gliding).toBe(false)
 }
 
-test('drag furniture onto a free floor, bounce off a bad spot, and leave the camera still', async ({ page }) => {
+test('tap a piece, then tap a free floor spot, and ignore a bad spot', async ({ page }) => {
   await mkdir('artifacts/smoke', { recursive: true })
   await page.goto('/?stageHook=1')
   await finishDollMaker(page)
@@ -219,10 +211,12 @@ test('drag furniture onto a free floor, bounce off a bad spot, and leave the cam
     return camera !== null && camera !== undefined && camera.zoom > 0
   })
   await tapToPlay(page)
-  await page.getByRole('button', { name: 'Furniture' }).tap()
+  const furniture = page.getByRole('button', { name: 'Furniture' })
+  await furniture.tap()
   const tray = page.getByRole('region', { name: 'Furniture' })
   await expect(tray).toBeVisible()
 
+  const piece = (itemId: string) => page.locator(`.furniture-piece[data-item="${itemId}"]`)
   const rooms = await page.evaluate(() => {
     const stage = (window as unknown as { __stage?: { readRooms: () => RoomBox[] } }).__stage
     return stage?.readRooms() ?? []
@@ -236,74 +230,70 @@ test('drag furniture onto a free floor, bounce off a bad spot, and leave the cam
   const before = await settled(page)
   const chairSpot = openFloor(bedroom, 0.34)
   const lampSpot = openFloor(bedroom, 0.72)
-  const chairTarget = await project(page, chairSpot.x, chairSpot.y)
   const cdp = await page.context().newCDPSession(page)
 
-  await dragTo(cdp, await cardCenter(page, 'chair'), chairTarget, async () => {
-    const ghost = page.locator('.furniture-ghost')
-    await expect(ghost).toHaveCount(1)
-    await expect(ghost).toHaveAttribute('data-fit', 'yes')
-    const shadow = await ghost.evaluate((element) => getComputedStyle(element).boxShadow)
-    expect(shadow).toContain('47, 125, 50')
-    const box = await ghost.boundingBox()
-    if (!box) {
-      throw new Error('the ghost has no box')
-    }
-    expect(Math.abs(box.x + box.width / 2 - chairTarget.x)).toBeLessThan(8)
-    expect(Math.abs(box.y + box.height / 2 - chairTarget.y)).toBeLessThan(8)
-    expectCameraStill(await readCamera(page), before)
-  })
-
+  await piece('chair').tap()
+  await expect(tray).toBeHidden()
+  await expect(furniture).toHaveAttribute('data-placing', 'chair')
   await expect(page.locator('.furniture-ghost')).toHaveCount(0)
-  await expect(tray).toBeVisible()
-  await expect(page.getByRole('list', { name: 'Furniture pieces' }).getByRole('listitem')).toHaveCount(NAMES.length)
+  expectCameraStill(await settled(page), before)
+
+  await tap(page, cdp, await project(page, chairSpot.x, chairSpot.y))
+  await expect.poll(async () => (await readPieces(page)).length).toBe(1)
   const placedChair = await readPieces(page)
-  expect(placedChair).toHaveLength(1)
   expect(placedChair[0]?.itemId).toBe('chair')
   expect(placedChair[0]?.roomId).toBe('bedroom')
   expect(placedChair[0]?.colour).toBe('#8d6a4a')
   expect((placedChair[0]?.y ?? 0) + (placedChair[0]?.height ?? 0)).toBeCloseTo(placedChair[0]?.floorY ?? -1, 0)
+  await expect(furniture).not.toHaveAttribute('data-placing')
+  await expect(tray).toBeHidden()
   expectCameraStill(await settled(page), before)
   await page.screenshot({ path: 'artifacts/smoke/furniture-placed.png' })
 
-  const lampTarget = await project(page, lampSpot.x, lampSpot.y)
-  await dragTo(cdp, await cardCenter(page, 'lamp'), lampTarget)
-  const both = await readPieces(page)
-  expect(both.map((piece) => piece.itemId).sort()).toEqual(['chair', 'lamp'])
-  expect(both.every((piece) => piece.roomId === 'bedroom')).toBe(true)
+  await furniture.tap()
   await expect(tray).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Furniture pieces' }).getByRole('listitem')).toHaveCount(NAMES.length)
+  await piece('lamp').tap()
+  await expect(tray).toBeHidden()
+  await tap(page, cdp, await project(page, lampSpot.x, lampSpot.y))
+  await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId).sort()).toEqual(['chair', 'lamp'])
+  expect((await readPieces(page)).every((item) => item.roomId === 'bedroom')).toBe(true)
 
-  let sawReturn: Promise<unknown> | null = null
-  await dragTo(cdp, await cardCenter(page, 'chair'), chairTarget, async () => {
-    sawReturn = page.waitForFunction(() => document.querySelector('.furniture-ghost[data-returning="true"]'))
-    await expect(page.locator('.furniture-ghost')).toHaveAttribute('data-fit', 'no')
-  })
-  await sawReturn
-  await page.waitForFunction(() => document.querySelector('.furniture-ghost') === null)
+  await furniture.tap()
+  await piece('chair').tap()
+  await tap(page, cdp, await project(page, chairSpot.x, chairSpot.y))
+  await expect(furniture).toHaveAttribute('data-placing', 'chair')
   expect(await readPieces(page)).toHaveLength(2)
   await expect(page.locator('[role="alert"], .furniture-error')).toHaveCount(0)
 
   const roof = await project(page, bedroom.x + bedroom.width / 2, bedroom.y - 36)
-  await dragTo(cdp, await cardCenter(page, 'bed'), roof, async () => {
-    await expect(page.locator('.furniture-ghost')).toHaveAttribute('data-fit', 'no')
-    expectCameraStill(await readCamera(page), before)
-  })
-  await page.waitForFunction(() => document.querySelector('.furniture-ghost') === null)
+  await tap(page, cdp, roof)
   expect(await readPieces(page)).toHaveLength(2)
-
   const locked = openFloor(nook, 0.5)
-  const lockedTarget = await project(page, locked.x, locked.y)
-  await dragTo(cdp, await cardCenter(page, 'table'), lockedTarget, async () => {
-    await expect(page.locator('.furniture-ghost')).toHaveAttribute('data-fit', 'no')
-  })
-  await page.waitForFunction(() => document.querySelector('.furniture-ghost') === null)
+  await tap(page, cdp, await project(page, locked.x, locked.y))
   expect(await readPieces(page)).toHaveLength(2)
+  await expect(furniture).toHaveAttribute('data-placing', 'chair')
   await expect(page.locator('[role="alert"], .furniture-error')).toHaveCount(0)
-
-  await dragTo(cdp, await cardCenter(page, 'sofa'), { x: 1264, y: 28 }, async () => {
-    expectCameraStill(await readCamera(page), before)
-  })
   expectCameraStill(await settled(page), before)
+
+  await furniture.tap()
+  await expect(tray).toBeVisible()
+  await piece('chair').tap()
+  await expect(furniture).not.toHaveAttribute('data-placing')
+  await expect(tray).toBeVisible()
+  await page.getByRole('button', { name: 'Close' }).tap()
+  await expect(tray).toBeHidden()
+  await tap(page, cdp, await project(page, lampSpot.x, lampSpot.y))
+  expect(await readPieces(page)).toHaveLength(2)
+
+  await furniture.tap()
+  await piece('table').tap()
+  await expect(furniture).toHaveAttribute('data-placing', 'table')
+  await furniture.tap()
+  await page.getByRole('button', { name: 'Close' }).tap()
+  await expect(tray).toBeHidden()
+  await expect(furniture).not.toHaveAttribute('data-placing')
+  await tap(page, cdp, await project(page, chairSpot.x, chairSpot.y))
   expect(await readPieces(page)).toHaveLength(2)
 
   await page.reload()

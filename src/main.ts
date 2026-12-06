@@ -49,32 +49,33 @@ const game = new Phaser.Game({
 installSidewaysPlay(game);
 const houseMenu = createSideMenu();
 const fameReadout = createFameReadout(houseMenu);
+
+function stageScene(): StageScene | null {
+  const scene = game.scene.getScene('stage');
+  return scene instanceof StageScene ? scene : null;
+}
+
+let onArmedPiece: ((itemId: string | null) => void) | null = null;
+
 installFurnitureTray(itemsJson, houseMenu, {
-  holdCamera(held) {
-    const scene = game.scene.getScene('stage');
-    if (scene instanceof StageScene) {
-      scene.holdCamera(held);
-    }
+  arm(itemId) {
+    stageScene()?.armPiece(itemId);
   },
-  preview(itemId, clientX, clientY, blocked) {
-    const scene = game.scene.getScene('stage');
-    if (!(scene instanceof StageScene)) {
-      return null;
-    }
-    return scene.previewPlacement(itemId, clientX, clientY, blocked);
+  clear() {
+    stageScene()?.clearPiece();
   },
-  drop(itemId, clientX, clientY, blocked) {
-    const scene = game.scene.getScene('stage');
-    if (!(scene instanceof StageScene)) {
-      return false;
-    }
-    return scene.dropPlacement(itemId, clientX, clientY, blocked);
+  watch(listener) {
+    onArmedPiece = listener;
+    stageScene()?.watchPiece(listener);
   },
 });
 installDollMaker((look) => {
   startSidewaysPlay();
-  const scene = game.scene.getScene('stage');
-  if (scene instanceof StageScene) {
+  const scene = stageScene();
+  if (scene) {
+    if (onArmedPiece) {
+      scene.watchPiece(onArmedPiece);
+    }
     scene.setFameView((fame) => fameReadout.setFame(fame));
     scene.showHouse(look);
   }

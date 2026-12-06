@@ -134,12 +134,6 @@ export interface StandingReadout {
   colour: string
 }
 
-export interface PlacementPreview {
-  fits: boolean
-  width: number
-  height: number
-}
-
 export class StageScene extends Phaser.Scene {
   private placement: HousePlacement | null = null
   private boundsX: ScrollBounds | null = null
@@ -169,7 +163,10 @@ export class StageScene extends Phaser.Scene {
   private dollLook: DollLook | null = null
   private wallet: FameWallet = createWallet()
   private fameView: ((fame: number) => void) | null = null
-  private cameraHeld = false
+  private armedItemId: string | null = null
+  private armWatcher: ((itemId: string | null) => void) | null = null
+  /** True after a new press that started while a piece was already waiting. */
+  private placeOnRelease = false
   private catalog: ReadonlyMap<string, FurnitureItem> | null = null
   private standing: StandingPiece[] = []
   private nextStanding = 1
@@ -302,12 +299,12 @@ export class StageScene extends Phaser.Scene {
   }
 
   private onPointerDown = (pointer: Phaser.Input.Pointer): void => {
-    if (this.cameraHeld) {
+    if (!this.boundsX || !this.boundsY || pointer.button !== 0) {
       return
     }
 
-    if (!this.boundsX || !this.boundsY || pointer.button !== 0) {
-      return
+    if (this.armedItemId) {
+      this.placeOnRelease = true
     }
 
     if (this.pointOnLockButton(pointer) && this.pointersDown() === 1) {
@@ -348,10 +345,6 @@ export class StageScene extends Phaser.Scene {
   }
 
   private onPointerMove = (pointer: Phaser.Input.Pointer): void => {
-    if (this.cameraHeld) {
-      return
-    }
-
     if (this.heldRoomId) {
       return
     }
@@ -403,10 +396,6 @@ export class StageScene extends Phaser.Scene {
   }
 
   private onPointerUp = (pointer: Phaser.Input.Pointer): void => {
-    if (this.cameraHeld) {
-      return
-    }
-
     if (this.buttonPress && pointer.id === this.buttonPress.id) {
       const press = this.buttonPress
       this.buttonPress = null
@@ -418,8 +407,10 @@ export class StageScene extends Phaser.Scene {
 
     if (this.heldRoomId) {
       if (this.roomPress && pointer.id === this.roomPress.id && pointerTravel(this.roomPress, pointer) <= TAP_SLOP_CSS_PX) {
-        this.highlightHeldRoom(pointer)
-        this.tryWalk(pointer)
+        if (!this.tryPlaceTap(pointer)) {
+          this.highlightHeldRoom(pointer)
+          this.tryWalk(pointer)
+        }
       }
       this.roomPress = null
       return
@@ -438,7 +429,9 @@ export class StageScene extends Phaser.Scene {
       if (!press.dragged && pointerTravel(press, pointer) <= TAP_SLOP_CSS_PX) {
         this.draggingId = null
         this.flickSamples = []
-        this.tryWalk(pointer)
+        if (!this.tryPlaceTap(pointer)) {
+          this.tryWalk(pointer)
+        }
         return
       }
     }
@@ -1126,28 +1119,63 @@ export class StageScene extends Phaser.Scene {
     return { fame: this.wallet.fame, x: box.x, y: box.y, width: box.width, height: box.height }
   }
 
+  /** The tray calls this after a piece is tapped. The next floor tap may place it. */
+  armPiece(itemId: string): void {
+    this.armedItemId = itemId
+    this.placeOnRelease = false
+    this.armWatcher?.(itemId)
+  }
+
+  /** Close, or tapping that same piece again, drops the waiting piece. */
+  clearPiece(): void {
+    if (this.armedItemId === null) {
+      return
+    }
+    this.armedItemId = null
+    this.placeOnRelease = false
+    this.armWatcher?.(null)
+  }
+
+  /** Lets the tray clear its mark when a piece lands. */
+  watchPiece(listener: (itemId: string | null) => void): void {
+    this.armWatcher = listener
+  }
+
   /**
-   * While a piece is on the finger, scrolling and pinching stay still.
-   * The tray calls this. Placed pieces are not saved (DH-028).
+   * A tap while a piece is waiting places it on a free floor spot.
+   * A bad spot places nothing and leaves the piece waiting. The doll does not walk.
+   * Returns false when no piece is waiting.
    */
-  holdCamera(held: boolean): void {
-    this.cameraHeld = held
-    if (held) {
-      this.stopGestures()
-      this.glide = null
+  private tryPlaceTap(pointer: Phaser.Input.Pointer): boolean {
+    const itemId = this.armedItemId
+    if (!itemId || this.pointerHitsHud(pointer)) {
+      return false
     }
+    // The press that chose the piece can still release over the floor once the
+    // tray has closed. That release must not place it.
+    if (!this.placeOnRelease) {
+      return true
+    }
+    const box = this.game.canvas.getBoundingClientRect()
+    const clientX = box.left + (pointer.position.x / Math.max(this.scale.width, 1)) * box.width
+    const clientY = box.top + (pointer.position.y / Math.max(this.scale.height, 1)) * box.height
+    if (this.dropPlacement(itemId, clientX, clientY, false)) {
+      this.armedItemId = null
+      this.placeOnRelease = false
+      this.armWatcher?.(null)
+    }
+    return true
   }
 
-  /** Ghost size and whether the floor under the finger can take this piece. */
-  previewPlacement(itemId: string, clientX: number, clientY: number, blocked: boolean): PlacementPreview | null {
-    const measured = this.measurePiece(itemId, clientX, clientY, blocked)
-    if (!measured) {
-      return null
+  private pointerHitsHud(pointer: Phaser.Input.Pointer): boolean {
+    const target = pointer.event?.target
+    if (!(target instanceof Element)) {
+      return false
     }
-    return { fits: measured.spot.fits, width: measured.screenWidth, height: measured.screenHeight }
+    return target.closest('#side-menu, #furniture-tray, #turn-cover, #doll-maker, #tap-to-play') !== null
   }
 
-  /** Stand the piece on the floor when the spot fits. Another copy can follow. */
+  /** Stand the piece on the floor when the spot fits. Another copy can follow. Placed pieces are not saved. */
   dropPlacement(itemId: string, clientX: number, clientY: number, blocked: boolean): boolean {
     const measured = this.measurePiece(itemId, clientX, clientY, blocked)
     if (!measured || !measured.spot.fits || !measured.spot.roomId || !measured.room) {

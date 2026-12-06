@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { placementSpot, returnProgress, type FloorRoom, type OccupiedSpan } from './place'
+import { placementSpot, type FloorRoom, type OccupiedSpan } from './place'
 
 const bedroom: FloorRoom = { id: 'bedroom', locked: false, x: 100, y: 40, width: 400, height: 200 }
 const nook: FloorRoom = { id: 'reading-nook', locked: true, x: 520, y: 40, width: 260, height: 200 }
@@ -42,15 +42,5 @@ describe('placement spot', () => {
   it('lets two pieces touch without counting that as overlap', () => {
     const taken: OccupiedSpan[] = [{ roomId: 'bedroom', left: 160, width: 80 }]
     expect(spot(280, 160, 80, taken).fits).toBe(true)
-  })
-})
-
-describe('return to the tray', () => {
-  it('starts at the drop, overshoots softly, and ends on the tray', () => {
-    expect(returnProgress(0)).toBeCloseTo(0)
-    expect(returnProgress(1)).toBeCloseTo(1)
-    expect(returnProgress(0.72)).toBeGreaterThan(1)
-    expect(returnProgress(-1)).toBeCloseTo(0)
-    expect(returnProgress(2)).toBeCloseTo(1)
   })
 })
