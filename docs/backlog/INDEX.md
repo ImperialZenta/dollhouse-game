@@ -4,21 +4,21 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, that is not blocked by a pending Foundational decision (FD-05 does not block), and that is not marked Deferred: after Gray box prototype done while that milestone is still open. A deferred story keeps its Draft or Ready state and is not taken until the milestone is reached.
 
-Draft: 6 · Ready: 20 · In Progress: 0 · Testing: 0 · Done: 16 · Estimated runs: 96
+Draft: 6 · Ready: 19 · In Progress: 0 · Testing: 0 · Done: 17 · Estimated runs: 96
 
 Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, not funded at the value review, and stays Draft. DH-041 adds 1 funded run, taking spendable banked runs from 11 to 10; reserve stays 8. DH-042 is unestimated and not counted. Story estimates in the tables sum to 119, plus DH-042 unestimated: 96 locked baseline, 22 wardrobe, 1 for DH-041.
 
-Running total (DH-001 to DH-011, DH-019 and DH-034): 39 runs estimated, 14 actual, $76.29 list, 185 minutes of Andrew's time.
+Running total (DH-001 to DH-012, DH-019 and DH-034): 42 runs estimated, 16 actual, $87.66 list, 205 minutes of Andrew's time.
 
 Added stories (DH-035, DH-036 and DH-037, wardrobe tranche 1, outside that baseline): 13 runs estimated, 4 actual, $17.28 list, 25 minutes of Andrew's time.
 
-Combined (baseline plus added stories): 52 runs estimated, 18 actual, $93.57 list, 210 minutes of Andrew's time.
+Combined (baseline plus added stories): 55 runs estimated, 20 actual, $104.94 list, 230 minutes of Andrew's time.
 
 ## Milestone: Gray box prototype done
 
 Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
-The milestone is reached when all 20 stories below are Done. Progress: 2 of 20 Done. DH-011 is the first and DH-019 is the second. All high-fidelity art and look-and-feel work waits until after this milestone, then gets planned as its own phase.
+The milestone is reached when all 20 stories below are Done. Progress: 3 of 20 Done. DH-011 is the first, DH-019 is the second and DH-012 is the third. Placement is tap to place, not drag from the tray. DH-013 still drags a placed piece to move it. DH-014 puts a piece away with a tap and a Put away button. DH-017's drag line assumes pieces move by drag. Those estimates were not changed. All high-fidelity art and look-and-feel work waits until after this milestone, then gets planned as its own phase.
 
 In scope (20 stories, 50 estimated runs):
 
@@ -175,7 +175,7 @@ Let the child arrange and recolour furniture so the house feels like theirs.
 |---|---|---|---|---|---|---|
 | **F-03.01** | **Placing furniture** | E-03 | | | 11 | |
 | DH-011 | Browse furniture in a tray | F-03.01 | Must | Done | 3 | DH-002 |
-| DH-012 | Place furniture in a room | F-03.01 | Must | Ready | 3 | DH-011, DH-003 |
+| DH-012 | Place furniture in a room | F-03.01 | Must | Done | 3 | DH-011, DH-003 |
 | DH-013 | Move a piece of furniture | F-03.01 | Must | Ready | 3 | DH-012 |
 | DH-014 | Put furniture away | F-03.01 | Must | Ready | 2 | DH-012 |
 | **F-03.02** | **Colour tint** | E-03 | | | 2 | |

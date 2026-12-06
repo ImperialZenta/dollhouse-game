@@ -55,14 +55,14 @@ Feature: DH-011 Browse furniture in a tray
 | | |
 |---|---|
 | **As a** | child |
-| **I want** | to drag a piece of furniture from the tray into a room |
+| **I want** | to tap a piece and then tap the spot where it should stand |
 | **So that** | I can furnish my house |
 
-**Parent:** F-03.01 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-011, DH-003
+**Parent:** F-03.01 · **Priority:** Must · **State:** Done · **Estimate:** 3 · **Depends on:** DH-011, DH-003
 
 **Estimate reason:** Medium ambiguity (what fits where), input plus placement rules, dragging an item conflicts with the camera, feel-heavy.
 
-**Note:** Furniture stands on the floor and pieces cannot overlap. Moved to Ready because it is a prerequisite of in-scope gray box stories. The estimate stays 3 and was already inside the locked 96-run baseline; it is frozen in TRACKING.md. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+**Note:** Furniture stands on the floor and pieces cannot overlap. Moved to Ready because it is a prerequisite of in-scope gray box stories. The estimate stays 3 and was already inside the locked 96-run baseline; it is frozen in TRACKING.md. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT. Playtest (5 December 2026, America/Vancouver): Andrew chose tap to place instead of drag from the tray. Tapping a piece closes the tray, and the next tap on a free floor spot stands the piece there. A bad spot does not place it. Close, or tapping that same piece again, cancels. The floor stays clear while choosing. Folded into the acceptance criteria. Playtest result (pass) on the Android tablet: tap-to-place furniture works. His 20 minutes was that playtest. Reported by Andrew Rose in Grok Bot chat, Dec 5, 2026, 10:19 PM PT. The acceptance criteria describe tap to place. The estimate reason still names the original drag-versus-camera conflict; the frozen estimate stays 3. Later stories were not rewritten and their estimates were not changed. DH-013 still moves a placed piece by press-and-drag, which is a different gesture from tap-to-place and still makes sense. DH-014 puts a piece away by tapping it and tapping Put away, not by dragging it back to the tray, so it still makes sense; a tap on a placed piece (the pop-up) has to stay distinct from a drag (DH-013). DH-017 says dragging a bed part moves like any other piece of furniture, and it depends on DH-012, not on DH-013, so that line assumes the drag-to-move model.
 
 #### Open questions
 
@@ -71,28 +71,33 @@ Feature: DH-011 Browse furniture in a tray
 ```gherkin
 Feature: DH-012 Place furniture in a room
 
-  Scenario: Drag from the tray
+  Scenario: Choose a piece
     Given the tray is open
-    When I drag a piece over a room
-    Then a ghost of the piece follows my finger
-    And the ghost shows whether the spot fits
+    When I tap a piece
+    Then the tray closes
+    And the floor stays clear
 
-  Scenario: Drop on a free spot
-    Given the ghost is over empty floor in a room
-    When I lift my finger
-    Then the piece stands on that room’s floor
-    And the tray stays open
+  Scenario: Tap a free spot
+    Given I have tapped a piece and the tray is closed
+    When I tap an empty floor spot in a room
+    Then the piece stands on that room's floor
+    And I can choose that piece again from the tray
 
-  Scenario: Drop on a bad spot
-    Given the ghost is over another piece or off the floor
-    When I lift my finger
-    Then the piece slides back to the tray with a soft bounce
+  Scenario: Tap a bad spot
+    Given I have tapped a piece and the tray is closed
+    When I tap a spot that is taken or off the floor
+    Then nothing is placed
     And no error message appears
 
-  Scenario: The camera stays put
-    Given I am dragging a piece
-    When I drag near the edge of the screen
-    Then the view does not scroll or zoom
+  Scenario: Cancel
+    Given I have tapped a piece and have not placed it
+    When I tap Close, or I open the tray and tap that same piece
+    Then the piece is no longer waiting for a spot
+
+  Scenario: Choosing does not move the house
+    Given the house is on screen
+    When I tap a piece and the tray closes
+    Then the view stays where it was
 ```
 
 ---
