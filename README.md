@@ -2,10 +2,6 @@
 
 A cozy landscape-tablet dollhouse for children ages 5-10. A child designs a doll, explores a cutaway house, and, as the alpha grows, furnishes rooms and welcomes visitors - with no timers, ads, or pressure.
 
-<!-- TODO: add docs/screenshot.gif (landscape house + doll maker) -->
-
-## Where it's headed
-
 ![Concept art of the finished pixel art dollhouse](docs/concept-art.jpg)
 
 *Concept art: the target look once the pixel art assets are built. It's not in the build yet; today's build is a gray box.*
