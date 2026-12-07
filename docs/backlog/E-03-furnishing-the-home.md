@@ -6,7 +6,7 @@ Back to [INDEX](INDEX.md) · [CONVENTIONS](CONVENTIONS.md)
 
 ## F-03.01 — Placing furniture
 
-Browse, place, move and put away about a dozen pieces.
+Browse, place, move, snap flush and put away about a dozen pieces.
 
 ### DH-011 — Browse furniture in a tray
 
@@ -174,6 +174,64 @@ Feature: DH-014 Put furniture away
     Given the pop-up is open
     When I tap empty space
     Then the pop-up and ring go away
+```
+
+---
+
+### DH-043 - Snap pieces flush beside each other
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | a piece I set down really close to another piece to sit flush beside it |
+| **So that** | I can arrange furniture close together without the pieces bouncing apart |
+
+**Parent:** F-03.01 · **Priority:** Should · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-013
+
+**Estimate reason:** Low ambiguity after the playtest, one placement rule on the existing drag, medium feel because the magnet must stay weak, snap and release are partly unit-testable. New estimate, not frozen from the baseline.
+
+**Note:** Playtest of moving furniture, reported by Andrew Rose, 6 December 2026, 10:54 PM PT. He likes the gravity drop. When a dragged piece gets close to another piece it bounces away, which makes it hard to set pieces beside each other. He wants a snap so pieces can sit close, flush beside each other, including along an edge, instead of bouncing. A child would get frustrated by the bounce. A drop that is not near another piece still lands on the open floor. A spot that does not fit still slides back. The same night, before this story was finished, he added: the snap must not be aggressive. Pieces act like weak magnets. If a dragged piece gets really close to another, it can snap flush with a little space between them. If the child pulls it just a little apart, the snap lets go and the piece sits apart. The child must be able to pull away once they see it is about to snap. Grey-box only. No save: until DH-028, reload starts fresh (FD-01). Depends on DH-013. DH-013 and DH-014 stay as they are. Not deferred: this is gray-box behaviour, not high-fidelity art. Estimate 2 is new. It is not a number frozen from the locked 96-run baseline. It is recorded in TRACKING.md because the story is Ready.
+
+```gherkin
+Feature: DH-043 Snap pieces flush beside each other
+
+  Scenario: Gravity drop on open floor
+    Given a table is standing on the Living room floor
+    And I am dragging a chair that is not really close to the table or to any other piece
+    When I lift my finger over open floor
+    Then the chair drops onto that floor
+    And it does not move toward the table
+
+  Scenario: Weak snap when really close
+    Given a table is standing on the Living room floor
+    And I am dragging a chair
+    When the chair gets really close to the table, including along an edge
+    Then it acts like a weak magnet and eases flush beside the table
+    And a little space stays between them
+    And it does not bounce away
+    And it does not jump across a wide gap
+
+  Scenario: Pull away as it starts to snap
+    Given the chair is really close to the table and is about to snap flush
+    When I pull the chair just a little apart
+    Then the snap lets go
+    And I can set the chair down apart from the table
+
+  Scenario: A spot that does not fit
+    Given I am dragging the chair over a spot that does not fit
+    When I lift my finger
+    Then the chair slides back to where it was
+
+  Scenario: Nothing is saved
+    Given I have set the chair flush beside the table
+    When I reload the game
+    Then that arrangement is gone
+    And the snap is not saved
+
+  Scenario: Grey-box only
+    Given the chair has snapped flush beside the table
+    When I look at the two pieces
+    Then both are still simple coloured shapes
 ```
 
 ---

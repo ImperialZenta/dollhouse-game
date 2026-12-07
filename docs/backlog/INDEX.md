@@ -4,9 +4,9 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, that is not blocked by a pending Foundational decision (FD-05 does not block), and that is not marked Deferred: after Gray box prototype done while that milestone is still open. A deferred story keeps its Draft or Ready state and is not taken until the milestone is reached.
 
-Draft: 6 · Ready: 17 · In Progress: 0 · Testing: 2 · Done: 17 · Estimated runs: 96
+Draft: 6 · Ready: 18 · In Progress: 0 · Testing: 2 · Done: 17 · Estimated runs: 96
 
-Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, not funded at the value review, and stays Draft. DH-041 adds 1 funded run, taking spendable banked runs from 11 to 10; reserve stays 8. DH-042 is unestimated and not counted. Story estimates in the tables sum to 119, plus DH-042 unestimated: 96 locked baseline, 22 wardrobe, 1 for DH-041.
+Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, not funded at the value review, and stays Draft. DH-041 adds 1 funded run, taking spendable banked runs from 11 to 10; reserve stays 8. DH-042 is unestimated and not counted. DH-043 adds 2 runs. That estimate is new (6 December 2026, America/Vancouver) and is not frozen from the 96-run baseline. This change does not take runs from the bank. TRACKING.md still has spendable 13 and reserve 8 after the DH-012 close-out. Story estimates in the tables sum to 121, plus DH-042 unestimated: 96 locked baseline, 22 wardrobe, 1 for DH-041, 2 for DH-043.
 
 Running total (DH-001 to DH-012, DH-019 and DH-034): 42 runs estimated, 16 actual, $87.66 list, 205 minutes of Andrew's time.
 
@@ -173,11 +173,12 @@ Let the child arrange and recolour furniture so the house feels like theirs.
 
 | ID | Title | Parent | Pri | State | Est | Depends on |
 |---|---|---|---|---|---|---|
-| **F-03.01** | **Placing furniture** | E-03 | | | 11 | |
+| **F-03.01** | **Placing furniture** | E-03 | | | 13 | |
 | DH-011 | Browse furniture in a tray | F-03.01 | Must | Done | 3 | DH-002 |
 | DH-012 | Place furniture in a room | F-03.01 | Must | Done | 3 | DH-011, DH-003 |
 | DH-013 | Move a piece of furniture | F-03.01 | Must | Testing | 3 | DH-012 |
 | DH-014 | Put furniture away | F-03.01 | Must | Testing | 2 | DH-012 |
+| DH-043 | Snap pieces flush beside each other | F-03.01 | Should | Ready | 2 | DH-013 |
 | **F-03.02** | **Colour tint** | E-03 | | | 2 | |
 | DH-015 | Change a piece’s colour | F-03.02 | Must | Ready | 2 | DH-014 |
 | **F-03.03** | **Free role-play** | E-03 | | | 3 | |
@@ -185,6 +186,8 @@ Let the child arrange and recolour furniture so the house feels like theirs.
 | **F-03.04** | **Take a bed apart (stretch)** | E-03 | | | 8 | |
 | DH-017 | Take the bed apart. Deferred: after Gray box prototype done | F-03.04 | Could | Draft | 5 | DH-012 |
 | DH-018 | Put the bed back together. Deferred: after Gray box prototype done | F-03.04 | Could | Draft | 3 | DH-013, DH-017 |
+
+DH-043's 2 runs are a change-controlled addition on F-03.01. The estimate is new and is not part of the locked 96-run baseline. It is not funded from banked runs in this change, and it is not part of the 20-story Gray box prototype done list. It is not deferred: gray-box behaviour, not high-fidelity art. DH-013 stays Testing with estimate 3, and DH-014 stays Testing with estimate 2.
 
 ## E-04 — Visitors and Fame ([file](E-04-visitors-and-fame.md))
 
