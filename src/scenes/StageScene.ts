@@ -393,12 +393,19 @@ export class StageScene extends Phaser.Scene {
 
     this.glide = null
     this.draggingId = null
+    const pieceId = this.pieceToGrab(pointer)
+    // The pop-up sits beside the piece. Hide it for this press so a drag
+    // is not swallowed by the Put away button. A tap shows it again on release.
+    if (pieceId && this.selectedId) {
+      this.selectedId = null
+      this.syncPutAway()
+    }
     this.dragPress = {
       id: pointer.id,
       x: pointer.position.x,
       y: pointer.position.y,
       dragged: false,
-      pieceId: this.pieceToGrab(pointer),
+      pieceId,
     }
     this.lastPointerX = pointer.position.x
     this.lastPointerY = pointer.position.y
