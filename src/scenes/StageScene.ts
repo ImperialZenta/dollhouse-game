@@ -56,6 +56,14 @@ import {
 import { isUpright } from '../stage/sideways'
 import { addFame, createWallet, type FameWallet } from '../fame/fame'
 import { parseItems, type FurnitureItem } from '../furniture/items'
+import {
+  CARRY_SLIDE_MS,
+  carryFollowFrame,
+  carrySlideFrame,
+  pieceUnderPoint,
+  type CarryFrame,
+  type PieceFootprint,
+} from '../furniture/move'
 import { placementSpot, type FloorRoom, type OccupiedSpan, type PlacementSpot } from '../furniture/place'
 
 const FRAME_COLOUR = 0x6e5340
@@ -99,6 +107,8 @@ interface ScreenPress {
   x: number
   y: number
   dragged?: boolean
+  /** Set when the press started on a placed piece and nothing is waiting to be placed. */
+  pieceId?: string
 }
 
 interface DollPlace {
@@ -132,6 +142,38 @@ export interface StandingReadout {
   height: number
   floorY: number
   colour: string
+}
+
+export interface CarryReadout {
+  pieceId: string
+  phase: 'follow' | 'settle' | 'return'
+  x: number
+  y: number
+  width: number
+  height: number
+  lift: number
+  shadow: boolean
+}
+
+interface PieceCarry {
+  pieceId: string
+  pointerId: number
+  phase: 'follow' | 'settle' | 'return'
+  width: number
+  height: number
+  colour: string
+  /** Unlifted top-left minus the finger, so the grab point stays put. */
+  offsetX: number
+  offsetY: number
+  frame: CarryFrame
+  slide: {
+    fromLeft: number
+    fromTop: number
+    fromLift: number
+    toLeft: number
+    toTop: number
+    startedAt: number
+  } | null
 }
 
 export class StageScene extends Phaser.Scene {
@@ -170,6 +212,9 @@ export class StageScene extends Phaser.Scene {
   private catalog: ReadonlyMap<string, FurnitureItem> | null = null
   private standing: StandingPiece[] = []
   private nextStanding = 1
+  private carry: PieceCarry | null = null
+  private carryBlock: Phaser.GameObjects.Rectangle | null = null
+  private carryShadow: Phaser.GameObjects.Ellipse | null = null
 
   private heldView: { scrollX: number; scrollY: number; zoom: number } | null = null
 
@@ -192,6 +237,7 @@ export class StageScene extends Phaser.Scene {
 
   update(time: number, delta: number): void {
     this.updateGlide(time)
+    this.updateCarrySlide(time)
     this.updateHighlight(time)
     this.updateWalk(delta)
     this.playerDoll?.applyIdle(time)
@@ -307,6 +353,10 @@ export class StageScene extends Phaser.Scene {
       this.placeOnRelease = true
     }
 
+    if (this.carry && this.carry.phase !== 'follow') {
+      this.finishCarryNow()
+    }
+
     if (this.pointOnLockButton(pointer) && this.pointersDown() === 1) {
       this.draggingId = null
       this.flickSamples = []
@@ -338,7 +388,13 @@ export class StageScene extends Phaser.Scene {
 
     this.glide = null
     this.draggingId = null
-    this.dragPress = { id: pointer.id, x: pointer.position.x, y: pointer.position.y, dragged: false }
+    this.dragPress = {
+      id: pointer.id,
+      x: pointer.position.x,
+      y: pointer.position.y,
+      dragged: false,
+      pieceId: this.pieceToGrab(pointer),
+    }
     this.lastPointerX = pointer.position.x
     this.lastPointerY = pointer.position.y
     this.flickSamples = [{ x: pointer.position.x, y: pointer.position.y, time: pointer.event.timeStamp }]
@@ -366,6 +422,11 @@ export class StageScene extends Phaser.Scene {
       return
     }
 
+    if (this.carry && this.carry.phase === 'follow' && pointer.id === this.carry.pointerId && pointer.isDown) {
+      this.followCarry(pointer)
+      return
+    }
+
     if (this.dragPress && pointer.id === this.dragPress.id && pointer.isDown) {
       this.flickSamples.push({ x: pointer.position.x, y: pointer.position.y, time: pointer.event.timeStamp })
       if (this.flickSamples.length > 12) {
@@ -376,6 +437,12 @@ export class StageScene extends Phaser.Scene {
           return
         }
         this.dragPress.dragged = true
+        const pieceId = this.dragPress.pieceId
+        if (pieceId && this.beginCarry(pointer, pieceId)) {
+          this.draggingId = null
+          this.flickSamples = []
+          return
+        }
         this.draggingId = pointer.id
         this.lastPointerX = this.dragPress.x
         this.lastPointerY = this.dragPress.y
@@ -420,6 +487,14 @@ export class StageScene extends Phaser.Scene {
       if (!this.pinchPointers()) {
         this.pinch = null
       }
+      return
+    }
+
+    if (this.carry && this.carry.phase === 'follow' && this.carry.pointerId === pointer.id) {
+      this.dragPress = null
+      this.draggingId = null
+      this.flickSamples = []
+      this.releaseCarry(pointer)
       return
     }
 
@@ -473,6 +548,7 @@ export class StageScene extends Phaser.Scene {
   }
 
   private beginPinch(): void {
+    this.finishCarryNow()
     this.buttonPress = null
     this.roomPress = null
     this.dragPress = null
@@ -546,6 +622,7 @@ export class StageScene extends Phaser.Scene {
 
   private stopGestures(): void {
     this.stopDragging()
+    this.finishCarryNow()
     this.pinch = null
     this.buttonPress = null
     this.roomPress = null
@@ -596,6 +673,9 @@ export class StageScene extends Phaser.Scene {
     this.tapHighlight = null
     this.lockButton = null
     this.playerDoll = null
+    this.carry = null
+    this.carryBlock = null
+    this.carryShadow = null
     this.children.removeAll(true)
 
     try {
@@ -1238,11 +1318,30 @@ export class StageScene extends Phaser.Scene {
     return readouts
   }
 
+  /** Read-only carry pose for the dev stage hook. Gameplay does not call this. */
+  readCarry(): CarryReadout | null {
+    const carry = this.carry
+    if (!carry) {
+      return null
+    }
+    return {
+      pieceId: carry.pieceId,
+      phase: carry.phase,
+      x: carry.frame.left,
+      y: carry.frame.top,
+      width: carry.width,
+      height: carry.height,
+      lift: carry.frame.lift,
+      shadow: carry.frame.shadowAlpha > 0.02 && this.carryShadow !== null,
+    }
+  }
+
   private measurePiece(
     itemId: string,
     clientX: number,
     clientY: number,
     blocked: boolean,
+    ignoreId?: string,
   ): { spot: PlacementSpot; screenWidth: number; screenHeight: number; room: HousePlacement['rooms'][number] | null } | null {
     const placement = this.placement
     const item = this.items().get(itemId)
@@ -1266,14 +1365,23 @@ export class StageScene extends Phaser.Scene {
       }
     }
 
-    const spot = placementSpot(floorRooms(placement), this.occupiedSpans(placement, scale), worldWidth, world.x, world.y)
+    const spot = placementSpot(
+      floorRooms(placement),
+      this.occupiedSpans(placement, scale, ignoreId),
+      worldWidth,
+      world.x,
+      world.y,
+    )
     const room = placement.rooms.find((placed) => placed.room.id === spot.roomId) ?? null
     return { spot, screenWidth, screenHeight, room }
   }
 
-  private occupiedSpans(placement: HousePlacement, scale: number): OccupiedSpan[] {
+  private occupiedSpans(placement: HousePlacement, scale: number, ignoreId?: string): OccupiedSpan[] {
     const spans: OccupiedSpan[] = []
     for (const piece of this.standing) {
+      if (piece.id === ignoreId) {
+        continue
+      }
       const item = this.items().get(piece.itemId)
       const room = placement.rooms.find((placed) => placed.room.id === piece.roomId)
       if (!item || !room) {
@@ -1316,6 +1424,9 @@ export class StageScene extends Phaser.Scene {
     }
     this.clearStandingGraphics()
     for (const piece of this.standing) {
+      if (piece.id === this.carry?.pieceId) {
+        continue
+      }
       const painted = this.pieceRect(piece, placement)
       if (!painted) {
         continue
@@ -1327,18 +1438,235 @@ export class StageScene extends Phaser.Scene {
       block.setDepth(4)
       block.setName(`furniture-${piece.id}`)
     }
+    this.routeCameras()
   }
 
   private clearStandingGraphics(): void {
     const named: Phaser.GameObjects.GameObject[] = []
     this.children.each((child) => {
-      if (child.name.startsWith('furniture-')) {
+      if (child.name.startsWith('furniture-') && !child.name.startsWith('furniture-carry')) {
         named.push(child)
       }
     })
     for (const child of named) {
       child.destroy()
     }
+  }
+
+  /** A placed piece can be dragged. A piece waiting to be placed stays a tap. */
+  private pieceToGrab(pointer: Phaser.Input.Pointer): string | undefined {
+    if (this.armedItemId || this.pointerHitsHud(pointer) || !this.placement) {
+      return undefined
+    }
+    const world = this.pointerWorld(pointer)
+    if (!world) {
+      return undefined
+    }
+    const footprints: PieceFootprint[] = []
+    for (const piece of this.standing) {
+      const painted = this.pieceRect(piece, this.placement)
+      if (!painted) {
+        continue
+      }
+      footprints.push({
+        id: piece.id,
+        left: painted.left,
+        top: painted.top,
+        width: painted.width,
+        height: painted.height,
+      })
+    }
+    return pieceUnderPoint(footprints, world.x, world.y, this.cameras.main.zoom || 1) ?? undefined
+  }
+
+  private beginCarry(pointer: Phaser.Input.Pointer, pieceId: string): boolean {
+    const placement = this.placement
+    const piece = this.standing.find((standing) => standing.id === pieceId)
+    const painted = piece && placement ? this.pieceRect(piece, placement) : null
+    const world = this.pointerWorld(pointer)
+    if (!piece || !painted || !world) {
+      return false
+    }
+
+    const offsetX = painted.left - world.x
+    const offsetY = painted.top - world.y
+    this.carry = {
+      pieceId,
+      pointerId: pointer.id,
+      phase: 'follow',
+      width: painted.width,
+      height: painted.height,
+      colour: painted.colour,
+      offsetX,
+      offsetY,
+      frame: carryFollowFrame(
+        painted.width,
+        painted.height,
+        world.x + offsetX,
+        world.y + offsetY,
+        this.cameras.main.zoom || 1,
+      ),
+      slide: null,
+    }
+    this.paintAllStanding()
+    this.syncCarryGraphics()
+    return true
+  }
+
+  private followCarry(pointer: Phaser.Input.Pointer): void {
+    const carry = this.carry
+    const world = this.pointerWorld(pointer)
+    if (!carry || !world) {
+      return
+    }
+    carry.frame = carryFollowFrame(
+      carry.width,
+      carry.height,
+      world.x + carry.offsetX,
+      world.y + carry.offsetY,
+      this.cameras.main.zoom || 1,
+    )
+    this.syncCarryGraphics()
+  }
+
+  private releaseCarry(pointer: Phaser.Input.Pointer): void {
+    const carry = this.carry
+    const placement = this.placement
+    const piece = carry ? this.standing.find((standing) => standing.id === carry.pieceId) : undefined
+    if (!carry || !placement || !piece) {
+      this.finishCarryNow()
+      return
+    }
+
+    const client = this.pointerClient(pointer)
+    const measured = this.measurePiece(piece.itemId, client.x, client.y, false, piece.id)
+    const from = { left: carry.frame.left, top: carry.frame.top, lift: carry.frame.lift }
+    if (measured?.spot.fits && measured.spot.roomId && measured.room) {
+      const scale = unitScale(measured.room.rect.width, measured.room.room.size.width)
+      piece.roomId = measured.spot.roomId
+      piece.leftUnits = (measured.spot.left - measured.room.rect.x) / scale
+      carry.phase = 'settle'
+    } else {
+      carry.phase = 'return'
+    }
+
+    const landed = this.pieceRect(piece, placement)
+    if (!landed) {
+      this.finishCarryNow()
+      return
+    }
+    this.paintAllStanding()
+    this.startCarrySlide(from, { left: landed.left, top: landed.top })
+  }
+
+  private startCarrySlide(from: { left: number; top: number; lift: number }, to: { left: number; top: number }): void {
+    const carry = this.carry
+    if (!carry) {
+      return
+    }
+    carry.slide = {
+      fromLeft: from.left,
+      fromTop: from.top,
+      fromLift: from.lift,
+      toLeft: to.left,
+      toTop: to.top,
+      startedAt: -1,
+    }
+    carry.frame = carrySlideFrame(
+      { left: from.left, top: from.top, lift: from.lift },
+      to,
+      carry.width,
+      carry.height,
+      0,
+    )
+    this.syncCarryGraphics()
+  }
+
+  private updateCarrySlide(time: number): void {
+    const carry = this.carry
+    const slide = carry?.slide
+    if (!carry || !slide || carry.phase === 'follow') {
+      return
+    }
+    if (slide.startedAt < 0) {
+      slide.startedAt = time
+    }
+    const t = (time - slide.startedAt) / CARRY_SLIDE_MS
+    if (t >= 1) {
+      this.finishCarryNow()
+      return
+    }
+    carry.frame = carrySlideFrame(
+      { left: slide.fromLeft, top: slide.fromTop, lift: slide.fromLift },
+      { left: slide.toLeft, top: slide.toTop },
+      carry.width,
+      carry.height,
+      t,
+    )
+    this.syncCarryGraphics()
+  }
+
+  private finishCarryNow(): void {
+    if (!this.carry && !this.carryBlock && !this.carryShadow) {
+      return
+    }
+    this.carry = null
+    this.destroyCarryGraphics()
+    this.paintAllStanding()
+  }
+
+  private syncCarryGraphics(): void {
+    this.destroyCarryGraphics()
+    const carry = this.carry
+    if (!carry) {
+      return
+    }
+    const frame = carry.frame
+    if (frame.shadowAlpha > 0.02) {
+      const shadow = this.add.ellipse(
+        frame.shadowX,
+        frame.shadowY,
+        frame.shadowWidth,
+        frame.shadowHeight,
+        0x3f3a34,
+        frame.shadowAlpha,
+      )
+      shadow.setDepth(11)
+      shadow.setName('furniture-carry-shadow')
+      this.carryShadow = shadow
+    }
+    const block = this.add
+      .rectangle(frame.left, frame.top, carry.width, carry.height, colourToNumber(carry.colour))
+      .setOrigin(0, 0)
+      .setStrokeStyle(Math.max(3, carry.width * 0.04), 0x3f3a34)
+    block.setDepth(12)
+    block.setName('furniture-carry')
+    this.carryBlock = block
+    this.routeCameras()
+  }
+
+  private destroyCarryGraphics(): void {
+    if (this.carryBlock?.scene) {
+      this.carryBlock.destroy()
+    }
+    if (this.carryShadow?.scene) {
+      this.carryShadow.destroy()
+    }
+    this.carryBlock = null
+    this.carryShadow = null
+  }
+
+  private pointerClient(pointer: Phaser.Input.Pointer): { x: number; y: number } {
+    const box = this.game.canvas.getBoundingClientRect()
+    return {
+      x: box.left + (pointer.position.x / Math.max(this.scale.width, 1)) * box.width,
+      y: box.top + (pointer.position.y / Math.max(this.scale.height, 1)) * box.height,
+    }
+  }
+
+  private pointerWorld(pointer: Phaser.Input.Pointer): { x: number; y: number } | null {
+    const client = this.pointerClient(pointer)
+    return this.clientToWorld(client.x, client.y)
   }
 
   private pieceRect(

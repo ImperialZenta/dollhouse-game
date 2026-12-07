@@ -110,7 +110,7 @@ Feature: DH-012 Place furniture in a room
 | **I want** | to pick up a piece and set it down somewhere else |
 | **So that** | I can try different arrangements |
 
-**Parent:** F-03.01 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-012
+**Parent:** F-03.01 · **Priority:** Must · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-012
 
 **Estimate reason:** Medium ambiguity (drag on a piece versus drag to scroll), input plus placement, high feel, hard to check automatically.
 

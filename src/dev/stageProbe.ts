@@ -1,7 +1,7 @@
 import type Phaser from 'phaser'
 import type { DollSnapshot } from '../doll/doll'
 import type { LayerPoint } from '../doll/layers'
-import type { StandingReadout } from '../scenes/StageScene'
+import type { CarryReadout, StandingReadout } from '../scenes/StageScene'
 
 export interface StageReadout {
   scrollX: number
@@ -41,6 +41,7 @@ interface FameReader {
 
 interface PieceReader {
   readPieces: () => StandingReadout[]
+  readCarry: () => CarryReadout | null
   project: (worldX: number, worldY: number) => { x: number; y: number } | null
 }
 
@@ -54,6 +55,7 @@ declare global {
       readStairs: () => { id: string; lowerId: string; upperId: string; x: number; y: number; width: number; height: number }[]
       readFame: () => { fame: number; x: number; y: number; width: number; height: number } | null
       readPieces: () => StandingReadout[]
+      readCarry: () => CarryReadout | null
       project: (worldX: number, worldY: number) => { x: number; y: number } | null
     }
   }
@@ -77,7 +79,7 @@ function isFameReader(scene: Phaser.Scene): scene is Phaser.Scene & FameReader {
 
 function isPieceReader(scene: Phaser.Scene): scene is Phaser.Scene & PieceReader {
   const reader = scene as Partial<PieceReader>
-  return typeof reader.readPieces === 'function' && typeof reader.project === 'function'
+  return typeof reader.readPieces === 'function' && typeof reader.readCarry === 'function' && typeof reader.project === 'function'
 }
 
 function isDollReader(scene: Phaser.Scene): scene is Phaser.Scene & DollReader {
@@ -139,6 +141,13 @@ export function installStageProbe(game: Phaser.Game): void {
         return []
       }
       return scene.readPieces()
+    },
+    readCarry: () => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isPieceReader(scene)) {
+        return null
+      }
+      return scene.readCarry()
     },
     project: (worldX: number, worldY: number) => {
       const scene = game.scene.getScene('stage')

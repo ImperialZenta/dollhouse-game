@@ -26,11 +26,7 @@ async function readCamera(page: Page): Promise<Camera> {
 }
 
 async function settled(page: Page): Promise<Camera> {
-  await page.waitForFunction(() => {
-    const stage = (window as unknown as { __stage?: { read: () => { gliding: boolean } | null } }).__stage
-    const camera = stage?.read()
-    return camera !== null && camera !== undefined && camera.gliding === false
-  })
+  await expect.poll(async () => (await readCamera(page)).gliding).toBe(false)
   return readCamera(page)
 }
 
@@ -303,5 +299,219 @@ test('tap a piece, then tap a free floor spot, and ignore a bad spot', async ({ 
     const camera = stage?.read()
     return camera !== null && camera !== undefined && camera.zoom > 0 && (stage?.readPieces?.().length ?? 0) === 0
   })
+  expect(await readPieces(page)).toEqual([])
+})
+
+interface CarryPose {
+  pieceId: string
+  phase: 'follow' | 'settle' | 'return'
+  x: number
+  y: number
+  width: number
+  height: number
+  lift: number
+  shadow: boolean
+}
+
+async function readCarry(page: Page): Promise<CarryPose | null> {
+  return page.evaluate(() => {
+    const stage = (window as unknown as { __stage?: { readCarry?: () => CarryPose | null } }).__stage
+    return stage?.readCarry?.() ?? null
+  })
+}
+
+async function readRooms(page: Page): Promise<RoomBox[]> {
+  return page.evaluate(() => {
+    const stage = (window as unknown as { __stage?: { readRooms: () => RoomBox[] } }).__stage
+    return stage?.readRooms() ?? []
+  })
+}
+
+function onScreen(point: { x: number; y: number }, view: { width: number; height: number }): boolean {
+  return point.x >= 170 && point.y >= 24 && point.x <= view.width - 24 && point.y <= view.height - 24
+}
+
+test('drag a placed piece to another spot, and slide it back from a bad one', async ({ page }) => {
+  await mkdir('artifacts/smoke', { recursive: true })
+  await page.goto('/?stageHook=1')
+  await finishDollMaker(page)
+  await expect.poll(async () => (await readCamera(page)).zoom).toBeGreaterThan(0)
+  await tapToPlay(page)
+
+  const view = page.viewportSize()
+  if (!view) {
+    throw new Error('the smoke viewport is missing')
+  }
+
+  const furniture = page.getByRole('button', { name: 'Furniture' })
+  const piece = (itemId: string) => page.locator(`.furniture-piece[data-item="${itemId}"]`)
+  const rooms = await readRooms(page)
+  const bedroom = rooms.find((room) => room.id === 'bedroom')
+  if (!bedroom) {
+    throw new Error('the bedroom is not on screen')
+  }
+
+  const cdp = await page.context().newCDPSession(page)
+  const chairWorld = openFloor(bedroom, 0.28)
+  const lampWorld = openFloor(bedroom, 0.78)
+  await furniture.tap()
+  await piece('chair').tap()
+  await tap(page, cdp, await project(page, chairWorld.x, chairWorld.y))
+  await expect.poll(async () => (await readPieces(page)).length).toBe(1)
+  await furniture.tap()
+  await piece('lamp').tap()
+  await tap(page, cdp, await project(page, lampWorld.x, lampWorld.y))
+  await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId).sort()).toEqual(['chair', 'lamp'])
+
+  const chair = () => readPieces(page).then((pieces) => pieces.find((item) => item.itemId === 'chair'))
+  const beforeMove = await chair()
+  if (!beforeMove) {
+    throw new Error('the chair is not standing')
+  }
+
+  const chairFinger = await project(page, beforeMove.x + beforeMove.width / 2, beforeMove.y + beforeMove.height / 2)
+  await tap(page, cdp, chairFinger)
+  await expect.poll(async () => readCarry(page)).toBeNull()
+  const afterTap = await chair()
+  expect(afterTap?.roomId).toBe(beforeMove.roomId)
+  expect(afterTap?.x).toBeCloseTo(beforeMove.x, 0)
+
+  const lamp = (await readPieces(page)).find((item) => item.itemId === 'lamp')
+  if (!lamp) {
+    throw new Error('the lamp is not standing')
+  }
+  let target: { x: number; y: number; roomId: string } | null = null
+  for (const room of rooms) {
+    if (room.locked) {
+      continue
+    }
+    for (const along of [0.42, 0.58, 0.5]) {
+      const world = openFloor(room, along)
+      const client = await project(page, world.x, world.y)
+      if (!onScreen(client, view)) {
+        continue
+      }
+      const overlapsLamp = Math.abs(world.x - (lamp.x + lamp.width / 2)) < lamp.width && room.id === lamp.roomId
+      const overlapsChair = Math.abs(world.x - (beforeMove.x + beforeMove.width / 2)) < beforeMove.width + 24 && room.id === beforeMove.roomId
+      if (overlapsLamp || overlapsChair) {
+        continue
+      }
+      if (!target || room.id !== beforeMove.roomId) {
+        target = { ...client, roomId: room.id }
+        if (room.id !== beforeMove.roomId) {
+          break
+        }
+      }
+    }
+    if (target && target.roomId !== beforeMove.roomId) {
+      break
+    }
+  }
+  if (!target) {
+    throw new Error('no free floor spot is on screen')
+  }
+
+  const cameraBefore = await settled(page)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...chairFinger, id: 1 }] })
+  const liftedAt = { x: chairFinger.x + 70, y: chairFinger.y }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...liftedAt, id: 1 }] })
+  await expect.poll(async () => (await readCarry(page))?.phase ?? 'down').toBe('follow')
+  const lifted = await readCarry(page)
+  if (!lifted) {
+    throw new Error('the chair did not lift')
+  }
+  expect(lifted.lift).toBeGreaterThan(0)
+  expect(lifted.shadow).toBe(true)
+  expect(lifted.y).toBeLessThan(beforeMove.y)
+  const stillHome = await chair()
+  expect(stillHome?.x).toBeCloseTo(beforeMove.x, 0)
+  expect(stillHome?.roomId).toBe(beforeMove.roomId)
+  expectCameraStill(await readCamera(page), cameraBefore)
+  await page.screenshot({ path: 'artifacts/smoke/furniture-lifted.png' })
+
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: target.x, y: target.y, id: 1 }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect.poll(async () => readCarry(page)).toBeNull()
+  const moved = await chair()
+  if (!moved) {
+    throw new Error('the chair disappeared')
+  }
+  expect(moved.roomId).toBe(target.roomId)
+  expect(Math.hypot(moved.x - beforeMove.x, moved.y - beforeMove.y)).toBeGreaterThan(20)
+  expect(moved.y + moved.height).toBeCloseTo(moved.floorY, 0)
+  expectCameraStill(await settled(page), cameraBefore)
+  await page.screenshot({ path: 'artifacts/smoke/furniture-moved.png' })
+
+  const movedFinger = await project(page, moved.x + moved.width / 2, moved.y + moved.height / 2)
+  const lampNow = (await readPieces(page)).find((item) => item.itemId === 'lamp')
+  if (!lampNow) {
+    throw new Error('the lamp disappeared')
+  }
+  const lampSpot = await project(page, lampNow.x + lampNow.width / 2, lampNow.y + lampNow.height / 2)
+  const badSpot = onScreen(lampSpot, view) ? lampSpot : { x: view.width / 2, y: 36 }
+  if (!onScreen(movedFinger, view)) {
+    throw new Error('the moved chair is off screen')
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...movedFinger, id: 1 }] })
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: movedFinger.x + 60, y: movedFinger.y, id: 1 }],
+  })
+  await expect.poll(async () => (await readCarry(page))?.phase ?? 'down').toBe('follow')
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...badSpot, id: 1 }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect.poll(async () => readCarry(page)).toBeNull()
+  const returned = await chair()
+  expect(returned?.roomId).toBe(moved.roomId)
+  expect(returned?.x).toBeCloseTo(moved.x, 0)
+  expect(returned?.y).toBeCloseTo(moved.y, 0)
+  expect((await readPieces(page)).find((item) => item.itemId === 'lamp')?.x).toBeCloseTo(lampNow.x, 0)
+  await page.screenshot({ path: 'artifacts/smoke/furniture-slid-back.png' })
+
+  const standing = await readPieces(page)
+  let emptyFrom: { x: number; y: number } | null = null
+  for (const room of rooms) {
+    if (room.locked) {
+      continue
+    }
+    for (const along of [0.15, 0.5, 0.85]) {
+      const world = openFloor(room, along)
+      const blocked = standing.some(
+        (item) => item.roomId === room.id && Math.abs(world.x - (item.x + item.width / 2)) < item.width / 2 + 36,
+      )
+      const client = await project(page, world.x, world.y)
+      if (!blocked && onScreen(client, view) && client.x - 120 >= 170) {
+        emptyFrom = client
+        break
+      }
+    }
+    if (emptyFrom) {
+      break
+    }
+  }
+  if (!emptyFrom) {
+    throw new Error('no empty floor is on screen')
+  }
+  const piecesBeforeScroll = await readPieces(page)
+  const beforeScroll = await settled(page)
+  await drag(page, cdp, emptyFrom, { x: emptyFrom.x - 120, y: emptyFrom.y }, 400)
+  const afterScroll = await settled(page)
+  expect(afterScroll.scrollX).toBeGreaterThan(beforeScroll.scrollX + 40)
+  expect(await readCarry(page)).toBeNull()
+  const piecesAfterScroll = await readPieces(page)
+  expect(piecesAfterScroll.map((item) => item.itemId).sort()).toEqual(piecesBeforeScroll.map((item) => item.itemId).sort())
+  for (const item of piecesBeforeScroll) {
+    const after = piecesAfterScroll.find((candidate) => candidate.itemId === item.itemId)
+    expect(after?.roomId).toBe(item.roomId)
+    expect(after?.x).toBeCloseTo(item.x, 0)
+  }
+
+  await page.reload()
+  await finishDollMaker(page)
+  await expect.poll(async () => {
+    const camera = await readCamera(page).catch(() => null)
+    const pieces = await readPieces(page)
+    return camera !== null && camera.zoom > 0 && pieces.length === 0
+  }).toBe(true)
   expect(await readPieces(page)).toEqual([])
 })
