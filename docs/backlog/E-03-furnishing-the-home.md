@@ -149,7 +149,7 @@ Feature: DH-013 Move a piece of furniture
 | **I want** | to put a piece back in the tray |
 | **So that** | I can tidy up or change my mind |
 
-**Parent:** F-03.01 · **Priority:** Must · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-012
+**Parent:** F-03.01 · **Priority:** Must · **State:** In Progress · **Estimate:** 2 · **Depends on:** DH-012
 
 **Estimate reason:** Low ambiguity, a small pop-up that DH-015 and DH-016 reuse, low novelty, low feel, partly automatic.
 

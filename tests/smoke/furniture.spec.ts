@@ -515,3 +515,143 @@ test('drag a placed piece to another spot, and slide it back from a bad one', as
   }).toBe(true)
   expect(await readPieces(page)).toEqual([])
 })
+
+interface ScreenBox {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+async function screenBox(page: Page, piece: StandingPiece): Promise<ScreenBox> {
+  const box = await page.evaluate(
+    ({ x, y, width, height }) => {
+      const stage = (window as unknown as {
+        __stage?: { project: (worldX: number, worldY: number) => { x: number; y: number } | null }
+      }).__stage
+      const topLeft = stage?.project(x, y)
+      const bottomRight = stage?.project(x + width, y + height)
+      if (!topLeft || !bottomRight) {
+        return null
+      }
+      return {
+        left: Math.min(topLeft.x, bottomRight.x),
+        top: Math.min(topLeft.y, bottomRight.y),
+        width: Math.abs(bottomRight.x - topLeft.x),
+        height: Math.abs(bottomRight.y - topLeft.y),
+      }
+    },
+    { x: piece.x, y: piece.y, width: piece.width, height: piece.height },
+  )
+  if (!box) {
+    throw new Error('the stage could not project that piece')
+  }
+  return box
+}
+
+test('tap a placed piece, put it away, and place it again', async ({ page }) => {
+  await mkdir('artifacts/smoke', { recursive: true })
+  await page.goto('/?stageHook=1')
+  await finishDollMaker(page)
+  await page.waitForFunction(() => {
+    const stage = (window as unknown as { __stage?: { read: () => { zoom: number } | null } }).__stage
+    const camera = stage?.read()
+    return camera !== null && camera !== undefined && camera.zoom > 0
+  })
+  await tapToPlay(page)
+
+  const furniture = page.getByRole('button', { name: 'Furniture' })
+  const tray = page.getByRole('region', { name: 'Furniture' })
+  const piece = (itemId: string) => page.locator(`.furniture-piece[data-item="${itemId}"]`)
+  const popup = page.locator('#furniture-popup')
+  const ring = page.locator('#furniture-ring')
+  const putAway = page.getByRole('button', { name: 'Put away' })
+  const rooms = await readRooms(page)
+  const bedroom = rooms.find((room) => room.id === 'bedroom')
+  if (!bedroom) {
+    throw new Error('the bedroom is not on screen')
+  }
+
+  const before = await settled(page)
+  const chairSpot = openFloor(bedroom, 0.34)
+  const lampSpot = openFloor(bedroom, 0.72)
+  const cdp = await page.context().newCDPSession(page)
+
+  await furniture.tap()
+  await piece('chair').tap()
+  await expect(tray).toBeHidden()
+  await tap(page, cdp, await project(page, chairSpot.x, chairSpot.y))
+  await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId)).toEqual(['chair'])
+
+  await furniture.tap()
+  await piece('lamp').tap()
+  await tap(page, cdp, await project(page, lampSpot.x, lampSpot.y))
+  await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId).sort()).toEqual(['chair', 'lamp'])
+  expectCameraStill(await settled(page), before)
+
+  const chair = (await readPieces(page)).find((item) => item.itemId === 'chair')
+  if (!chair) {
+    throw new Error('the chair is not standing')
+  }
+  await tap(page, cdp, await project(page, chair.x + chair.width / 2, chair.y + chair.height / 2))
+  await expect(popup).toBeVisible()
+  await expect(ring).toBeVisible()
+  await expect(putAway).toBeVisible()
+  const buttonBox = await putAway.boundingBox()
+  if (!buttonBox) {
+    throw new Error('Put away has no box')
+  }
+  expect(buttonBox.width).toBeGreaterThanOrEqual(48)
+  expect(buttonBox.height).toBeGreaterThanOrEqual(48)
+
+  const chairOnScreen = await screenBox(page, chair)
+  const ringBox = await ring.boundingBox()
+  const popupBox = await popup.boundingBox()
+  if (!ringBox || !popupBox) {
+    throw new Error('the selection chrome has no box')
+  }
+  expect(ringBox.x).toBeLessThanOrEqual(chairOnScreen.left + 1)
+  expect(ringBox.y).toBeLessThanOrEqual(chairOnScreen.top + 1)
+  expect(ringBox.x + ringBox.width).toBeGreaterThanOrEqual(chairOnScreen.left + chairOnScreen.width - 1)
+  expect(ringBox.y + ringBox.height).toBeGreaterThanOrEqual(chairOnScreen.top + chairOnScreen.height - 1)
+  const popupOnRight = popupBox.x >= chairOnScreen.left + chairOnScreen.width - 1
+  const popupOnLeft = popupBox.x + popupBox.width <= chairOnScreen.left + 1
+  expect(popupOnRight || popupOnLeft).toBe(true)
+  expectCameraStill(await settled(page), before)
+  await page.screenshot({ path: 'artifacts/smoke/furniture-selected.png' })
+
+  const roof = await project(page, bedroom.x + bedroom.width / 2, bedroom.y - 36)
+  await tap(page, cdp, roof)
+  await expect(popup).toBeHidden()
+  await expect(ring).toBeHidden()
+  expect(await readPieces(page)).toHaveLength(2)
+  expectCameraStill(await settled(page), before)
+
+  const chairAgain = (await readPieces(page)).find((item) => item.itemId === 'chair')
+  if (!chairAgain) {
+    throw new Error('the chair left before Put away')
+  }
+  await tap(page, cdp, await project(page, chairAgain.x + chairAgain.width / 2, chairAgain.y + chairAgain.height / 2))
+  await expect(putAway).toBeVisible()
+  await putAway.tap()
+  await expect(popup).toBeHidden()
+  await expect(ring).toBeHidden()
+  await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId)).toEqual(['lamp'])
+  await page.screenshot({ path: 'artifacts/smoke/furniture-put-away.png' })
+
+  await furniture.tap()
+  await expect(page.getByRole('list', { name: 'Furniture pieces' }).getByRole('listitem')).toHaveCount(NAMES.length)
+  await piece('chair').tap()
+  await tap(page, cdp, await project(page, chairSpot.x, chairSpot.y))
+  await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId).sort()).toEqual(['chair', 'lamp'])
+
+  await page.reload()
+  await finishDollMaker(page)
+  await page.waitForFunction(() => {
+    const stage = (window as unknown as { __stage?: { read: () => { zoom: number } | null; readPieces?: () => StandingPiece[] } }).__stage
+    const camera = stage?.read()
+    return camera !== null && camera !== undefined && camera.zoom > 0 && (stage?.readPieces?.().length ?? 0) === 0
+  })
+  await expect(popup).toBeHidden()
+  expect(await readPieces(page)).toEqual([])
+})

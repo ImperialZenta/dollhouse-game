@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import itemsJson from './data/items.json';
 import { installDollMaker } from './doll/maker';
 import { attachFameHold } from './fame/devHold';
+import { installPutAway } from './furniture/putAwayView';
 import { installFurnitureTray } from './furniture/trayView';
 import { createFameReadout, createSideMenu } from './hud/sideMenu';
 import { StageScene } from './scenes/StageScene';
@@ -57,6 +58,10 @@ function stageScene(): StageScene | null {
 
 let onArmedPiece: ((itemId: string | null) => void) | null = null;
 
+const putAway = installPutAway(() => {
+  stageScene()?.putSelectedAway();
+});
+
 installFurnitureTray(itemsJson, houseMenu, {
   arm(itemId) {
     stageScene()?.armPiece(itemId);
@@ -73,6 +78,7 @@ installDollMaker((look) => {
   startSidewaysPlay();
   const scene = stageScene();
   if (scene) {
+    scene.attachPutAway(putAway);
     if (onArmedPiece) {
       scene.watchPiece(onArmedPiece);
     }

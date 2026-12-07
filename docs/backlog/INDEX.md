@@ -4,7 +4,7 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, that is not blocked by a pending Foundational decision (FD-05 does not block), and that is not marked Deferred: after Gray box prototype done while that milestone is still open. A deferred story keeps its Draft or Ready state and is not taken until the milestone is reached.
 
-Draft: 6 · Ready: 18 · In Progress: 0 · Testing: 1 · Done: 17 · Estimated runs: 96
+Draft: 6 · Ready: 17 · In Progress: 1 · Testing: 1 · Done: 17 · Estimated runs: 96
 
 Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, not funded at the value review, and stays Draft. DH-041 adds 1 funded run, taking spendable banked runs from 11 to 10; reserve stays 8. DH-042 is unestimated and not counted. Story estimates in the tables sum to 119, plus DH-042 unestimated: 96 locked baseline, 22 wardrobe, 1 for DH-041.
 
@@ -177,7 +177,7 @@ Let the child arrange and recolour furniture so the house feels like theirs.
 | DH-011 | Browse furniture in a tray | F-03.01 | Must | Done | 3 | DH-002 |
 | DH-012 | Place furniture in a room | F-03.01 | Must | Done | 3 | DH-011, DH-003 |
 | DH-013 | Move a piece of furniture | F-03.01 | Must | Testing | 3 | DH-012 |
-| DH-014 | Put furniture away | F-03.01 | Must | Ready | 2 | DH-012 |
+| DH-014 | Put furniture away | F-03.01 | Must | In Progress | 2 | DH-012 |
 | **F-03.02** | **Colour tint** | E-03 | | | 2 | |
 | DH-015 | Change a piece’s colour | F-03.02 | Must | Ready | 2 | DH-014 |
 | **F-03.03** | **Free role-play** | E-03 | | | 3 | |

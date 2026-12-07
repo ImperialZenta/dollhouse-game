@@ -65,6 +65,8 @@ import {
   type PieceFootprint,
 } from '../furniture/move'
 import { placementSpot, type FloorRoom, type OccupiedSpan, type PlacementSpot } from '../furniture/place'
+import { withoutStanding, type AxisBox } from '../furniture/putAway'
+import type { PutAwayView } from '../furniture/putAwayView'
 
 const FRAME_COLOUR = 0x6e5340
 const ROOF_COLOUR = 0x7d5a40
@@ -215,6 +217,8 @@ export class StageScene extends Phaser.Scene {
   private carry: PieceCarry | null = null
   private carryBlock: Phaser.GameObjects.Rectangle | null = null
   private carryShadow: Phaser.GameObjects.Ellipse | null = null
+  private selectedId: string | null = null
+  private putAwayView: PutAwayView | null = null
 
   private heldView: { scrollX: number; scrollY: number; zoom: number } | null = null
 
@@ -241,6 +245,7 @@ export class StageScene extends Phaser.Scene {
     this.updateHighlight(time)
     this.updateWalk(delta)
     this.playerDoll?.applyIdle(time)
+    this.syncPutAway()
   }
 
   private updateGlide(time: number): void {
@@ -439,6 +444,8 @@ export class StageScene extends Phaser.Scene {
         this.dragPress.dragged = true
         const pieceId = this.dragPress.pieceId
         if (pieceId && this.beginCarry(pointer, pieceId)) {
+          this.selectedId = null
+          this.syncPutAway()
           this.draggingId = null
           this.flickSamples = []
           return
@@ -474,10 +481,7 @@ export class StageScene extends Phaser.Scene {
 
     if (this.heldRoomId) {
       if (this.roomPress && pointer.id === this.roomPress.id && pointerTravel(this.roomPress, pointer) <= TAP_SLOP_CSS_PX) {
-        if (!this.tryPlaceTap(pointer)) {
-          this.highlightHeldRoom(pointer)
-          this.tryWalk(pointer)
-        }
+        this.onHouseTap(pointer, true)
       }
       this.roomPress = null
       return
@@ -504,9 +508,7 @@ export class StageScene extends Phaser.Scene {
       if (!press.dragged && pointerTravel(press, pointer) <= TAP_SLOP_CSS_PX) {
         this.draggingId = null
         this.flickSamples = []
-        if (!this.tryPlaceTap(pointer)) {
-          this.tryWalk(pointer)
-        }
+        this.onHouseTap(pointer, false)
         return
       }
     }
@@ -1203,6 +1205,8 @@ export class StageScene extends Phaser.Scene {
   armPiece(itemId: string): void {
     this.armedItemId = itemId
     this.placeOnRelease = false
+    this.selectedId = null
+    this.syncPutAway()
     this.armWatcher?.(itemId)
   }
 
@@ -1219,6 +1223,42 @@ export class StageScene extends Phaser.Scene {
   /** Lets the tray clear its mark when a piece lands. */
   watchPiece(listener: (itemId: string | null) => void): void {
     this.armWatcher = listener
+  }
+
+  /** The put-away pop-up calls this. The piece leaves the room and can be placed again. */
+  putSelectedAway(): void {
+    if (!this.selectedId) {
+      return
+    }
+    this.standing = withoutStanding(this.standing, this.selectedId)
+    this.selectedId = null
+    this.paintAllStanding()
+    this.syncPutAway()
+    this.routeCameras()
+  }
+
+  /** The page installs the ring and the Put away pop-up. */
+  attachPutAway(view: PutAwayView): void {
+    this.putAwayView = view
+    this.syncPutAway()
+  }
+
+  /**
+   * A tap on the house, after a press that did not drag.
+   * Placing wins while a tray piece is waiting. Otherwise a tap on a standing
+   * piece selects it, and a tap on empty space clears that selection.
+   */
+  private onHouseTap(pointer: Phaser.Input.Pointer, roomIsHeld: boolean): void {
+    if (this.tryPlaceTap(pointer)) {
+      return
+    }
+    if (this.trySelectPiece(pointer)) {
+      return
+    }
+    if (roomIsHeld) {
+      this.highlightHeldRoom(pointer)
+    }
+    this.tryWalk(pointer)
   }
 
   /**
@@ -1252,7 +1292,90 @@ export class StageScene extends Phaser.Scene {
     if (!(target instanceof Element)) {
       return false
     }
-    return target.closest('#side-menu, #furniture-tray, #turn-cover, #doll-maker, #tap-to-play') !== null
+    return target.closest('#side-menu, #furniture-tray, #furniture-popup, #turn-cover, #doll-maker, #tap-to-play') !== null
+  }
+
+  /**
+   * Select a standing piece, or clear the selection on empty floor.
+   * Returns true when the tap was used, so the doll does not also walk.
+   */
+  private trySelectPiece(pointer: Phaser.Input.Pointer): boolean {
+    if (this.pointerHitsPutAway(pointer)) {
+      return true
+    }
+    if (this.pointerHitsHud(pointer)) {
+      return false
+    }
+    const hit = this.pieceAt(pointer)
+    if (hit) {
+      this.selectedId = hit
+      this.syncPutAway()
+      return true
+    }
+    if (this.selectedId) {
+      this.selectedId = null
+      this.syncPutAway()
+      return true
+    }
+    return false
+  }
+
+  private pointerHitsPutAway(pointer: Phaser.Input.Pointer): boolean {
+    const target = pointer.event?.target
+    return target instanceof Element && target.closest('#furniture-popup') !== null
+  }
+
+  private pieceAt(pointer: Phaser.Input.Pointer): string | null {
+    const placement = this.placement
+    if (!placement) {
+      return null
+    }
+    const zoom = this.cameras.main.zoom || 1
+    const world = {
+      x: worldUnderScreen(this.cameras.main.scrollX, pointer.position.x, this.scale.width, zoom),
+      y: worldUnderScreen(this.cameras.main.scrollY, pointer.position.y, this.scale.height, zoom),
+    }
+    const boxes: (AxisBox & { id: string })[] = []
+    for (const piece of this.standing) {
+      const rect = this.pieceRect(piece, placement)
+      if (!rect) {
+        continue
+      }
+      boxes.push({ id: piece.id, left: rect.left, top: rect.top, width: rect.width, height: rect.height })
+    }
+    return pieceUnderPoint(boxes, world.x, world.y, this.cameras.main.zoom || 1)
+  }
+
+  private syncPutAway(): void {
+    const view = this.putAwayView
+    if (!view) {
+      return
+    }
+    const placement = this.placement
+    const selected = this.standing.find((piece) => piece.id === this.selectedId)
+    if (!placement || !selected) {
+      if (this.selectedId) {
+        this.selectedId = null
+      }
+      view.sync(null, null)
+      return
+    }
+    const rect = this.pieceRect(selected, placement)
+    view.sync(rect ? this.worldBoxToScreen(rect) : null, selected.id)
+  }
+
+  private worldBoxToScreen(rect: { left: number; top: number; width: number; height: number }): AxisBox | null {
+    const topLeft = this.project(rect.left, rect.top)
+    const bottomRight = this.project(rect.left + rect.width, rect.top + rect.height)
+    if (!topLeft || !bottomRight) {
+      return null
+    }
+    return {
+      left: Math.min(topLeft.x, bottomRight.x),
+      top: Math.min(topLeft.y, bottomRight.y),
+      width: Math.abs(bottomRight.x - topLeft.x),
+      height: Math.abs(bottomRight.y - topLeft.y),
+    }
   }
 
   /** Stand the piece on the floor when the spot fits. Another copy can follow. Placed pieces are not saved. */
