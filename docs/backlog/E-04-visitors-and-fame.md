@@ -116,11 +116,11 @@ Visitors arrive, go to what they like, react, and leave.
 | **I want** | a visiting doll to come to my front door |
 | **So that** | my house has guests to welcome |
 
-**Parent:** F-04.02 · **Priority:** Must · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-009
+**Parent:** F-04.02 · **Priority:** Must · **State:** Done · **Estimate:** 3 · **Depends on:** DH-009
 
 **Estimate reason:** High ambiguity (how often visitors come), timers plus spawning plus data, low novelty, medium feel because it must not feel like a timer; timers are unit-testable.
 
-**Note:** Moved to Ready because it is a prerequisite of in-scope gray box stories. The estimate stays 3 and was already inside the locked 96-run baseline; it is frozen in TRACKING.md. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT. Moved to Testing on 8 December 2026 (America/Vancouver). Andrew asked to build it while DH-013, DH-014, DH-043 and DH-015 were still Testing. The open question stays open and this story uses its default: the first visitor 30 seconds after the house appears, then 60 seconds after each one leaves, one at a time, with those timings in src/data/visitors.json. She waits at the Living room front door. She does not come in or leave yet; that is DH-021 and DH-023. The frozen estimate stays 3. Testing is 5 for this pull request.
+**Note:** Moved to Ready because it is a prerequisite of in-scope gray box stories. The estimate stays 3 and was already inside the locked 96-run baseline; it is frozen in TRACKING.md. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT. Moved to Testing on 8 December 2026 (America/Vancouver). Andrew asked to build it while DH-013, DH-014, DH-043 and DH-015 were still Testing. The open question stays open and this story uses its default: the first visitor 30 seconds after the house appears, then 60 seconds after each one leaves, one at a time, with those timings in src/data/visitors.json. She waits at the Living room front door. She does not come in or leave yet; that is DH-021 and DH-023. The frozen estimate stays 3. Playtest (8 December 2026, America/Vancouver): Lila appeared after 30 seconds as expected. Playtest result (pass) on the Android tablet. His 5 minutes was that playtest. Reported in the Grok Build client, Dec 8, 2026, about 11:04 PM PT. Merged 8 December 2026, 11:24 PM PT (PR #35). The 5 minutes were recorded by follow-up PR #36, merged 11:36 PM PT. Actual runs 1, rework 0, gap -2. Estimate 3 vs actual 1 returns 2 runs.
 
 #### Open questions
 
