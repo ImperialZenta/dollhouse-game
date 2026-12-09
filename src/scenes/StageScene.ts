@@ -55,7 +55,9 @@ import {
   type ZoomLimits,
 } from '../house/zoom'
 import { isUpright } from '../stage/sideways'
-import { addFame, createWallet, type FameWallet } from '../fame/fame'
+import { createFameFloat, type FameFloat } from '../fame/floatStar'
+import { addFame, createWallet, fameConfig, type FameWallet } from '../fame/fame'
+import { COUNT_UP_MS, displayedFame, fameStarLabel, likedVisitFame } from '../fame/reward'
 import { parseItems, type FurnitureItem } from '../furniture/items'
 import {
   CARRY_SLIDE_MS,
@@ -133,6 +135,8 @@ export interface VisitorReadout {
   fadeMs: number
   /** How long she looks around when nothing matches, from visitors.json. */
   lookAroundMs: number
+  /** How long she stays at a liked piece, from visitors.json. */
+  useMs: number
   /** 1 is solid. This falls while she fades at the front door. */
   alpha: number
   bubble: {
@@ -280,6 +284,9 @@ export class StageScene extends Phaser.Scene {
   private dollLook: DollLook | null = null
   private wallet: FameWallet = createWallet()
   private fameView: ((fame: number) => void) | null = null
+  /** While set, the bar counts from `from` to `to` over about one second. */
+  private fameCount: { from: number; to: number; startedAt: number } | null = null
+  private fameFloat: FameFloat = createFameFloat()
   private armedItemId: string | null = null
   private armWatcher: ((itemId: string | null) => void) | null = null
   /** True after a new press that started while a piece was already waiting. */
@@ -342,6 +349,7 @@ export class StageScene extends Phaser.Scene {
     this.updateHighlight(time)
     this.updateWalk(delta)
     this.syncVisits(time)
+    this.stepFameReward(time)
     this.playerDoll?.applyIdle(time)
     this.visitorDoll?.applyIdle(time)
     this.syncPutAway()
@@ -441,6 +449,7 @@ export class StageScene extends Phaser.Scene {
   }
 
   private onShutdown = (): void => {
+    this.fameFloat.clear()
     this.scale.off('resize', this.onResize)
     this.input.off('pointerdown', this.onPointerDown)
     this.input.off('pointermove', this.onPointerMove)
@@ -1331,6 +1340,7 @@ export class StageScene extends Phaser.Scene {
       speechMs: VISIT_RULES.speech.speechMs,
       fadeMs: VISIT_RULES.fadeMs,
       lookAroundMs: VISIT_RULES.lookAroundMs,
+      useMs: VISIT_RULES.useMs,
       alpha: activity ? 1 - activity.fade : 1,
       bubble: this.visitorBubble
         ? {
@@ -1406,9 +1416,10 @@ export class StageScene extends Phaser.Scene {
     return labels
   }
 
-  /** The side menu calls this when a dev hold adds fame. */
+  /** The side menu calls this when a dev hold adds fame. The number shows at once. */
   grantFame(amount: number): void {
     this.wallet = addFame(this.wallet, amount)
+    this.fameCount = null
     this.publishFame()
   }
 
@@ -1419,7 +1430,59 @@ export class StageScene extends Phaser.Scene {
   }
 
   private publishFame(): void {
-    this.fameView?.(this.wallet.fame)
+    this.fameView?.(this.shownFame(this.time.now))
+  }
+
+  /** The number the child can read, mid count-up when a visit just paid. */
+  private shownFame(now: number): number {
+    if (!this.fameCount) {
+      return this.wallet.fame
+    }
+    return displayedFame(this.fameCount.from, this.fameCount.to, now - this.fameCount.startedAt, COUNT_UP_MS)
+  }
+
+  private stepFameReward(now: number): void {
+    this.fameFloat.step(now)
+    if (!this.fameCount) {
+      return
+    }
+    this.publishFame()
+    if (now - this.fameCount.startedAt >= COUNT_UP_MS) {
+      this.fameCount = null
+      this.publishFame()
+    }
+  }
+
+  /**
+   * A happy visit pays when she has left.
+   * The star rises from her, and the bar counts the new total over about one second.
+   */
+  private payHappyVisit(): void {
+    const activity = this.visitorActivity
+    const doll = this.visitorDoll?.read()
+    if (!activity || !doll) {
+      return
+    }
+    const gain = likedVisitFame(activity.usedIds.length, fameConfig.likedPieceFame)
+    if (gain <= 0) {
+      return
+    }
+    const now = this.time.now
+    const shown = this.shownFame(now)
+    this.wallet = addFame(this.wallet, gain)
+    this.fameCount = { from: shown, to: this.wallet.fame, startedAt: now }
+    this.publishFame()
+    const origin = this.project(doll.feetX, doll.feetY - doll.height * 0.55)
+    const bar = document.getElementById('fame-readout')?.getBoundingClientRect()
+    if (!origin || !bar || !(bar.width > 0) || !(bar.height > 0)) {
+      return
+    }
+    this.fameFloat.start(
+      fameStarLabel(gain),
+      origin,
+      { x: bar.left + bar.width / 2, y: bar.top + bar.height / 2 },
+      now,
+    )
   }
 
   /** Read-only fame display for the dev stage hook. Gameplay does not call this. */
@@ -1429,7 +1492,7 @@ export class StageScene extends Phaser.Scene {
       return null
     }
     const box = node.getBoundingClientRect()
-    return { fame: this.wallet.fame, x: box.x, y: box.y, width: box.width, height: box.height }
+    return { fame: this.shownFame(this.time.now), x: box.x, y: box.y, width: box.width, height: box.height }
   }
 
   /** The tray calls this after a piece is tapped. The next floor tap may place it. */
@@ -2241,6 +2304,7 @@ export class StageScene extends Phaser.Scene {
       if (leftAt === null) {
         return
       }
+      this.payHappyVisit()
       this.visitClock = visitorLeft(this.visitClock, leftAt)
       this.clearVisitorViews()
     }
