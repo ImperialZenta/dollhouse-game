@@ -4,21 +4,21 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, that is not blocked by a pending Foundational decision (FD-05 does not block), and that is not marked Deferred: after Gray box prototype done while that milestone is still open. A deferred story keeps its Draft or Ready state and is not taken until the milestone is reached.
 
-Draft: 6 · Ready: 15 · In Progress: 0 · Testing: 0 · Done: 22 · Estimated runs: 96
+Draft: 6 · Ready: 14 · In Progress: 0 · Testing: 0 · Done: 23 · Estimated runs: 96
 
-Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, not funded at the value review, and stays Draft. DH-041 adds 1 funded run, taking spendable banked runs from 11 to 10; reserve stays 8. DH-042 is unestimated and not counted. DH-043 adds 2 runs and is Done (1 actual against that estimate of 2). That estimate is new (6 December 2026, America/Vancouver) and is not frozen from the 96-run baseline. It was not funded from the bank, so its returned 1 run does not increase spendable. TRACKING.md has spendable 19 and reserve 8 after these close-outs (13 after the DH-012 close-out, plus 6 runs returned by DH-013, DH-014, DH-015 and DH-020). The baseline stays 96. Story estimates in the tables sum to 121, plus DH-042 unestimated: 96 locked baseline, 22 wardrobe, 1 for DH-041, 2 for DH-043.
+Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, not funded at the value review, and stays Draft. DH-041 adds 1 funded run, taking spendable banked runs from 11 to 10; reserve stays 8. DH-042 is unestimated and not counted. DH-043 adds 2 runs and is Done (1 actual against that estimate of 2). That estimate is new (6 December 2026, America/Vancouver) and is not frozen from the 96-run baseline. It was not funded from the bank, so its returned 1 run does not increase spendable. TRACKING.md has spendable 23 and reserve 8 after both close-outs (13 after the DH-012 close-out, plus 6 runs returned by DH-013, DH-014, DH-015 and DH-020, plus 4 runs returned by DH-021). The baseline stays 96. Story estimates in the tables sum to 121, plus DH-042 unestimated: 96 locked baseline, 22 wardrobe, 1 for DH-041, 2 for DH-043.
 
-Running total (DH-001 to DH-015 except DH-016, plus DH-019, DH-020 and DH-034): 52 runs estimated, 20 actual, $114.81 list, 245 minutes of Andrew's time.
+Running total (DH-001 to DH-015 except DH-016, plus DH-019, DH-020, DH-021 and DH-034): 57 runs estimated, 21 actual, $120.25 list, 265 minutes of Andrew's time.
 
 Added stories (DH-035, DH-036, DH-037 and DH-043, outside that baseline): 15 runs estimated, 5 actual, $25.48 list, 30 minutes of Andrew's time.
 
-Combined (baseline plus added stories): 67 runs estimated, 25 actual, $140.29 list, 275 minutes of Andrew's time.
+Combined (baseline plus added stories): 72 runs estimated, 26 actual, $145.73 list, 295 minutes of Andrew's time.
 
 ## Milestone: Gray box prototype done
 
 Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
-The milestone is reached when all 20 stories below are Done. Progress: 7 of 20 Done. DH-011 is the first, DH-019 is the second, DH-012 is the third, DH-013 is the fourth, DH-014 is the fifth, DH-015 is the sixth and DH-020 is the seventh. DH-043 is Done and is not one of these 20. Placement is tap to place, not drag from the tray. DH-013 drags a placed piece to move it. DH-014 puts a piece away with a tap and a Put away button. DH-017's drag line assumes pieces move by drag. Those estimates were not changed. All high-fidelity art and look-and-feel work waits until after this milestone, then gets planned as its own phase.
+The milestone is reached when all 20 stories below are Done. Progress: 8 of 20 Done. DH-011 is the first, DH-019 is the second, DH-012 is the third, DH-013 is the fourth, DH-014 is the fifth, DH-015 is the sixth, DH-020 is the seventh and DH-021 is the eighth. DH-043 is Done and is not one of these 20. Placement is tap to place, not drag from the tray. DH-013 drags a placed piece to move it. DH-014 puts a piece away with a tap and a Put away button. DH-017's drag line assumes pieces move by drag. Those estimates were not changed. All high-fidelity art and look-and-feel work waits until after this milestone, then gets planned as its own phase.
 
 In scope (20 stories, 50 estimated runs):
 
@@ -206,7 +206,7 @@ Visiting dolls with tastes make the child’s furnishing choices matter, and pay
 | DH-041 | Dev-only fame editor | F-04.01 | Must | Ready | 1 | DH-019 |
 | **F-04.02** | **Visiting dolls** | E-04 | | | 13 | |
 | DH-020 | A visitor arrives at the front door | F-04.02 | Must | Done | 3 | DH-009 |
-| DH-021 | A visitor goes to the things they like | F-04.02 | Must | Ready | 5 | DH-020, DH-012 |
+| DH-021 | A visitor goes to the things they like | F-04.02 | Must | Done | 5 | DH-020, DH-012 |
 | DH-022 | A visitor shows how the visit feels | F-04.02 | Must | Ready | 3 | DH-021 |
 | DH-023 | A visitor says goodbye and leaves | F-04.02 | Must | Ready | 2 | DH-022 |
 | **F-04.03** | **Earning fame** | E-04 | | | 5 | |
@@ -216,6 +216,8 @@ Visiting dolls with tastes make the child’s furnishing choices matter, and pay
 DH-041's 1 run is the change-controlled part of F-04.01. It is funded from banked runs and is not part of the locked 96. DH-019's 2 runs stay inside the 96. DH-025 keeps State Ready. Deferred: after Gray box prototype done.
 
 DH-020 close-out 9 December 2026 (America/Vancouver): Done. It was built while DH-013, DH-014, DH-043 and DH-015 were still Testing, because Andrew asked for it on 8 December 2026. The arrival timing uses the story default: the first visitor 30 seconds after the house appears, then 60 seconds after each one leaves, one at a time, from src/data/visitors.json. Visitors do not leave yet; that is DH-023. Playtest result (pass) on the Android tablet: Lila appeared after 30 seconds as expected. His 5 minutes was that playtest. Reported in the Grok Build client, Dec 8, 2026, about 11:04 PM PT. Actual runs 1, rework 0, gap -2. Estimate 3 vs actual 1 returns 2 runs. The frozen estimate stays 3. It is the seventh Done story in the Gray box prototype done milestone (7 of 20). Merged Dec 8, 11:24 PM PT (PR #35). The 5 minutes were recorded by follow-up PR #36, merged 11:36 PM PT.
+
+DH-021 close-out 9 December 2026 (America/Vancouver): Done, as PR #37 recorded it, and kept when that pull request merged into these five close-outs. It was built while DH-020 was still Testing, because Andrew asked for it on 8 December 2026. Tastes match item tags. After the doorbell she walks to up to three nearest liked pieces, stays about four seconds at each, and uses the stairs when the piece is upstairs. With nothing she likes she looks around the middle of the Living room. She does not speak or leave yet. The frozen estimate stays 5. Playtest result (pass) on the Android tablet: he did all three tablet checks in the PR, and Lila did everything as described. His 20 minutes was that playtest. Reported by Andrew Rose in Grok Bot chat, Dec 9, 2026, 12:08 AM PT. Actual runs 1, rework 0, gap -4. Estimate 5 vs actual 1 returns 4 runs. With the five close-outs, spendable goes from 19 to 23. Reserve stays 8. The baseline stays 96. It is the eighth Done story in the Gray box prototype done milestone (8 of 20). Merged as PR #37 (4f2761b). DH-013, DH-014, DH-043, DH-015 and DH-020 are Done.
 
 ## E-05 — Growing the House ([file](E-05-growing-the-house.md))
 

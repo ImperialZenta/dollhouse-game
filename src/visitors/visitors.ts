@@ -30,12 +30,18 @@ export interface VisitRules {
   afterLeaveMs: number
   /** How long the doorbell icon stays over the door. */
   doorbellMs: number
+  /** How long she stays beside one liked piece, doing a simple using movement. */
+  useMs: number
+  /** How long she looks around when nothing matches her tastes. */
+  lookAroundMs: number
+  /** Most liked pieces she visits before the visit settles. */
+  maxStops: number
   visitors: readonly VisitorType[]
 }
 
 /**
- * Visitor types and arrival timings live in visitors.json.
- * Likes are stored for later visits. This story only uses identity, colours and timings.
+ * Visitor types, tastes and timings live in visitors.json.
+ * A like matches an item tag, such as cozy, kitchen or books.
  */
 export function parseVisitors(data: unknown): VisitRules {
   if (!isRecord(data)) {
@@ -53,6 +59,9 @@ export function parseVisitors(data: unknown): VisitRules {
     firstArrivalMs: requiredMs(data, 'firstArrivalMs'),
     afterLeaveMs: requiredMs(data, 'afterLeaveMs'),
     doorbellMs: requiredMs(data, 'doorbellMs'),
+    useMs: requiredMs(data, 'useMs'),
+    lookAroundMs: requiredMs(data, 'lookAroundMs'),
+    maxStops: requiredCount(data, 'maxStops'),
     visitors,
   }
 }
@@ -127,6 +136,14 @@ function requiredMs(data: Record<string, unknown>, key: string): number {
   const value = data[key]
   if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
     throw new Error(`visitors.json ${key} must be a positive number of milliseconds`)
+  }
+  return value
+}
+
+function requiredCount(data: Record<string, unknown>, key: string): number {
+  const value = data[key]
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
+    throw new Error(`visitors.json ${key} must be a whole number of at least 1`)
   }
   return value
 }

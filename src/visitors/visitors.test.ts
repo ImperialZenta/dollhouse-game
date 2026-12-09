@@ -15,6 +15,9 @@ describe('visitors.json', () => {
     expect(rules.firstArrivalMs).toBe(30_000)
     expect(rules.afterLeaveMs).toBe(60_000)
     expect(rules.doorbellMs).toBe(1_000)
+    expect(rules.useMs).toBe(4_000)
+    expect(rules.lookAroundMs).toBe(3_000)
+    expect(rules.maxStops).toBe(3)
   })
 
   it('wears colours that differ from the child doll on every channel', () => {
