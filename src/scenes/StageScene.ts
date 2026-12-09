@@ -68,6 +68,7 @@ import { placementSpot, type FloorRoom, type OccupiedSpan, type PlacementSpot } 
 import { weakSnapBeside, type SnapPose } from '../furniture/snap'
 import { withoutStanding, type AxisBox } from '../furniture/putAway'
 import type { PutAwayView } from '../furniture/putAwayView'
+import { applyTint, parseTints, pieceOutlineWidth, PIECE_OUTLINE, type Tint } from '../furniture/tint'
 
 const FRAME_COLOUR = 0x6e5340
 const ROOF_COLOUR = 0x7d5a40
@@ -133,6 +134,8 @@ interface StandingPiece {
   roomId: string
   /** Left edge, in the same units as the room size, from the room's left. */
   leftUnits: number
+  /** Palette fill for this placed piece. Absent means the catalog colour. Not saved. */
+  tint?: string
 }
 
 export interface StandingReadout {
@@ -213,6 +216,7 @@ export class StageScene extends Phaser.Scene {
   /** True after a new press that started while a piece was already waiting. */
   private placeOnRelease = false
   private catalog: ReadonlyMap<string, FurnitureItem> | null = null
+  private palette: readonly Tint[] | null = null
   private standing: StandingPiece[] = []
   private nextStanding = 1
   private carry: PieceCarry | null = null
@@ -1233,6 +1237,26 @@ export class StageScene extends Phaser.Scene {
     this.armWatcher = listener
   }
 
+  /** The colour row calls this. The piece's fill changes at once and is not saved. */
+  tintSelected(colour: string): void {
+    const piece = this.standing.find((standing) => standing.id === this.selectedId)
+    const item = piece ? this.items().get(piece.itemId) : undefined
+    if (!piece || !item) {
+      return
+    }
+    const next = applyTint(piece.tint ?? item.colour, colour, this.tints())
+    if (next === (piece.tint ?? item.colour)) {
+      return
+    }
+    piece.tint = next
+    if (this.carry?.pieceId === piece.id) {
+      this.carry.colour = next
+      this.syncCarryGraphics()
+    }
+    this.paintAllStanding()
+    this.syncPutAway()
+  }
+
   /** The put-away pop-up calls this. The piece leaves the room and can be placed again. */
   putSelectedAway(): void {
     if (!this.selectedId) {
@@ -1365,11 +1389,11 @@ export class StageScene extends Phaser.Scene {
       if (this.selectedId) {
         this.selectedId = null
       }
-      view.sync(null, null)
+      view.sync(null, null, null)
       return
     }
     const rect = this.pieceRect(selected, placement)
-    view.sync(rect ? this.worldBoxToScreen(rect) : null, selected.id)
+    view.sync(rect ? this.worldBoxToScreen(rect) : null, selected.id, rect?.colour ?? null)
   }
 
   private worldBoxToScreen(rect: { left: number; top: number; width: number; height: number }): AxisBox | null {
@@ -1676,7 +1700,7 @@ export class StageScene extends Phaser.Scene {
       const block = this.add
         .rectangle(painted.left, painted.top, painted.width, painted.height, colourToNumber(painted.colour))
         .setOrigin(0, 0)
-        .setStrokeStyle(Math.max(3, painted.width * 0.04), 0x3f3a34)
+        .setStrokeStyle(pieceOutlineWidth(painted.width), colourToNumber(PIECE_OUTLINE))
       block.setDepth(4)
       block.setName(`furniture-${piece.id}`)
     }
@@ -1881,7 +1905,7 @@ export class StageScene extends Phaser.Scene {
     const block = this.add
       .rectangle(frame.left, frame.top, carry.width, carry.height, colourToNumber(carry.colour))
       .setOrigin(0, 0)
-      .setStrokeStyle(Math.max(3, carry.width * 0.04), 0x3f3a34)
+      .setStrokeStyle(pieceOutlineWidth(carry.width), colourToNumber(PIECE_OUTLINE))
     block.setDepth(12)
     block.setName('furniture-carry')
     this.carryBlock = block
@@ -1931,8 +1955,15 @@ export class StageScene extends Phaser.Scene {
       width,
       height,
       floorY,
-      colour: item.colour,
+      colour: piece.tint ?? item.colour,
     }
+  }
+
+  private tints(): readonly Tint[] {
+    if (!this.palette) {
+      this.palette = parseTints(itemsJson)
+    }
+    return this.palette
   }
 
   /** Read-only camera snapshot for the dev stage hook. Gameplay does not call this. */

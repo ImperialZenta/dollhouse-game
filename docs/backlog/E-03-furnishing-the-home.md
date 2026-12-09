@@ -248,9 +248,11 @@ Tint any piece from a small palette.
 | **I want** | to pick a new colour for a piece of furniture |
 | **So that** | my house looks the way I imagine it |
 
-**Parent:** F-03.02 · **Priority:** Must · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-014
+**Parent:** F-03.02 · **Priority:** Must · **State:** Testing · **Estimate:** 2 · **Depends on:** DH-014
 
 **Estimate reason:** Low ambiguity, tinting plus a swatch row, low novelty, small amount of feel, tint values are checkable.
+
+**Note:** The eight swatches are the tints list in items.json: red, orange, yellow, green, teal, blue, purple and pink. A tap changes that piece's fill at once. The rectangle and its dark outline stay. The colour is not saved: until DH-028, reload starts fresh (FD-01). Built while DH-014 was still Testing, because Andrew asked for it on 8 December 2026. DH-014 stays Testing. The frozen estimate stays 2.
 
 ```gherkin
 Feature: DH-015 Change a piece’s colour

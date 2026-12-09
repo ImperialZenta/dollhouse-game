@@ -3,6 +3,7 @@ import itemsJson from './data/items.json';
 import { installDollMaker } from './doll/maker';
 import { attachFameHold } from './fame/devHold';
 import { installPutAway } from './furniture/putAwayView';
+import { parseTints } from './furniture/tint';
 import { installFurnitureTray } from './furniture/trayView';
 import { createFameReadout, createSideMenu } from './hud/sideMenu';
 import { StageScene } from './scenes/StageScene';
@@ -58,9 +59,17 @@ function stageScene(): StageScene | null {
 
 let onArmedPiece: ((itemId: string | null) => void) | null = null;
 
-const putAway = installPutAway(() => {
-  stageScene()?.putSelectedAway();
-});
+const putAway = installPutAway(
+  () => {
+    stageScene()?.putSelectedAway();
+  },
+  {
+    tints: parseTints(itemsJson),
+    onTint(colour) {
+      stageScene()?.tintSelected(colour);
+    },
+  },
+);
 
 installFurnitureTray(itemsJson, houseMenu, {
   arm(itemId) {

@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { SNAP_GAP_CSS_PX, SNAP_REACH_CSS_PX } from '../../src/furniture/snap'
+import { parseTints } from '../../src/furniture/tint'
+
+const itemsJson = JSON.parse(readFileSync(new URL('../../src/data/items.json', import.meta.url), 'utf8')) as unknown
 import { drag, tap } from './touch'
 import { finishDollMaker } from './finishDollMaker'
 import { tapToPlay } from './tapToPlay'
@@ -836,4 +840,124 @@ test('tap a placed piece, put it away, and place it again', async ({ page }) => 
   })
   await expect(popup).toBeHidden()
   expect(await readPieces(page)).toEqual([])
+})
+
+test('tint a placed piece from eight swatches and keep that colour', async ({ page }) => {
+  await mkdir('artifacts/smoke', { recursive: true })
+  await page.goto('/?stageHook=1')
+  await finishDollMaker(page)
+  await page.waitForFunction(() => {
+    const stage = (window as unknown as { __stage?: { read: () => { zoom: number } | null } }).__stage
+    const camera = stage?.read()
+    return camera !== null && camera !== undefined && camera.zoom > 0
+  })
+  await tapToPlay(page)
+
+  const palette = parseTints(itemsJson)
+  const blue = palette.find((tint) => tint.name === 'Blue')
+  if (!blue) {
+    throw new Error('the palette needs Blue')
+  }
+
+  const furniture = page.getByRole('button', { name: 'Furniture' })
+  const piece = (itemId: string) => page.locator(`.furniture-piece[data-item="${itemId}"]`)
+  const popup = page.locator('#furniture-popup')
+  const swatches = page.locator('#furniture-popup .furniture-swatch')
+  const rooms = await readRooms(page)
+  const bedroom = rooms.find((room) => room.id === 'bedroom')
+  if (!bedroom) {
+    throw new Error('the bedroom is not on screen')
+  }
+
+  const chairSpot = openFloor(bedroom, 0.34)
+  const lampSpot = openFloor(bedroom, 0.72)
+  const cdp = await page.context().newCDPSession(page)
+
+  await furniture.tap()
+  await piece('chair').tap()
+  await tap(page, cdp, await project(page, chairSpot.x, chairSpot.y))
+  await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId)).toEqual(['chair'])
+
+  await furniture.tap()
+  await piece('lamp').tap()
+  await tap(page, cdp, await project(page, lampSpot.x, lampSpot.y))
+  await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId).sort()).toEqual(['chair', 'lamp'])
+
+  const chair = (await readPieces(page)).find((item) => item.itemId === 'chair')
+  const lamp = (await readPieces(page)).find((item) => item.itemId === 'lamp')
+  if (!chair || !lamp) {
+    throw new Error('the chair and lamp are not standing')
+  }
+  expect(chair.colour).toBe('#8d6a4a')
+
+  await tap(page, cdp, await project(page, chair.x + chair.width / 2, chair.y + chair.height / 2))
+  await expect(popup).toBeVisible()
+  await expect(swatches).toHaveCount(palette.length)
+
+  const swatchBoxes = await swatches.evaluateAll((elements) =>
+    elements.map((element) => {
+      const box = element.getBoundingClientRect()
+      return {
+        x: box.x,
+        y: box.y,
+        width: box.width,
+        height: box.height,
+        colour: element.getAttribute('data-colour') ?? '',
+      }
+    }),
+  )
+  expect(swatchBoxes.map((box) => box.colour)).toEqual(palette.map((tint) => tint.colour))
+  for (const box of swatchBoxes) {
+    expect(box.width).toBeGreaterThanOrEqual(48)
+    expect(box.height).toBeGreaterThanOrEqual(48)
+  }
+  for (let index = 1; index < swatchBoxes.length; index += 1) {
+    const previous = swatchBoxes[index - 1]
+    const current = swatchBoxes[index]
+    if (!previous || !current) {
+      throw new Error('a swatch box is missing')
+    }
+    expect(Math.abs(current.y - previous.y)).toBeLessThan(2)
+    expect(current.x).toBeGreaterThan(previous.x + previous.width - 1)
+  }
+
+  await page.locator(`.furniture-swatch[data-colour="${blue.colour}"]`).tap()
+  await expect.poll(async () => (await readPieces(page)).find((item) => item.itemId === 'chair')?.colour).toBe(blue.colour)
+  await expect(page.locator(`.furniture-swatch[data-colour="${blue.colour}"]`)).toHaveAttribute('aria-pressed', 'true')
+
+  const tinted = (await readPieces(page)).find((item) => item.itemId === 'chair')
+  const lampStill = (await readPieces(page)).find((item) => item.itemId === 'lamp')
+  if (!tinted || !lampStill) {
+    throw new Error('the tinted pieces left the room')
+  }
+  expect(tinted.width).toBe(chair.width)
+  expect(tinted.height).toBe(chair.height)
+  expect(tinted.x).toBe(chair.x)
+  expect(tinted.y).toBe(chair.y)
+  expect(lampStill.colour).toBe(lamp.colour)
+  expect(lampStill.width).toBe(lamp.width)
+  expect(lampStill.height).toBe(lamp.height)
+  await page.screenshot({ path: 'artifacts/smoke/furniture-tinted.png' })
+
+  const roof = await project(page, bedroom.x + bedroom.width / 2, bedroom.y - 36)
+  await tap(page, cdp, roof)
+  await expect(popup).toBeHidden()
+  const kept = (await readPieces(page)).find((item) => item.itemId === 'chair')
+  if (!kept) {
+    throw new Error('the chair left when the pop-up closed')
+  }
+  expect(kept.colour).toBe(blue.colour)
+  expect(kept.width).toBe(chair.width)
+  expect(kept.height).toBe(chair.height)
+  expect(await page.evaluate(() => window.localStorage.length)).toBe(0)
+
+  await page.reload()
+  await finishDollMaker(page)
+  await page.waitForFunction(() => {
+    const stage = (window as unknown as { __stage?: { read: () => { zoom: number } | null; readPieces?: () => unknown[] } }).__stage
+    const camera = stage?.read()
+    return camera !== null && camera !== undefined && camera.zoom > 0 && (stage?.readPieces?.().length ?? 0) === 0
+  })
+  expect(await readPieces(page)).toEqual([])
+  expect(await page.evaluate(() => window.localStorage.length)).toBe(0)
 })
