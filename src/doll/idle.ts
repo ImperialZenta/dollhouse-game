@@ -17,6 +17,19 @@ export function idlePose(timeMs: number): IdlePose {
   }
 }
 
+/** A quicker rock than idle, so standing at a liked piece reads as using it. */
+export const USE_SWAY_RADIANS = 0.2
+export const USE_SWAY_PERIOD_MS = 480
+export const USE_BOB_FRACTION = 0.045
+
+export function usingPose(timeMs: number): IdlePose {
+  const sway = wave(timeMs, USE_SWAY_PERIOD_MS) * USE_SWAY_RADIANS
+  return {
+    swayRadians: sway,
+    headBob: Math.abs(sway / USE_SWAY_RADIANS) * USE_BOB_FRACTION,
+  }
+}
+
 function wave(timeMs: number, periodMs: number): number {
   return Math.sin((timeMs / periodMs) * Math.PI * 2)
 }

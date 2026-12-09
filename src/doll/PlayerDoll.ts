@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import type { DollSnapshot, DollStand } from './doll'
 import { figureLayout } from './figure'
-import { idlePose } from './idle'
+import { idlePose, usingPose } from './idle'
 import { DOLL_LAYERS, layerMarks, layerParent, type DollLayerId, type LayerPoint } from './layers'
 import { copyLook, type DollLook } from './looks'
 import { paintLayer, type Pen } from './paint'
@@ -16,6 +16,10 @@ export interface DollPose {
   roomHeight: number
   facing: Facing
   walking: boolean
+  /** A simple using movement while she stays beside a liked piece. */
+  using?: boolean
+  /** Looking left and right when nothing matches her tastes. */
+  looking?: boolean
 }
 
 export interface PlayerDollView {
@@ -72,12 +76,16 @@ export function createPlayerDoll(
   let height = stand.height
   let roomHeight = stand.roomHeight
   let facingNow: Facing = facing
+  let using = false
+  let looking = false
 
   return {
     setPose(pose: DollPose): void {
       container.setPosition(pose.feetX, pose.feetY)
       container.setScale(pose.facing, 1)
       walking = pose.walking
+      using = pose.using === true
+      looking = pose.looking === true
       roomId = pose.roomId
       floorY = pose.floorY
       height = pose.height
@@ -85,6 +93,13 @@ export function createPlayerDoll(
       facingNow = pose.facing
     },
     applyIdle(timeMs: number): void {
+      if (using && !walking) {
+        const pose = usingPose(timeMs)
+        sway = pose.swayRadians
+        container.setRotation(pose.swayRadians)
+        head.setY(headRestY + pose.headBob * height)
+        return
+      }
       if (walking) {
         sway = 0
         container.setRotation(0)
@@ -92,8 +107,8 @@ export function createPlayerDoll(
         return
       }
       const pose = idlePose(timeMs)
-      sway = pose.swayRadians
-      container.setRotation(pose.swayRadians)
+      sway = pose.swayRadians * (looking ? 1.4 : 1)
+      container.setRotation(sway)
       head.setY(headRestY + pose.headBob * height)
     },
     read(): DollSnapshot {

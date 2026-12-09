@@ -2,6 +2,9 @@
   "firstArrivalMs": 30000,
   "afterLeaveMs": 60000,
   "doorbellMs": 1000,
+  "useMs": 4000,
+  "lookAroundMs": 3000,
+  "maxStops": 3,
   "visitors": [
     {
       "id": "lila",
