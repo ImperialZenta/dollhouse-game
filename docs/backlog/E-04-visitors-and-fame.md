@@ -272,7 +272,7 @@ A good visit earns fame; a quiet visit is still kind.
 
 **Estimate reason:** Low-medium ambiguity (amounts), links visits to the fame bar, low novelty, high feel because the reward has to be satisfying, amounts are unit-testable.
 
-**Note:** Moved to Testing on 9 December 2026 (America/Vancouver). When she leaves after using liked pieces, fame rises by that count times likedPieceFame from src/data/fame.json. Two pieces at the default 5 show a floating +10 star from her up to the fame bar, and the number counts up over about one second. A visit that used nothing she likes pays nothing yet (that is DH-025). Changing likedPieceFame and reloading pays the new amount with no code edit. The frozen estimate stays 3.
+**Note:** Moved to Testing on 9 December 2026 (America/Vancouver), PR #41. When she leaves after using liked pieces, fame rises by that count times likedPieceFame from src/data/fame.json. Two pieces at the default 5 show a floating +10 star from her up to the fame bar, and the number counts up over about one second. A visit that used nothing she likes pays nothing yet (that is DH-025). Changing likedPieceFame and reloading pays the new amount with no code edit. The frozen estimate stays 3.
 
 **Note:** Fame per liked piece comes from src/data/fame.json (default 5, set up in DH-019). See FD-03.
 
