@@ -25,6 +25,8 @@ export interface DollPose {
 export interface PlayerDollView {
   applyIdle(timeMs: number): void
   setPose(pose: DollPose): void
+  /** 1 is solid. The goodbye fade turns a visitor down to 0. */
+  setAlpha(alpha: number): void
   read(): DollSnapshot
   /** World position of one point on each layer. Gameplay does not call this. */
   readLayers(): LayerPoint[]
@@ -91,6 +93,9 @@ export function createPlayerDoll(
       height = pose.height
       roomHeight = pose.roomHeight
       facingNow = pose.facing
+    },
+    setAlpha(alpha: number): void {
+      container.setAlpha(alpha)
     },
     applyIdle(timeMs: number): void {
       if (using && !walking) {

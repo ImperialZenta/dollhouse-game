@@ -138,7 +138,7 @@ test('a visitor arrives at the front door and a second one does not', async ({ p
   expect(quiet?.name).toBe('Lila')
   expect(quiet?.doorbell).toBe(false)
 
-  await setElapsed(page, 151_000)
+  await setElapsed(page, 34_000)
   const still = await readVisitor(page)
   expect(still?.id).toBe('lila')
   expect(still?.name).toBe('Lila')

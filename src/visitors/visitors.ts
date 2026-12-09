@@ -37,6 +37,8 @@ export interface VisitRules {
   lookAroundMs: number
   /** Most liked pieces she visits before the visit settles. */
   maxStops: number
+  /** How long she fades at the front door after she says goodbye. */
+  fadeMs: number
   /** Warm lines and how long a speech bubble stays up. */
   speech: SpeechCatalog
   visitors: readonly VisitorType[]
@@ -65,6 +67,7 @@ export function parseVisitors(data: unknown): VisitRules {
     useMs: requiredMs(data, 'useMs'),
     lookAroundMs: requiredMs(data, 'lookAroundMs'),
     maxStops: requiredCount(data, 'maxStops'),
+    fadeMs: requiredMs(data, 'fadeMs'),
     speech: parseSpeech(data),
     visitors,
   }

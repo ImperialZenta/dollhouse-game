@@ -26,6 +26,8 @@ export interface SpeechCatalog {
   speechMs: number
   /** Said while she looks around with nothing she likes. */
   looking: string
+  /** Said when the visit is finished, before she walks to the door. */
+  goodbye: string
   /** Said when a liked piece has no line of its own. */
   warm: string
   /** One warm line per item id, such as lamp. */
@@ -43,15 +45,16 @@ export function parseSpeech(data: Record<string, unknown>): SpeechCatalog {
   }
   const speech = data.speech
   const looking = requiredLine(speech.looking, 'looking')
+  const goodbye = requiredLine(speech.goodbye, 'goodbye')
   const warm = requiredLine(speech.warm, 'warm')
   const items = requiredLines(speech.items, 'items')
   const tags = requiredLines(speech.tags, 'tags')
-  return { speechMs, looking, warm, items, tags }
+  return { speechMs, looking, goodbye, warm, items, tags }
 }
 
 /** Every line the bubbles can show, for the "no negative word" check. */
 export function speechLines(speech: SpeechCatalog): string[] {
-  return [speech.looking, speech.warm, ...Object.values(speech.items), ...Object.values(speech.tags)]
+  return [speech.looking, speech.goodbye, speech.warm, ...Object.values(speech.items), ...Object.values(speech.tags)]
 }
 
 /**
@@ -77,11 +80,18 @@ export function bubbleShows(phase: VisitPhase, phaseStartedMs: number, elapsedMs
   if (phase !== 'using' && phase !== 'looking') {
     return false
   }
-  if (!Number.isFinite(elapsedMs) || !Number.isFinite(phaseStartedMs) || !(speechMs > 0)) {
+  return withinSpeech(phaseStartedMs, elapsedMs, speechMs)
+}
+
+/**
+ * True while she stands at the end of the visit and says goodbye.
+ * The same speechMs from visitors.json times this bubble.
+ */
+export function goodbyeShows(phase: VisitPhase, phaseStartedMs: number, elapsedMs: number, speechMs: number): boolean {
+  if (phase !== 'settled') {
     return false
   }
-  const shown = elapsedMs - phaseStartedMs
-  return shown >= 0 && shown < speechMs
+  return withinSpeech(phaseStartedMs, elapsedMs, speechMs)
 }
 
 /** World-pixel font size whose CSS size is at least {@link MIN_BUBBLE_TEXT_CSS_PX}. */
@@ -132,6 +142,14 @@ export function bubblePlateCenter(input: {
     top = Math.min(maxTop, Math.max(minTop, top))
   }
   return { x, y: top + input.plateHeight / 2 }
+}
+
+function withinSpeech(phaseStartedMs: number, elapsedMs: number, speechMs: number): boolean {
+  if (!Number.isFinite(elapsedMs) || !Number.isFinite(phaseStartedMs) || !(speechMs > 0)) {
+    return false
+  }
+  const shown = elapsedMs - phaseStartedMs
+  return shown >= 0 && shown < speechMs
 }
 
 function worldPxForCss(cssPx: number, zoom: number): number {

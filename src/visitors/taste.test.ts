@@ -8,7 +8,17 @@ import { walkSpeed } from '../doll/walk'
 import { layoutHouse, parseHouse, placeHouse, roomFloorLine } from '../house/layout'
 import { STAIR_WIDTH_OF_DOLL, stairwaysFor } from '../house/stairs'
 import { frontDoorFor, standClearOfStairs } from './door'
-import { LOOK_TURN_MS, beginVisit, feetOnStairs, likesTags, stepActivity, type VisitActivity, type VisitPiece, type VisitWorld } from './taste'
+import {
+  LOOK_TURN_MS,
+  beginVisit,
+  doorPassage,
+  feetOnStairs,
+  likesTags,
+  stepActivity,
+  type VisitActivity,
+  type VisitPiece,
+  type VisitWorld,
+} from './taste'
 import { parseVisitors } from './visitors'
 
 function houseWorld(pieces: readonly VisitPiece[]): { world: VisitWorld; doorX: number } {
@@ -39,11 +49,15 @@ function houseWorld(pieces: readonly VisitPiece[]): { world: VisitWorld; doorX: 
     pieces,
     likes: ['books'],
     door: { x: feetX, y: door.stand.y, roomId: door.roomId },
+    doorSlab: { x: door.slab.x, width: door.slab.width },
+    bodyWidth: figureLayout(height).dress.hemWidth,
     livingRoomId: 'living-room',
     speed: walkSpeed(living.rect.width),
     useMs: rules.useMs,
     lookMs: rules.lookAroundMs,
     maxStops: rules.maxStops,
+    goodbyeMs: rules.speech.speechMs,
+    fadeMs: rules.fadeMs,
     enterAtMs: rules.doorbellMs,
     besideGap: 28,
   }
@@ -237,5 +251,84 @@ describe('a visitor goes to the things she likes', () => {
     visit = at(visit, ends + 400, world)
     expect(visit.phase).toBe('walking')
     expect(visit.targetId).toBe('shelf')
+  })
+
+  it('says goodbye, walks back to the front door, and fades out', () => {
+    const built = houseWorld([])
+    const bedroom = built.world.rooms.find((placed) => placed.room.id === 'bedroom')
+    if (!bedroom) {
+      throw new Error('the bedroom is missing')
+    }
+    const shelf = piece('shelf', 'bedroom', bedroom.rect.x + bedroom.rect.width * 0.62, ['books'])
+    const world = { ...built.world, pieces: [shelf] }
+    let visit = beginVisit(world.door, 0)
+    visit = at(visit, world.enterAtMs, world)
+    const ends = visit.walkEndsAtMs
+    if (ends === null) {
+      throw new Error('the walk to the bookshelf has no end')
+    }
+
+    visit = at(visit, ends + world.useMs + 40, world)
+    expect(visit.phase).toBe('settled')
+    expect(visit.usedIds).toEqual(['shelf'])
+
+    visit = at(visit, ends + world.useMs + world.goodbyeMs - 20, world)
+    expect(visit.phase).toBe('settled')
+
+    visit = at(visit, ends + world.useMs + world.goodbyeMs + 30, world)
+    expect(visit.phase).toBe('leaving')
+    expect(visit.crossedStairs).toBe(true)
+    const back = visit.walkEndsAtMs
+    if (back === null) {
+      throw new Error('the walk to the door has no end')
+    }
+
+    const pass = doorPassage(world.door.x, world.doorSlab, world.bodyWidth)
+    expect(pass.meetX).toBeLessThan(world.door.x)
+    expect(pass.throughX).toBeLessThan(world.doorSlab.x)
+
+    visit = at(visit, back + 30, world)
+    expect(visit.phase).toBe('fading')
+    expect(visit.feet.roomId).toBe(world.door.roomId)
+    expect(visit.feet.x).toBeLessThan(world.door.x)
+    expect(visit.feet.x).toBeLessThanOrEqual(pass.meetX + 2)
+    expect(visit.feet.x).toBeGreaterThan(pass.throughX)
+    expect(visit.fade).toBeGreaterThan(0)
+    expect(visit.fade).toBeLessThan(1)
+
+    const mid = at(visit, back + world.fadeMs / 2, world)
+    expect(mid.phase).toBe('fading')
+    expect(mid.fade).toBeGreaterThan(0.4)
+    expect(mid.fade).toBeLessThan(0.6)
+    expect(Math.abs(mid.feet.x - (world.doorSlab.x + world.doorSlab.width / 2))).toBeLessThan(world.bodyWidth)
+
+    visit = at(visit, back + world.fadeMs + 20, world)
+    expect(visit.phase).toBe('gone')
+    expect(visit.leftAtMs).toBe(back + world.fadeMs)
+    expect(visit.fade).toBe(1)
+    expect(Math.abs(visit.feet.x - pass.throughX)).toBeLessThan(2)
+    expect(visit.feet.x).toBeLessThan(world.doorSlab.x)
+  })
+
+  it('leaves from the Living room when nothing matches, without skipping goodbye', () => {
+    const built = houseWorld([])
+    const world = { ...built.world, pieces: [] as VisitPiece[] }
+    let visit = beginVisit(world.door, 0)
+    visit = at(visit, world.enterAtMs, world)
+    const ends = visit.walkEndsAtMs
+    if (ends === null) {
+      throw new Error('the wander has no end')
+    }
+
+    visit = at(visit, ends + world.lookMs + world.goodbyeMs + world.fadeMs + 50_000, world)
+    expect(visit.phase).toBe('gone')
+    const leftAt = visit.leftAtMs
+    if (leftAt === null) {
+      throw new Error('she left without a time')
+    }
+    expect(leftAt).toBeGreaterThan(ends + world.lookMs + world.goodbyeMs)
+    const pass = doorPassage(world.door.x, world.doorSlab, world.bodyWidth)
+    expect(Math.abs(visit.feet.x - pass.throughX)).toBeLessThan(2)
+    expect(visit.feet.x).toBeLessThan(world.doorSlab.x)
   })
 })

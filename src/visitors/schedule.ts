@@ -41,7 +41,9 @@ export function stepVisits(clock: VisitClock, elapsedMs: number, rules: VisitRul
   }
 
   const wait = clock.phase === 'first' ? rules.firstArrivalMs : rules.afterLeaveMs
-  if (elapsed - clock.waitStartedMs < wait) {
+  const dueAt = clock.waitStartedMs + wait
+  // A fractional leave time can make elapsed sit a hair under dueAt.
+  if (elapsed < dueAt - 0.05) {
     return { clock: { ...clock, elapsedMs: elapsed }, arrived: null }
   }
 
@@ -55,7 +57,7 @@ export function stepVisits(clock: VisitClock, elapsedMs: number, rules: VisitRul
     clock: {
       elapsedMs: elapsed,
       nextIndex: (index + 1) % rules.visitors.length,
-      present: { id: visitor.id, arrivedAtMs: clock.waitStartedMs + wait },
+      present: { id: visitor.id, arrivedAtMs: dueAt },
       waitStartedMs: clock.waitStartedMs,
       phase: clock.phase,
     },
@@ -63,17 +65,22 @@ export function stepVisits(clock: VisitClock, elapsedMs: number, rules: VisitRul
   }
 }
 
-/** The next wait starts when she leaves. Leaving itself is a later story. */
-export function visitorLeft(clock: VisitClock, elapsedMs: number): VisitClock {
-  const elapsed = forward(clock.elapsedMs, elapsedMs)
+/**
+ * The next wait starts when she has faded out.
+ * `leftAtMs` is that moment. The clock may already be ahead of it after a time jump,
+ * and the countdown still starts at `leftAtMs`, not at the jump.
+ */
+export function visitorLeft(clock: VisitClock, leftAtMs: number): VisitClock {
+  const elapsed = forward(clock.elapsedMs, leftAtMs)
   if (!clock.present) {
     return { ...clock, elapsedMs: elapsed }
   }
+  const leftAt = Number.isFinite(leftAtMs) ? leftAtMs : elapsed
   return {
     elapsedMs: elapsed,
     nextIndex: clock.nextIndex,
     present: null,
-    waitStartedMs: elapsed,
+    waitStartedMs: leftAt,
     phase: 'after-leave',
   }
 }
