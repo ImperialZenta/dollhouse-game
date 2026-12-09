@@ -81,6 +81,14 @@ import {
   type VisitPhase,
   type VisitPiece,
 } from '../visitors/taste'
+import {
+  bubbleFaceWorldPx,
+  bubblePlateCenter,
+  bubbleShows,
+  bubbleTextWorldPx,
+  pieceLine,
+  type BubbleMood,
+} from '../visitors/speech'
 import { parseVisitors, visitorLook, type VisitRules, type VisitorType } from '../visitors/visitors'
 
 const FRAME_COLOUR = 0x6e5340
@@ -118,6 +126,18 @@ export interface VisitorReadout {
   /** Visit-clock time when the current walk arrives. Null when she is not walking. */
   walkEndsAtMs: number | null
   sway: number
+  /** How long a speech bubble stays up, from visitors.json. */
+  speechMs: number
+  bubble: {
+    text: string
+    mood: BubbleMood
+    /** Text size on screen at the current zoom, in CSS pixels. */
+    fontPx: number
+    /** Happy-face size on screen at the current zoom, in CSS pixels. */
+    facePx: number
+    x: number
+    y: number
+  } | null
 }
 
 const FLICK_SAMPLE_MS = 90
@@ -278,6 +298,17 @@ export class StageScene extends Phaser.Scene {
   private visitorActivity: VisitActivity | null = null
   /** Feet just inside the door, clear of the stairs. She waits here before she comes in. */
   private visitorDoor: { x: number; y: number; roomId: string } | null = null
+  private visitorBubble: {
+    root: Phaser.GameObjects.Container
+    text: string
+    mood: BubbleMood
+    fontPx: number
+    facePx: number
+    plateWidth: number
+    plateHeight: number
+    tail: number
+    key: string
+  } | null = null
 
   private heldView: { scrollX: number; scrollY: number; zoom: number } | null = null
 
@@ -748,6 +779,7 @@ export class StageScene extends Phaser.Scene {
     this.doorbell = null
     this.visitorActivity = null
     this.visitorDoor = null
+    this.visitorBubble = null
     this.frontDoor = null
     this.carry = null
     this.carryBlock = null
@@ -1270,6 +1302,17 @@ export class StageScene extends Phaser.Scene {
       onStairs: feetOnStairs({ x: doll.feetX, y: doll.feetY, roomId: doll.roomId }, this.stairs),
       walkEndsAtMs: activity?.phase === 'walking' ? activity.walkEndsAtMs : null,
       sway: doll.sway,
+      speechMs: VISIT_RULES.speech.speechMs,
+      bubble: this.visitorBubble
+        ? {
+            text: this.visitorBubble.text,
+            mood: this.visitorBubble.mood,
+            fontPx: this.visitorBubble.fontPx,
+            facePx: this.visitorBubble.facePx,
+            x: this.visitorBubble.root.x,
+            y: this.visitorBubble.root.y,
+          }
+        : null,
     }
   }
 
@@ -2132,6 +2175,7 @@ export class StageScene extends Phaser.Scene {
     this.visitorName = null
     this.doorbell?.destroy()
     this.doorbell = null
+    this.clearSpeech()
     this.visitorActivity = null
     this.visitorDoor = null
   }
@@ -2208,6 +2252,7 @@ export class StageScene extends Phaser.Scene {
 
     this.visitorDoll?.destroy()
     this.visitorName?.destroy()
+    this.clearSpeech()
     const height = room.rect.height * this.dollHeightOfRoom
     const stand = {
       roomId: door.roomId,
@@ -2251,7 +2296,7 @@ export class StageScene extends Phaser.Scene {
   /**
    * Walk her from the door to liked pieces, nearest first.
    * The visit clock drives the walk, so a time jump still plays the stops in order.
-   * She settles when she is done. Leaving and speech are later stories.
+   * A bubble shows how the stop feels. She settles when she is done. Leaving is a later story.
    */
   private syncVisitorBody(elapsed: number): void {
     const present = this.visitClock.present
@@ -2274,10 +2319,11 @@ export class StageScene extends Phaser.Scene {
     const home = placement.rooms.find((placed) => placed.room.id === door.roomId)
     const height = home ? home.rect.height * this.dollHeightOfRoom : 0
     const gap = height > 0 ? figureLayout(height).dress.hemWidth / 2 + 22 : 36
+    const pieces = this.visitPieces(placement)
     this.visitorActivity = stepActivity(this.visitorActivity, elapsed, {
       rooms: placement.rooms,
       stairs: this.stairs,
-      pieces: this.visitPieces(placement),
+      pieces,
       likes: visitor.likes,
       door: doorFeet,
       livingRoomId: 'living-room',
@@ -2294,6 +2340,7 @@ export class StageScene extends Phaser.Scene {
       placement.rooms.find((placed) => placed.room.id === activity.feet.roomId) ??
       placement.rooms.find((placed) => placed.room.id === door.roomId)
     if (!room) {
+      this.clearSpeech()
       return
     }
 
@@ -2311,6 +2358,8 @@ export class StageScene extends Phaser.Scene {
     }
     doll.setPose(pose)
     this.placeVisitorName(activity.feet.x, activity.feet.y, room.rect, pose.height)
+    const target = pieces.find((piece) => piece.id === activity.targetId)
+    this.syncSpeech(activity, target?.itemId ?? '', target?.tags ?? [])
   }
 
   private placeVisitorName(feetX: number, feetY: number, room: PixelRect, height: number): void {
@@ -2329,6 +2378,132 @@ export class StageScene extends Phaser.Scene {
     label.setPosition(feetX, nameY)
   }
 
+  /**
+   * A cream bubble with a simple face, for as long as visitors.json speechMs says.
+   * Happy while she uses a liked piece. Kind while she looks around.
+   */
+  private syncSpeech(activity: VisitActivity, itemId: string, tags: readonly string[]): void {
+    const speech = VISIT_RULES.speech
+    if (!bubbleShows(activity.phase, activity.phaseStartedMs, activity.elapsedMs, speech.speechMs)) {
+      this.clearSpeech()
+      return
+    }
+
+    const mood: BubbleMood = activity.phase === 'using' ? 'happy' : 'kind'
+    const text = mood === 'happy' ? pieceLine(speech, itemId, tags) : speech.looking
+    const zoom = this.cameras.main.zoom || 1
+    const fontWorld = bubbleTextWorldPx(zoom)
+    const faceWorld = bubbleFaceWorldPx(zoom)
+    const key = `${mood}|${text}|${fontWorld}|${faceWorld}`
+    if (!this.visitorBubble || this.visitorBubble.key !== key) {
+      this.paintSpeech(text, mood, fontWorld, faceWorld, zoom, key)
+    }
+    this.placeSpeech(zoom)
+  }
+
+  private clearSpeech(): void {
+    if (this.visitorBubble?.root.scene) {
+      this.visitorBubble.root.destroy(true)
+    }
+    this.visitorBubble = null
+  }
+
+  private paintSpeech(
+    text: string,
+    mood: BubbleMood,
+    fontWorld: number,
+    faceWorld: number,
+    zoom: number,
+    key: string,
+  ): void {
+    this.clearSpeech()
+    const safe = zoom > 0 ? zoom : 1
+    const pad = Math.ceil(14 / safe)
+    const gap = Math.ceil(10 / safe)
+    const label = this.add.text(0, 0, text, {
+      fontFamily: LABEL_FONT,
+      fontSize: `${fontWorld}px`,
+      color: LABEL_COLOUR,
+      wordWrap: { width: Math.ceil(280 / safe) },
+    })
+    label.setOrigin(0, 0.5)
+    label.setResolution(Math.min(window.devicePixelRatio || 1, 2))
+
+    const plateWidth = pad + faceWorld + gap + Math.ceil(label.width) + pad
+    const plateHeight = pad * 2 + Math.max(faceWorld, Math.ceil(label.height))
+    const radius = Math.max(10, Math.round(plateHeight * 0.28))
+    const tailW = Math.ceil(16 / safe)
+    const tailH = Math.ceil(12 / safe)
+    const plate = this.add.graphics()
+    plate.fillStyle(0xfff8ee, 1)
+    plate.fillRoundedRect(-plateWidth / 2, -plateHeight / 2, plateWidth, plateHeight, radius)
+    plate.lineStyle(Math.max(2, Math.round(3 / safe)), 0x6e5340, 1)
+    plate.strokeRoundedRect(-plateWidth / 2, -plateHeight / 2, plateWidth, plateHeight, radius)
+    plate.fillStyle(0xfff8ee, 1)
+    plate.fillTriangle(-tailW / 2, plateHeight / 2 - 2, tailW / 2, plateHeight / 2 - 2, 0, plateHeight / 2 + tailH)
+    plate.lineStyle(Math.max(2, Math.round(3 / safe)), 0x6e5340, 1)
+    plate.beginPath()
+    plate.moveTo(-tailW / 2, plateHeight / 2 - 1)
+    plate.lineTo(0, plateHeight / 2 + tailH)
+    plate.lineTo(tailW / 2, plateHeight / 2 - 1)
+    plate.strokePath()
+
+    const face = this.add.graphics()
+    paintBubbleFace(face, -plateWidth / 2 + pad + faceWorld / 2, 0, faceWorld, mood)
+    label.setPosition(-plateWidth / 2 + pad + faceWorld + gap, 0)
+
+    const root = this.add.container(0, 0, [plate, face, label])
+    root.setDepth(16)
+    root.setName('visitor-bubble')
+    this.visitorBubble = {
+      root,
+      text,
+      mood,
+      fontPx: fontWorld * safe,
+      facePx: faceWorld * safe,
+      plateWidth,
+      plateHeight,
+      tail: tailH,
+      key,
+    }
+    this.routeCameras()
+  }
+
+  private placeSpeech(zoom: number): void {
+    const bubble = this.visitorBubble
+    const label = this.visitorName
+    if (!bubble || !label) {
+      return
+    }
+    const safe = zoom > 0 ? zoom : 1
+    const view = this.cameraWorldRect()
+    const spot = bubblePlateCenter({
+      feetX: label.x,
+      nameTop: label.y - label.height,
+      plateWidth: bubble.plateWidth,
+      plateHeight: bubble.plateHeight,
+      tail: bubble.tail,
+      gap: Math.ceil(8 / safe),
+      viewLeft: view.left,
+      viewTop: view.top,
+      viewRight: view.right,
+      viewBottom: view.bottom,
+    })
+    bubble.root.setPosition(spot.x, spot.y)
+  }
+
+  private cameraWorldRect(): { left: number; top: number; right: number; bottom: number } {
+    const zoom = this.cameras.main.zoom || 1
+    const width = this.scale.width
+    const height = this.scale.height
+    return {
+      left: worldUnderScreen(this.cameras.main.scrollX, 0, width, zoom),
+      right: worldUnderScreen(this.cameras.main.scrollX, width, width, zoom),
+      top: worldUnderScreen(this.cameras.main.scrollY, 0, height, zoom),
+      bottom: worldUnderScreen(this.cameras.main.scrollY, height, height, zoom),
+    }
+  }
+
   private visitPieces(placement: HousePlacement): VisitPiece[] {
     const pieces: VisitPiece[] = []
     for (const standing of this.standing) {
@@ -2343,6 +2518,7 @@ export class StageScene extends Phaser.Scene {
         left: rect.left,
         width: rect.width,
         tags: item.tags,
+        itemId: standing.itemId,
       })
     }
     return pieces
@@ -2403,6 +2579,31 @@ export class StageScene extends Phaser.Scene {
     }
     this.uiCamera.ignore(world)
   }
+}
+
+function paintBubbleFace(
+  g: Phaser.GameObjects.Graphics,
+  cx: number,
+  cy: number,
+  size: number,
+  mood: BubbleMood,
+): void {
+  const radius = size / 2
+  g.fillStyle(mood === 'happy' ? 0xf4c56a : 0xf6d7a2, 1)
+  g.fillCircle(cx, cy, radius)
+  g.lineStyle(Math.max(2, radius * 0.08), 0x3f3a34, 1)
+  g.strokeCircle(cx, cy, radius)
+  const eyeX = radius * 0.34
+  const eyeY = radius * 0.08
+  const eyeR = Math.max(2, radius * 0.1)
+  g.fillStyle(0x3f3a34, 1)
+  g.fillCircle(cx - eyeX, cy + eyeY, eyeR)
+  g.fillCircle(cx + eyeX, cy + eyeY, eyeR)
+  g.lineStyle(Math.max(2, radius * 0.08), 0x3f3a34, 1)
+  g.beginPath()
+  const smile = mood === 'happy' ? 0.36 : 0.24
+  g.arc(cx, cy + radius * 0.18, radius * smile, 0.35, Math.PI - 0.35, false)
+  g.strokePath()
 }
 
 function pointerTravel(press: ScreenPress, pointer: Phaser.Input.Pointer): number {

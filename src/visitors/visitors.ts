@@ -8,6 +8,7 @@ import {
   type PieceShapes,
 } from '../doll/looks'
 import type { DollLook } from '../doll/looks'
+import { parseSpeech, type SpeechCatalog } from './speech'
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 const COLOUR_KEYS = ['skin', 'body', 'hair', 'top', 'dress', 'shoes', 'accessory'] as const
@@ -36,6 +37,8 @@ export interface VisitRules {
   lookAroundMs: number
   /** Most liked pieces she visits before the visit settles. */
   maxStops: number
+  /** Warm lines and how long a speech bubble stays up. */
+  speech: SpeechCatalog
   visitors: readonly VisitorType[]
 }
 
@@ -62,6 +65,7 @@ export function parseVisitors(data: unknown): VisitRules {
     useMs: requiredMs(data, 'useMs'),
     lookAroundMs: requiredMs(data, 'lookAroundMs'),
     maxStops: requiredCount(data, 'maxStops'),
+    speech: parseSpeech(data),
     visitors,
   }
 }

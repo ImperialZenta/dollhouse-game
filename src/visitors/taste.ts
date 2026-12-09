@@ -3,7 +3,7 @@
  * She uses up to maxStops pieces, nearest first, then settles.
  * With nothing she likes, she walks to the middle of the Living room
  * and looks around. Nothing here scolds her or the child.
- * She does not speak and she does not leave. Those are later stories.
+ * Speech is chosen outside this walk. She does not leave. That is a later story.
  */
 import { roomFloorLine, roomSideWidth, type PlacedPixelRoom } from '../house/layout'
 import type { Stairway } from '../house/stairs'
@@ -23,6 +23,8 @@ export interface VisitPiece {
   left: number
   width: number
   tags: readonly string[]
+  /** Catalog id, such as lamp. Speech uses it. Taste matching uses tags. */
+  itemId?: string
 }
 
 export interface VisitWorld {

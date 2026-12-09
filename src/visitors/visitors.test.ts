@@ -18,6 +18,9 @@ describe('visitors.json', () => {
     expect(rules.useMs).toBe(4_000)
     expect(rules.lookAroundMs).toBe(3_000)
     expect(rules.maxStops).toBe(3)
+    expect(rules.speech.speechMs).toBe(2_500)
+    expect(rules.speech.items.lamp).toBe('Ooh, a cosy lamp!')
+    expect(rules.speech.looking).toBe('What a lovely house!')
   })
 
   it('wears colours that differ from the child doll on every channel', () => {

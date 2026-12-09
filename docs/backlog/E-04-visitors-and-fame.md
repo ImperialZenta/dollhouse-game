@@ -199,9 +199,11 @@ Feature: DH-021 A visitor goes to the things they like
 | **I want** | to see and read what a visitor thinks |
 | **So that** | I understand why a guest was happy without a lecture |
 
-**Parent:** F-04.02 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-021
+**Parent:** F-04.02 · **Priority:** Must · **State:** Done · **Estimate:** 3 · **Depends on:** DH-021
 
 **Estimate reason:** Low-medium ambiguity (wording), text bubble plus data, low novelty, high feel because it must read warmly, hard to check automatically.
+
+**Note:** Moved to Testing on 9 December 2026 (America/Vancouver). When she starts using a piece she likes, a cream speech bubble shows a warm line from src/data/visitors.json and a simple yellow happy face. A lamp says "Ooh, a cosy lamp!". The words are at least 20 CSS px at the starting zoom. The bubble stays for speechMs (2500 milliseconds, between two and three seconds), then goes away while she is still beside the piece. With nothing she likes, the bubble says "What a lovely house!" while she looks around. No line uses a negative word. She does not leave (DH-023). The frozen estimate stays 3. Close-out 9 December 2026 (America/Vancouver): Done. Playtest result (pass) on the Android tablet: he did all three tablet checks in the PR and everything met his expectations. Check 1: a Lamp in the Living room, Lila walks to it, the bubble says "Ooh, a cosy lamp!" with a yellow happy face and fades while she is still beside the lamp. Check 2: with nothing cozy placed she walks to the middle of the Living room and the bubble says "What a lovely house!", with nothing scolding her. Check 3: the words are easy to read at the starting zoom, pinch and scrolling still work, and a reload starts a fresh house. His 15 minutes was that playtest. Reported by Andrew Rose in Grok Bot chat, Dec 9, 2026, 10:01 AM PT. Actual runs 1, rework 0, gap -2. Estimate 3 vs actual 1 returns 2 runs. It is the ninth Done story in the Gray box prototype done milestone (9 of 20).
 
 ```gherkin
 Feature: DH-022 A visitor shows how the visit feels

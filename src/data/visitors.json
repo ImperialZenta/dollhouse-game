@@ -5,6 +5,29 @@
   "useMs": 4000,
   "lookAroundMs": 3000,
   "maxStops": 3,
+  "speechMs": 2500,
+  "speech": {
+    "looking": "What a lovely house!",
+    "warm": "This is lovely!",
+    "items": {
+      "lamp": "Ooh, a cosy lamp!",
+      "bed": "What a cosy bed!",
+      "sofa": "This sofa feels so snug!",
+      "rug": "What a lovely rug!",
+      "plant": "What a cheerful plant!",
+      "wardrobe": "What a tidy wardrobe!",
+      "table": "What a lovely table!",
+      "stove": "This stove looks so ready!",
+      "fridge": "What a bright fridge!",
+      "bookshelf": "Ooh, so many books!",
+      "desk": "What a lovely desk!"
+    },
+    "tags": {
+      "cozy": "This feels so cosy!",
+      "kitchen": "What a lovely kitchen!",
+      "books": "Ooh, books to enjoy!"
+    }
+  },
   "visitors": [
     {
       "id": "lila",
