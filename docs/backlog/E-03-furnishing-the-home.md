@@ -110,9 +110,11 @@ Feature: DH-012 Place furniture in a room
 | **I want** | to pick up a piece and set it down somewhere else |
 | **So that** | I can try different arrangements |
 
-**Parent:** F-03.01 · **Priority:** Must · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-012
+**Parent:** F-03.01 · **Priority:** Must · **State:** Done · **Estimate:** 3 · **Depends on:** DH-012
 
 **Estimate reason:** Medium ambiguity (drag on a piece versus drag to scroll), input plus placement, high feel, hard to check automatically.
+
+**Note:** Playtest (6 December 2026, America/Vancouver): on the Android tablet he moved pieces and liked the gravity drop. Pieces bounce when dropped close beside each other. That became the new story DH-043, not a DH-013 defect. Playtest result (pass). His 10 minutes was that playtest. Reported by Andrew Rose in the Grok Build client, Dec 6, 2026, about 6:05 PM PT. Merged 6 December 2026, 10:00 PM PT (PR #32). Actual runs 1, rework 0, gap -2. Estimate 3 vs actual 1 returns 2 runs. The frozen estimate stays 3.
 
 ```gherkin
 Feature: DH-013 Move a piece of furniture
@@ -149,11 +151,11 @@ Feature: DH-013 Move a piece of furniture
 | **I want** | to put a piece back in the tray |
 | **So that** | I can tidy up or change my mind |
 
-**Parent:** F-03.01 · **Priority:** Must · **State:** Testing · **Estimate:** 2 · **Depends on:** DH-012
+**Parent:** F-03.01 · **Priority:** Must · **State:** Done · **Estimate:** 2 · **Depends on:** DH-012
 
 **Estimate reason:** Low ambiguity, a small pop-up that DH-015 and DH-016 reuse, low novelty, low feel, partly automatic.
 
-**Note:** Tapping a placed piece opens a small pop-up beside it. This story adds its Put away button; DH-015 adds colours and DH-016 adds Sit.
+**Note:** Tapping a placed piece opens a small pop-up beside it. This story adds its Put away button; DH-015 adds colours and DH-016 adds Sit. Playtest (6 December 2026, America/Vancouver): a quick tap shows Put away, and he put a piece away. Playtest result (pass) on the Android tablet. His 20 minutes was that playtest. Reported in the Grok Build client, Dec 6, 2026, about 11:12 PM PT. Merged 8 December 2026, 4:48 PM PT (PR #31). Actual runs 1, rework 0, gap -1. Estimate 2 vs actual 1 returns 1 run. The frozen estimate stays 2. DH-014 waited while DH-013 was merged and its branch was rebased, so the cycle time of about 5.6 hours includes that wait.
 
 ```gherkin
 Feature: DH-014 Put furniture away
@@ -186,11 +188,11 @@ Feature: DH-014 Put furniture away
 | **I want** | a piece I set down really close to another piece to sit flush beside it |
 | **So that** | I can arrange furniture close together without the pieces bouncing apart |
 
-**Parent:** F-03.01 · **Priority:** Should · **State:** Testing · **Estimate:** 2 · **Depends on:** DH-013
+**Parent:** F-03.01 · **Priority:** Should · **State:** Done · **Estimate:** 2 · **Depends on:** DH-013
 
 **Estimate reason:** Low ambiguity after the playtest, one placement rule on the existing drag, medium feel because the magnet must stay weak, snap and release are partly unit-testable. New estimate, not frozen from the baseline.
 
-**Note:** Playtest of moving furniture, reported by Andrew Rose, 6 December 2026, 10:54 PM PT. He likes the gravity drop. When a dragged piece gets close to another piece it bounces away, which makes it hard to set pieces beside each other. He wants a snap so pieces can sit close, flush beside each other, including along an edge, instead of bouncing. A child would get frustrated by the bounce. A drop that is not near another piece still lands on the open floor. A spot that does not fit still slides back. The same night, before this story was finished, he added: the snap must not be aggressive. Pieces act like weak magnets. If a dragged piece gets really close to another, it can snap flush with a little space between them. If the child pulls it just a little apart, the snap lets go and the piece sits apart. The child must be able to pull away once they see it is about to snap. Grey-box only. No save: until DH-028, reload starts fresh (FD-01). Depends on DH-013. DH-013 and DH-014 stay as they are. Not deferred: this is gray-box behaviour, not high-fidelity art. Estimate 2 is new. It is not a number frozen from the locked 96-run baseline. It is recorded in TRACKING.md because the story is Ready.
+**Note:** Playtest of moving furniture, reported by Andrew Rose, 6 December 2026, 10:54 PM PT. He likes the gravity drop. When a dragged piece gets close to another piece it bounces away, which makes it hard to set pieces beside each other. He wants a snap so pieces can sit close, flush beside each other, including along an edge, instead of bouncing. A child would get frustrated by the bounce. A drop that is not near another piece still lands on the open floor. A spot that does not fit still slides back. The same night, before this story was finished, he added: the snap must not be aggressive. Pieces act like weak magnets. If a dragged piece gets really close to another, it can snap flush with a little space between them. If the child pulls it just a little apart, the snap lets go and the piece sits apart. The child must be able to pull away once they see it is about to snap. Grey-box only. No save: until DH-028, reload starts fresh (FD-01). Depends on DH-013. DH-013 and DH-014 were not rewritten, and their estimates were not changed. Not deferred: this is gray-box behaviour, not high-fidelity art. Estimate 2 is new. It is not a number frozen from the locked 96-run baseline. It is recorded in TRACKING.md. Close-out 9 December 2026 (America/Vancouver): Done. Playtest result (pass): snap pieces flush beside each other works. His 5 minutes was that playtest. Reported in the Grok Build client, Dec 8, 2026, about 6:14 PM PT. Merged 8 December 2026, 8:42 PM PT (PR #33). Actual runs 1, rework 0, gap -1. Estimate 2 vs actual 1 returns 1 run. That returned run was never taken from the bank, so spendable does not rise for it. The frozen estimate stays 2. DH-043 is not one of the 20 Gray box prototype done stories.
 
 ```gherkin
 Feature: DH-043 Snap pieces flush beside each other
@@ -248,11 +250,11 @@ Tint any piece from a small palette.
 | **I want** | to pick a new colour for a piece of furniture |
 | **So that** | my house looks the way I imagine it |
 
-**Parent:** F-03.02 · **Priority:** Must · **State:** Testing · **Estimate:** 2 · **Depends on:** DH-014
+**Parent:** F-03.02 · **Priority:** Must · **State:** Done · **Estimate:** 2 · **Depends on:** DH-014
 
 **Estimate reason:** Low ambiguity, tinting plus a swatch row, low novelty, small amount of feel, tint values are checkable.
 
-**Note:** The eight swatches are the tints list in items.json: red, orange, yellow, green, teal, blue, purple and pink. A tap changes that piece's fill at once. The rectangle and its dark outline stay. The colour is not saved: until DH-028, reload starts fresh (FD-01). Built while DH-014 was still Testing, because Andrew asked for it on 8 December 2026. DH-014 stays Testing. The frozen estimate stays 2.
+**Note:** The eight swatches are the tints list in items.json: red, orange, yellow, green, teal, blue, purple and pink. A tap changes that piece's fill at once. The rectangle and its dark outline stay. The colour is not saved: until DH-028, reload starts fresh (FD-01). Built while DH-014 was still Testing, because Andrew asked for it on 8 December 2026. DH-014 is now Done. The frozen estimate stays 2. Playtest (8 December 2026, America/Vancouver): he tapped placed pieces and changed their colour with the colour swatch. Playtest result (pass) on the Android tablet. His 5 minutes was that playtest. Reported in the Grok Build client, Dec 8, 2026, about 9:03 PM PT. Merged 8 December 2026, 10:32 PM PT (PR #34). Actual runs 1, rework 0, gap -1. Estimate 2 vs actual 1 returns 1 run.
 
 ```gherkin
 Feature: DH-015 Change a piece’s colour
