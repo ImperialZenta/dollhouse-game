@@ -56,7 +56,7 @@ import {
 } from '../house/zoom'
 import { isUpright } from '../stage/sideways'
 import { createFameFloat, type FameFloat } from '../fame/floatStar'
-import { addFame, createWallet, fameConfig, type FameWallet } from '../fame/fame'
+import { addFame, createWallet, fameConfig, setFame, type FameWallet } from '../fame/fame'
 import { COUNT_UP_MS, displayedFame, fameStarLabel, likedVisitFame } from '../fame/reward'
 import { parseItems, type FurnitureItem } from '../furniture/items'
 import {
@@ -284,6 +284,7 @@ export class StageScene extends Phaser.Scene {
   private dollLook: DollLook | null = null
   private wallet: FameWallet = createWallet()
   private fameView: ((fame: number) => void) | null = null
+  private walletView: ((fame: number) => void) | null = null
   /** While set, the bar counts from `from` to `to` over about one second. */
   private fameCount: { from: number; to: number; startedAt: number } | null = null
   private fameFloat: FameFloat = createFameFloat()
@@ -1420,17 +1421,36 @@ export class StageScene extends Phaser.Scene {
   grantFame(amount: number): void {
     this.wallet = addFame(this.wallet, amount)
     this.fameCount = null
+    this.publishWallet()
     this.publishFame()
   }
 
-  /** Shows the wallet total in the side menu. */
+  /** The dev fame editor calls this to replace the wallet total. The bar shows it at once. */
+  setWalletFame(amount: number): void {
+    this.wallet = setFame(this.wallet, amount)
+    this.fameCount = null
+    this.publishWallet()
+    this.publishFame()
+  }
+
+  /** Shows the wallet total in the side menu. During a count-up this is the rising number. */
   setFameView(view: (fame: number) => void): void {
     this.fameView = view
     this.publishFame()
   }
 
+  /** Shows the number held in the wallet, including while the bar is still counting. */
+  setWalletView(view: (fame: number) => void): void {
+    this.walletView = view
+    this.publishWallet()
+  }
+
   private publishFame(): void {
     this.fameView?.(this.shownFame(this.time.now))
+  }
+
+  private publishWallet(): void {
+    this.walletView?.(this.wallet.fame)
   }
 
   /** The number the child can read, mid count-up when a visit just paid. */
@@ -1471,6 +1491,7 @@ export class StageScene extends Phaser.Scene {
     const shown = this.shownFame(now)
     this.wallet = addFame(this.wallet, gain)
     this.fameCount = { from: shown, to: this.wallet.fame, startedAt: now }
+    this.publishWallet()
     this.publishFame()
     const origin = this.project(doll.feetX, doll.feetY - doll.height * 0.55)
     const bar = document.getElementById('fame-readout')?.getBoundingClientRect()
@@ -1483,6 +1504,11 @@ export class StageScene extends Phaser.Scene {
       { x: bar.left + bar.width / 2, y: bar.top + bar.height / 2 },
       now,
     )
+  }
+
+  /** Read-only wallet total for the dev stage hook. Gameplay does not call this. */
+  readWallet(): number {
+    return this.wallet.fame
   }
 
   /** Read-only fame display for the dev stage hook. Gameplay does not call this. */

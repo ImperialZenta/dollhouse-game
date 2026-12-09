@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fameJson from '../data/fame.json'
-import { addFame, createWallet, fameConfig, parseFameConfig } from './fame'
+import { addFame, createWallet, fameConfig, parseFameConfig, setFame } from './fame'
 import { beginHold, holdGain, LONG_PRESS_GAIN, LONG_PRESS_MS } from './devHold'
 
 describe('fame.json', () => {
@@ -23,6 +23,13 @@ describe('fame wallet', () => {
     const wallet = createWallet()
     expect(wallet.fame).toBe(0)
     expect(addFame(wallet, 10).fame).toBe(10)
+    expect(wallet.fame).toBe(0)
+  })
+
+  it('sets a new total without changing the previous wallet', () => {
+    const wallet = createWallet()
+    expect(setFame(wallet, 30).fame).toBe(30)
+    expect(setFame(wallet, 0)).toBe(wallet)
     expect(wallet.fame).toBe(0)
   })
 })

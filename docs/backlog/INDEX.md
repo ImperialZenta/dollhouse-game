@@ -4,7 +4,7 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, that is not blocked by a pending Foundational decision (FD-05 does not block), and that is not marked Deferred: after Gray box prototype done while that milestone is still open. A deferred story keeps its Draft or Ready state and is not taken until the milestone is reached.
 
-Draft: 6 · Ready: 11 · In Progress: 0 · Testing: 0 · Done: 26 · Estimated runs: 96
+Draft: 6 · Ready: 10 · In Progress: 0 · Testing: 1 · Done: 26 · Estimated runs: 96
 
 Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, not funded at the value review, and stays Draft. DH-041 adds 1 funded run, taking spendable banked runs from 11 to 10; reserve stays 8. DH-042 is unestimated and not counted. DH-043 adds 2 runs and is Done (1 actual against that estimate of 2). That estimate is new (6 December 2026, America/Vancouver) and is not frozen from the 96-run baseline. It was not funded from the bank, so its returned 1 run does not increase spendable. TRACKING.md has spendable 27 and reserve 8 after the DH-024 close-out (13 after the DH-012 close-out, plus 6 runs returned by DH-013, DH-014, DH-015 and DH-020, plus 4 runs returned by DH-021, plus 2 runs returned by DH-022, which is 23 plus 2; DH-023 returns 0 runs (estimate 2, actual 2) so spendable stays 25; DH-024 returns 2 runs (estimate 3, actual 1) so spendable goes from 25 to 27). The baseline stays 96. Story estimates in the tables sum to 121, plus DH-042 unestimated: 96 locked baseline, 22 wardrobe, 1 for DH-041, 2 for DH-043.
 
@@ -203,7 +203,7 @@ Visiting dolls with tastes make the child’s furnishing choices matter, and pay
 |---|---|---|---|---|---|---|
 | **F-04.01** | **Fame bar** | E-04 | | | 3 | |
 | DH-019 | See my fame | F-04.01 | Must | Done | 2 | DH-002 |
-| DH-041 | Dev-only fame editor | F-04.01 | Must | Ready | 1 | DH-019 |
+| DH-041 | Dev-only fame editor | F-04.01 | Must | Testing | 1 | DH-019 |
 | **F-04.02** | **Visiting dolls** | E-04 | | | 13 | |
 | DH-020 | A visitor arrives at the front door | F-04.02 | Must | Done | 3 | DH-009 |
 | DH-021 | A visitor goes to the things they like | F-04.02 | Must | Done | 5 | DH-020, DH-012 |

@@ -37,6 +37,7 @@ interface StairReader {
 
 interface FameReader {
   readFame: () => { fame: number; x: number; y: number; width: number; height: number } | null
+  readWallet: () => number
 }
 
 interface PieceReader {
@@ -89,6 +90,7 @@ declare global {
       readRooms: () => { id: string; level: string; locked: boolean; x: number; y: number; width: number; height: number }[]
       readStairs: () => { id: string; lowerId: string; upperId: string; x: number; y: number; width: number; height: number }[]
       readFame: () => { fame: number; x: number; y: number; width: number; height: number } | null
+      readWallet: () => number
       readPieces: () => StandingReadout[]
       readCarry: () => CarryReadout | null
       project: (worldX: number, worldY: number) => { x: number; y: number } | null
@@ -119,7 +121,8 @@ function isStairReader(scene: Phaser.Scene): scene is Phaser.Scene & StairReader
 }
 
 function isFameReader(scene: Phaser.Scene): scene is Phaser.Scene & FameReader {
-  return typeof (scene as Partial<FameReader>).readFame === 'function'
+  const reader = scene as Partial<FameReader>
+  return typeof reader.readFame === 'function' && typeof reader.readWallet === 'function'
 }
 
 function isPieceReader(scene: Phaser.Scene): scene is Phaser.Scene & PieceReader {
@@ -179,6 +182,13 @@ export function installStageProbe(game: Phaser.Game): void {
         return null
       }
       return scene.readFame()
+    },
+    readWallet: () => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isFameReader(scene)) {
+        return 0
+      }
+      return scene.readWallet()
     },
     readPieces: () => {
       const scene = game.scene.getScene('stage')

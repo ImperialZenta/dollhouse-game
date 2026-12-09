@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import itemsJson from './data/items.json';
 import { installDollMaker } from './doll/maker';
 import { attachFameHold } from './fame/devHold';
+import { fameEditorRequested, TOP_UP_FAME } from './fame/editor';
+import { createFameEditor, type FameEditor } from './fame/editorView';
 import { installPutAway } from './furniture/putAwayView';
 import { parseTints } from './furniture/tint';
 import { installFurnitureTray } from './furniture/trayView';
@@ -51,6 +53,16 @@ const game = new Phaser.Game({
 installSidewaysPlay(game);
 const houseMenu = createSideMenu();
 const fameReadout = createFameReadout(houseMenu);
+const fameEditor: FameEditor | null = fameEditorRequested(window.location.search)
+  ? createFameEditor(document.body, {
+      setFame(amount) {
+        stageScene()?.setWalletFame(amount);
+      },
+      topUp() {
+        stageScene()?.grantFame(TOP_UP_FAME);
+      },
+    })
+  : null;
 
 function stageScene(): StageScene | null {
   const scene = game.scene.getScene('stage');
@@ -92,6 +104,9 @@ installDollMaker((look) => {
       scene.watchPiece(onArmedPiece);
     }
     scene.setFameView((fame) => fameReadout.setFame(fame));
+    if (fameEditor) {
+      scene.setWalletView((fame) => fameEditor.setFame(fame));
+    }
     scene.showHouse(look);
   }
 });

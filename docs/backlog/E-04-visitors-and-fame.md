@@ -61,13 +61,13 @@ Feature: DH-019 See my fame
 | **I want** | a hidden panel that can top up or set fame |
 | **So that** | I can try buying a room without playing through visits |
 
-**Parent:** F-04.01 · **Priority:** Must · **State:** Ready · **Estimate:** 1 · **Depends on:** DH-019
+**Parent:** F-04.01 · **Priority:** Must · **State:** Testing · **Estimate:** 1 · **Depends on:** DH-019
 
 **Funding:** 1 run from banked runs. Spendable goes from 11 to 10. Reserve stays 8. Not part of the locked 96-run baseline. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
 **Estimate reason:** Low ambiguity, one hidden panel on the fame wallet, low novelty, no kid-facing feel, set and top-up are unit-testable.
 
-**Note:** Developer debug panel only, hidden behind a debug flag, not visible to kids. It tops up or sets fame so DH-026 and DH-027 can be tested without a visit. Intended to be refactored out later. The fame store is called wallet in code for now. The kid-facing name is undecided and is out of scope here; the panel says fame, the same word as the bar from DH-019.
+**Note:** Developer debug panel only, hidden behind a debug flag, not visible to kids. It tops up or sets fame so DH-026 and DH-027 can be tested without a visit. Intended to be refactored out later. The fame store is called wallet in code for now. The kid-facing name is undecided and is out of scope here; the panel says fame, the same word as the bar from DH-019. Moved to Testing on 9 December 2026 (America/Vancouver). The panel is on screen only when the address includes ?debug=1. With no flag it is not in the page, and tapping the fame bar or Furniture does not open one. With the flag, the panel shows the fame number held in the wallet. Set writes that number into the wallet and the fame bar. Top up 10 adds 10. Buttons are at least 48 CSS px. A reload starts at 0. The DH-019 dev long-press stays on dev builds. The frozen estimate stays 1.
 
 #### Open questions
 
