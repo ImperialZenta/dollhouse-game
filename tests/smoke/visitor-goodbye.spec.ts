@@ -18,6 +18,7 @@ interface VisitorReadout {
   alpha: number
   feetX: number
   feetY: number
+  door: { x: number; y: number; width: number; height: number }
   walkEndsAtMs: number | null
   bubble: SpeechBubble | null
 }
@@ -122,11 +123,13 @@ test('she says goodbye, fades at the front door, and the next countdown starts',
   }
 
   await setElapsed(page, leaving.walkEndsAtMs + Math.floor(leaving.fadeMs / 2))
-  const fading = requireVisitor(await readVisitor(page), 'she should be fading at the door')
+  const fading = requireVisitor(await readVisitor(page), 'she should be fading in the doorway')
   expect(fading.phase).toBe('fading')
   expect(fading.alpha).toBeGreaterThan(0.4)
   expect(fading.alpha).toBeLessThan(0.6)
-  expect(Math.abs(fading.feetX - doorX)).toBeLessThan(2)
+  expect(fading.feetX).toBeLessThan(doorX)
+  const doorMid = fading.door.x + fading.door.width / 2
+  expect(Math.abs(fading.feetX - doorMid)).toBeLessThan(fading.door.width)
   expect(Math.abs(fading.feetY - doorY)).toBeLessThan(2)
   await page.screenshot({ path: 'artifacts/smoke/24-visitor-fade.png' })
 

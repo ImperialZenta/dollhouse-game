@@ -4,7 +4,7 @@
  * With nothing she likes, she walks to the middle of the Living room
  * and looks around. Nothing here scolds her or the child.
  * When the visit is finished she says goodbye, walks to the front door,
- * and fades out. Speech text is chosen outside this walk.
+ * and fades while she passes through it. Speech text is chosen outside this walk.
  */
 import { roomFloorLine, roomSideWidth, type PlacedPixelRoom } from '../house/layout'
 import type { Stairway } from '../house/stairs'
@@ -14,6 +14,28 @@ import { sampleWalk, walkPath, type Facing, type WalkPoint } from '../doll/walk'
 export const LOOK_TURN_MS = 900
 
 const AIM_MOVE_PX = 4
+
+/** The painted front door she leaves through. */
+export interface DoorSlab {
+  x: number
+  width: number
+}
+
+/**
+ * Feet x where her body first meets the door, and where she has passed through it.
+ * The inside x is where she waits, on the room side of the slab.
+ */
+export function doorPassage(insideX: number, slab: DoorSlab, bodyWidth: number): { meetX: number; throughX: number } {
+  const half = Math.max(bodyWidth, 1) / 2
+  const mid = slab.x + Math.max(slab.width, 0) / 2
+  const outward = insideX >= mid ? -1 : 1
+  const near = outward < 0 ? slab.x + slab.width : slab.x
+  const far = outward < 0 ? slab.x : slab.x + slab.width
+  return {
+    meetX: near - outward * half,
+    throughX: far + outward * half,
+  }
+}
 
 export type VisitPhase = 'door' | 'walking' | 'using' | 'looking' | 'settled' | 'leaving' | 'fading' | 'gone'
 
@@ -35,6 +57,10 @@ export interface VisitWorld {
   likes: readonly string[]
   /** Feet just inside the front door, where she waits. */
   door: WalkPoint
+  /** The front-door slab. She fades while she walks through it. */
+  doorSlab: DoorSlab
+  /** Width of her body, so the fade starts when she meets the door. */
+  bodyWidth: number
   livingRoomId: string
   speed: number
   useMs: number
@@ -254,67 +280,54 @@ function advanceOnce(state: VisitActivity, elapsed: number, world: VisitWorld): 
   }
 
   if (state.phase === 'fading') {
-    const fadeMs = world.fadeMs > 0 ? world.fadeMs : 0
-    const end = state.phaseStartedMs + fadeMs
-    if (fadeMs > 0 && elapsed < end) {
-      const fade = (elapsed - state.phaseStartedMs) / fadeMs
-      return { ...state, elapsedMs: elapsed, fade, using: false, looking: false }
-    }
-    const leftAt = fadeMs > 0 ? end : state.phaseStartedMs
-    return {
-      ...state,
-      phase: 'gone',
-      elapsedMs: leftAt,
-      phaseStartedMs: state.phaseStartedMs,
-      fade: 1,
-      leftAtMs: leftAt,
-      using: false,
-      looking: false,
-      path: null,
-      targetId: null,
-      walkEndsAtMs: null,
-    }
+    return stepDoorPass(state, elapsed, world)
   }
 
   return { ...state, elapsedMs: elapsed, using: false, looking: false }
 }
 
 function startLeave(state: VisitActivity, world: VisitWorld): VisitActivity {
-  const route = routeTo(state.feet, world.door, world)
-  if (!route || route.length < 1.5) {
-    const end = route?.path[route.path.length - 1]
-    const feet = end ?? world.door
-    return beginFade({ ...state, feet: { x: feet.x, y: feet.y, roomId: feet.roomId } }, state.elapsedMs)
+  const pass = doorPassage(world.door.x, world.doorSlab, world.bodyWidth)
+  const through = { x: pass.throughX, y: world.door.y, roomId: world.door.roomId }
+  if (reachedMeet(state.feet.x, pass)) {
+    return beginDoorPass(state, state.elapsedMs, through, world)
   }
-  const duration = walkDuration(route.path, world.speed)
+  const meet = { x: pass.meetX, y: world.door.y, roomId: world.door.roomId }
+  const route = routeTo(state.feet, meet, world)
+  const path = route && route.length >= 1.5 ? route.path : [state.feet, meet]
+  const duration = walkDuration(path, world.speed)
   return {
     ...state,
     phase: 'leaving',
     targetId: null,
-    aimX: world.door.x,
-    aimY: world.door.y,
-    path: route.path,
+    aimX: meet.x,
+    aimY: meet.y,
+    path,
     walkStartedMs: state.elapsedMs,
     walkEndsAtMs: Number.isFinite(duration) ? state.elapsedMs + duration : null,
     phaseStartedMs: state.elapsedMs,
     using: false,
     looking: false,
     fade: 0,
-    crossedStairs: state.crossedStairs || pathUsesStairs(route.path, world.stairs),
+    crossedStairs: state.crossedStairs || pathUsesStairs(path, world.stairs),
   }
 }
 
 function stepLeaving(state: VisitActivity, elapsed: number, world: VisitWorld): VisitActivity {
+  const pass = doorPassage(world.door.x, world.doorSlab, world.bodyWidth)
+  const through = { x: pass.throughX, y: world.door.y, roomId: world.door.roomId }
   if (!state.path) {
-    return beginFade(state, state.elapsedMs)
+    return beginDoorPass(state, state.elapsedMs, through, world)
   }
   const duration = walkDuration(state.path, world.speed)
   const arrival = state.walkStartedMs + duration
   if (duration < 1 || elapsed >= arrival - 0.05) {
     const end = state.path[state.path.length - 1] ?? state.feet
-    return beginFade(
+    return beginDoorPass(
       { ...state, feet: { x: end.x, y: end.y, roomId: end.roomId } },
       Number.isFinite(arrival) ? arrival : state.elapsedMs,
+      through,
+      world,
     )
   }
   const sample = sampleWalk(state.path, elapsed - state.walkStartedMs, world.speed, state.facing)
@@ -330,21 +343,97 @@ function stepLeaving(state: VisitActivity, elapsed: number, world: VisitWorld): 
   }
 }
 
-function beginFade(state: VisitActivity, at: number): VisitActivity {
+/** Walk the last step through the slab, fading as her body crosses it. */
+function beginDoorPass(state: VisitActivity, at: number, through: WalkPoint, world: VisitWorld): VisitActivity {
+  const duration = world.fadeMs > 0 ? world.fadeMs : 1
+  const feet = { ...state.feet }
+  if (Math.abs(feet.x - through.x) < 1 && Math.abs(feet.y - through.y) < 1) {
+    return {
+      ...state,
+      phase: 'gone',
+      elapsedMs: at,
+      feet,
+      fade: 1,
+      leftAtMs: at,
+      path: null,
+      targetId: null,
+      walkEndsAtMs: null,
+      using: false,
+      looking: false,
+    }
+  }
   return {
     ...state,
     phase: 'fading',
-    elapsedMs: at,
-    phaseStartedMs: at,
-    path: null,
+    feet,
+    path: [feet, through],
     targetId: null,
-    walkEndsAtMs: null,
-    aimX: state.feet.x,
-    aimY: state.feet.y,
+    aimX: through.x,
+    aimY: through.y,
+    walkStartedMs: at,
+    walkEndsAtMs: at + duration,
+    phaseStartedMs: at,
     using: false,
     looking: false,
-    fade: 0,
+    fade: passFade(feet.x, feet.x, through.x),
+    facing: through.x < feet.x ? -1 : 1,
   }
+}
+
+function stepDoorPass(state: VisitActivity, elapsed: number, world: VisitWorld): VisitActivity {
+  const duration = world.fadeMs > 0 ? world.fadeMs : 1
+  const endAt = state.walkStartedMs + duration
+  const through = state.path?.[state.path.length - 1] ?? state.feet
+  const meetX = state.path?.[0]?.x ?? state.feet.x
+  if (elapsed >= endAt - 0.05) {
+    return {
+      ...state,
+      phase: 'gone',
+      elapsedMs: endAt,
+      feet: { x: through.x, y: through.y, roomId: through.roomId },
+      fade: 1,
+      leftAtMs: endAt,
+      path: null,
+      targetId: null,
+      walkEndsAtMs: null,
+      using: false,
+      looking: false,
+    }
+  }
+  const length = pathLength(state.path ?? [])
+  const speed = length > 0 ? length / duration : 0
+  const sample = sampleWalk(state.path ?? [state.feet], elapsed - state.walkStartedMs, speed > 0 ? speed : 0.0001, state.facing)
+  return {
+    ...state,
+    phase: 'fading',
+    elapsedMs: elapsed,
+    feet: { x: sample.x, y: sample.y, roomId: sample.roomId },
+    facing: sample.facing,
+    fade: passFade(sample.x, meetX, through.x),
+    using: false,
+    looking: false,
+    walkEndsAtMs: endAt,
+  }
+}
+
+function reachedMeet(feetX: number, pass: { meetX: number; throughX: number }): boolean {
+  const outward = pass.throughX < pass.meetX ? -1 : 1
+  return (feetX - pass.meetX) * outward >= -1.5
+}
+
+function passFade(feetX: number, meetX: number, throughX: number): number {
+  const span = throughX - meetX
+  if (Math.abs(span) < 0.5) {
+    return 1
+  }
+  const along = (feetX - meetX) / span
+  if (along <= 0) {
+    return 0
+  }
+  if (along >= 1) {
+    return 1
+  }
+  return along
 }
 
 function arrive(state: VisitActivity, arrival: number): VisitActivity {

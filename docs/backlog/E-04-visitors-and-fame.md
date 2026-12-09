@@ -236,7 +236,7 @@ Feature: DH-022 A visitor shows how the visit feels
 
 **Estimate reason:** Low ambiguity, simple end of the visit sequence, low novelty, low feel, the timer reset is unit-testable.
 
-**Note:** Moved to Testing on 9 December 2026 (America/Vancouver). When her visit is finished she stands still and a cream bubble says "Goodbye, and thank you!" for speechMs, with a yellow happy face. Then she walks to the front door, fades out over fadeMs from src/data/visitors.json, and no visitor is left in the house. The next countdown uses afterLeaveMs from DH-020, starting at the moment she finishes fading. A reload starts fresh. The frozen estimate stays 2.
+**Note:** Moved to Testing on 9 December 2026 (America/Vancouver). When her visit is finished she stands still and a cream bubble says "Goodbye, and thank you!" for speechMs, with a yellow happy face. Then she walks until she meets the front door and fades over fadeMs while she passes through it, and no visitor is left in the house. The next countdown uses afterLeaveMs from DH-020, starting at the moment she finishes fading. A reload starts fresh. The frozen estimate stays 2. Playtest fix the same day: she was fading at the waiting spot, short of the door. She now keeps walking until her body meets the door, then fades while she walks through it.
 
 ```gherkin
 Feature: DH-023 A visitor says goodbye and leaves

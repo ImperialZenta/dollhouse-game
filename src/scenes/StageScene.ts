@@ -2334,7 +2334,7 @@ export class StageScene extends Phaser.Scene {
   /**
    * Walk her from the door to liked pieces, nearest first.
    * The visit clock drives the walk, so a time jump still plays the stops in order.
-   * When the visit is finished she says goodbye, walks back to the door and fades.
+   * When the visit is finished she says goodbye, walks into the front door, and fades while she passes through it.
    * Returns the clock time she finished fading, or null while she is still here.
    */
   private syncVisitorBody(elapsed: number): number | null {
@@ -2372,6 +2372,8 @@ export class StageScene extends Phaser.Scene {
       maxStops: VISIT_RULES.maxStops,
       goodbyeMs: VISIT_RULES.speech.speechMs,
       fadeMs: VISIT_RULES.fadeMs,
+      doorSlab: { x: door.slab.x, width: door.slab.width },
+      bodyWidth: height > 0 ? figureLayout(height).dress.hemWidth : 48,
       enterAtMs: present.arrivedAtMs + VISIT_RULES.doorbellMs,
       besideGap: gap,
     })
@@ -2396,14 +2398,13 @@ export class StageScene extends Phaser.Scene {
       height: room.rect.height * this.dollHeightOfRoom,
       roomHeight: room.rect.height,
       facing: activity.facing,
-      walking: activity.phase === 'walking' || activity.phase === 'leaving',
+      walking: activity.phase === 'walking' || activity.phase === 'leaving' || activity.phase === 'fading',
       using: activity.using,
       looking: activity.looking,
     }
     doll.setPose(pose)
-    const alpha = 1 - activity.fade
-    doll.setAlpha(alpha)
-    this.visitorName?.setAlpha(alpha)
+    doll.setAlpha(1 - activity.fade)
+    this.visitorName?.setAlpha(1 - activity.fade)
     this.placeVisitorName(activity.feet.x, activity.feet.y, room.rect, pose.height)
     const target = pieces.find((piece) => piece.id === activity.targetId)
     this.syncSpeech(activity, target?.itemId ?? '', target?.tags ?? [])

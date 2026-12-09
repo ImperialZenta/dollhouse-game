@@ -8,7 +8,17 @@ import { walkSpeed } from '../doll/walk'
 import { layoutHouse, parseHouse, placeHouse, roomFloorLine } from '../house/layout'
 import { STAIR_WIDTH_OF_DOLL, stairwaysFor } from '../house/stairs'
 import { frontDoorFor, standClearOfStairs } from './door'
-import { LOOK_TURN_MS, beginVisit, feetOnStairs, likesTags, stepActivity, type VisitActivity, type VisitPiece, type VisitWorld } from './taste'
+import {
+  LOOK_TURN_MS,
+  beginVisit,
+  doorPassage,
+  feetOnStairs,
+  likesTags,
+  stepActivity,
+  type VisitActivity,
+  type VisitPiece,
+  type VisitWorld,
+} from './taste'
 import { parseVisitors } from './visitors'
 
 function houseWorld(pieces: readonly VisitPiece[]): { world: VisitWorld; doorX: number } {
@@ -39,6 +49,8 @@ function houseWorld(pieces: readonly VisitPiece[]): { world: VisitWorld; doorX: 
     pieces,
     likes: ['books'],
     door: { x: feetX, y: door.stand.y, roomId: door.roomId },
+    doorSlab: { x: door.slab.x, width: door.slab.width },
+    bodyWidth: figureLayout(height).dress.hemWidth,
     livingRoomId: 'living-room',
     speed: walkSpeed(living.rect.width),
     useMs: rules.useMs,
@@ -271,18 +283,31 @@ describe('a visitor goes to the things she likes', () => {
       throw new Error('the walk to the door has no end')
     }
 
+    const pass = doorPassage(world.door.x, world.doorSlab, world.bodyWidth)
+    expect(pass.meetX).toBeLessThan(world.door.x)
+    expect(pass.throughX).toBeLessThan(world.doorSlab.x)
+
     visit = at(visit, back + 30, world)
     expect(visit.phase).toBe('fading')
     expect(visit.feet.roomId).toBe(world.door.roomId)
-    expect(Math.abs(visit.feet.x - world.door.x)).toBeLessThan(2)
-    expect(Math.abs(visit.feet.y - world.door.y)).toBeLessThan(2)
+    expect(visit.feet.x).toBeLessThan(world.door.x)
+    expect(visit.feet.x).toBeLessThanOrEqual(pass.meetX + 2)
+    expect(visit.feet.x).toBeGreaterThan(pass.throughX)
     expect(visit.fade).toBeGreaterThan(0)
     expect(visit.fade).toBeLessThan(1)
+
+    const mid = at(visit, back + world.fadeMs / 2, world)
+    expect(mid.phase).toBe('fading')
+    expect(mid.fade).toBeGreaterThan(0.4)
+    expect(mid.fade).toBeLessThan(0.6)
+    expect(Math.abs(mid.feet.x - (world.doorSlab.x + world.doorSlab.width / 2))).toBeLessThan(world.bodyWidth)
 
     visit = at(visit, back + world.fadeMs + 20, world)
     expect(visit.phase).toBe('gone')
     expect(visit.leftAtMs).toBe(back + world.fadeMs)
     expect(visit.fade).toBe(1)
+    expect(Math.abs(visit.feet.x - pass.throughX)).toBeLessThan(2)
+    expect(visit.feet.x).toBeLessThan(world.doorSlab.x)
   })
 
   it('leaves from the Living room when nothing matches, without skipping goodbye', () => {
@@ -302,6 +327,8 @@ describe('a visitor goes to the things she likes', () => {
       throw new Error('she left without a time')
     }
     expect(leftAt).toBeGreaterThan(ends + world.lookMs + world.goodbyeMs)
-    expect(Math.abs(visit.feet.x - world.door.x)).toBeLessThan(2)
+    const pass = doorPassage(world.door.x, world.doorSlab, world.bodyWidth)
+    expect(Math.abs(visit.feet.x - pass.throughX)).toBeLessThan(2)
+    expect(visit.feet.x).toBeLessThan(world.doorSlab.x)
   })
 })

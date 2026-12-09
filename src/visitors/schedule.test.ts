@@ -66,6 +66,18 @@ describe('visitor arrivals', () => {
     expect(next.clock.present?.arrivedAtMs).toBe(leftAt + rules.afterLeaveMs)
   })
 
+  it('admits the next visitor when a fractional leave time rounds onto the due moment', () => {
+    const first = stepVisits(startVisits(), rules.firstArrivalMs, rules).clock
+    const leftAt = rules.firstArrivalMs + 9_000 + 0.99297666667
+    const left = visitorLeft(first, leftAt)
+    const due = leftAt + rules.afterLeaveMs
+    const early = stepVisits(left, due - 1, rules)
+    expect(early.arrived).toBeNull()
+    const arrived = stepVisits(left, due, rules)
+    expect(arrived.arrived).toBe('nia')
+    expect(arrived.clock.present?.arrivedAtMs).toBeCloseTo(due, 5)
+  })
+
   it('admits nobody when the list is empty', () => {
     const step = stepVisits(startVisits(), 60_000, { ...rules, visitors: [] })
     expect(step.arrived).toBeNull()

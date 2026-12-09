@@ -41,7 +41,9 @@ export function stepVisits(clock: VisitClock, elapsedMs: number, rules: VisitRul
   }
 
   const wait = clock.phase === 'first' ? rules.firstArrivalMs : rules.afterLeaveMs
-  if (elapsed - clock.waitStartedMs < wait) {
+  const dueAt = clock.waitStartedMs + wait
+  // A fractional leave time can make elapsed sit a hair under dueAt.
+  if (elapsed < dueAt - 0.05) {
     return { clock: { ...clock, elapsedMs: elapsed }, arrived: null }
   }
 
@@ -55,7 +57,7 @@ export function stepVisits(clock: VisitClock, elapsedMs: number, rules: VisitRul
     clock: {
       elapsedMs: elapsed,
       nextIndex: (index + 1) % rules.visitors.length,
-      present: { id: visitor.id, arrivedAtMs: clock.waitStartedMs + wait },
+      present: { id: visitor.id, arrivedAtMs: dueAt },
       waitStartedMs: clock.waitStartedMs,
       phase: clock.phase,
     },
