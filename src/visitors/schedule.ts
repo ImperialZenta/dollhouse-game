@@ -63,17 +63,22 @@ export function stepVisits(clock: VisitClock, elapsedMs: number, rules: VisitRul
   }
 }
 
-/** The next wait starts when she leaves. Leaving itself is a later story. */
-export function visitorLeft(clock: VisitClock, elapsedMs: number): VisitClock {
-  const elapsed = forward(clock.elapsedMs, elapsedMs)
+/**
+ * The next wait starts when she has faded out.
+ * `leftAtMs` is that moment. The clock may already be ahead of it after a time jump,
+ * and the countdown still starts at `leftAtMs`, not at the jump.
+ */
+export function visitorLeft(clock: VisitClock, leftAtMs: number): VisitClock {
+  const elapsed = forward(clock.elapsedMs, leftAtMs)
   if (!clock.present) {
     return { ...clock, elapsedMs: elapsed }
   }
+  const leftAt = Number.isFinite(leftAtMs) ? leftAtMs : elapsed
   return {
     elapsedMs: elapsed,
     nextIndex: clock.nextIndex,
     present: null,
-    waitStartedMs: elapsed,
+    waitStartedMs: leftAt,
     phase: 'after-leave',
   }
 }

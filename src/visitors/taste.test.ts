@@ -44,6 +44,8 @@ function houseWorld(pieces: readonly VisitPiece[]): { world: VisitWorld; doorX: 
     useMs: rules.useMs,
     lookMs: rules.lookAroundMs,
     maxStops: rules.maxStops,
+    goodbyeMs: rules.speech.speechMs,
+    fadeMs: rules.fadeMs,
     enterAtMs: rules.doorbellMs,
     besideGap: 28,
   }
@@ -237,5 +239,69 @@ describe('a visitor goes to the things she likes', () => {
     visit = at(visit, ends + 400, world)
     expect(visit.phase).toBe('walking')
     expect(visit.targetId).toBe('shelf')
+  })
+
+  it('says goodbye, walks back to the front door, and fades out', () => {
+    const built = houseWorld([])
+    const bedroom = built.world.rooms.find((placed) => placed.room.id === 'bedroom')
+    if (!bedroom) {
+      throw new Error('the bedroom is missing')
+    }
+    const shelf = piece('shelf', 'bedroom', bedroom.rect.x + bedroom.rect.width * 0.62, ['books'])
+    const world = { ...built.world, pieces: [shelf] }
+    let visit = beginVisit(world.door, 0)
+    visit = at(visit, world.enterAtMs, world)
+    const ends = visit.walkEndsAtMs
+    if (ends === null) {
+      throw new Error('the walk to the bookshelf has no end')
+    }
+
+    visit = at(visit, ends + world.useMs + 40, world)
+    expect(visit.phase).toBe('settled')
+    expect(visit.usedIds).toEqual(['shelf'])
+
+    visit = at(visit, ends + world.useMs + world.goodbyeMs - 20, world)
+    expect(visit.phase).toBe('settled')
+
+    visit = at(visit, ends + world.useMs + world.goodbyeMs + 30, world)
+    expect(visit.phase).toBe('leaving')
+    expect(visit.crossedStairs).toBe(true)
+    const back = visit.walkEndsAtMs
+    if (back === null) {
+      throw new Error('the walk to the door has no end')
+    }
+
+    visit = at(visit, back + 30, world)
+    expect(visit.phase).toBe('fading')
+    expect(visit.feet.roomId).toBe(world.door.roomId)
+    expect(Math.abs(visit.feet.x - world.door.x)).toBeLessThan(2)
+    expect(Math.abs(visit.feet.y - world.door.y)).toBeLessThan(2)
+    expect(visit.fade).toBeGreaterThan(0)
+    expect(visit.fade).toBeLessThan(1)
+
+    visit = at(visit, back + world.fadeMs + 20, world)
+    expect(visit.phase).toBe('gone')
+    expect(visit.leftAtMs).toBe(back + world.fadeMs)
+    expect(visit.fade).toBe(1)
+  })
+
+  it('leaves from the Living room when nothing matches, without skipping goodbye', () => {
+    const built = houseWorld([])
+    const world = { ...built.world, pieces: [] as VisitPiece[] }
+    let visit = beginVisit(world.door, 0)
+    visit = at(visit, world.enterAtMs, world)
+    const ends = visit.walkEndsAtMs
+    if (ends === null) {
+      throw new Error('the wander has no end')
+    }
+
+    visit = at(visit, ends + world.lookMs + world.goodbyeMs + world.fadeMs + 50_000, world)
+    expect(visit.phase).toBe('gone')
+    const leftAt = visit.leftAtMs
+    if (leftAt === null) {
+      throw new Error('she left without a time')
+    }
+    expect(leftAt).toBeGreaterThan(ends + world.lookMs + world.goodbyeMs)
+    expect(Math.abs(visit.feet.x - world.door.x)).toBeLessThan(2)
   })
 })

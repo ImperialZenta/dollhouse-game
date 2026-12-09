@@ -8,6 +8,7 @@ import {
   bubblePlateCenter,
   bubbleShows,
   bubbleTextWorldPx,
+  goodbyeShows,
   parseSpeech,
   pieceLine,
   speechLines,
@@ -30,6 +31,11 @@ describe('visitor speech', () => {
     expect(bubbleShows('door', 0, 0, speech.speechMs)).toBe(false)
     expect(bubbleShows('settled', 0, 10, speech.speechMs)).toBe(false)
     expect(bubbleShows('using', 1_000, 900, speech.speechMs)).toBe(false)
+    expect(goodbyeShows('settled', 1_000, 1_000, speech.speechMs)).toBe(true)
+    expect(goodbyeShows('settled', 1_000, 1_000 + speech.speechMs - 1, speech.speechMs)).toBe(true)
+    expect(goodbyeShows('settled', 1_000, 1_000 + speech.speechMs, speech.speechMs)).toBe(false)
+    expect(goodbyeShows('using', 1_000, 1_000, speech.speechMs)).toBe(false)
+    expect(goodbyeShows('leaving', 1_000, 1_000, speech.speechMs)).toBe(false)
   })
 
   it('names the lamp, and stays kind when nothing matches', () => {
@@ -37,6 +43,8 @@ describe('visitor speech', () => {
     expect(pieceLine(speech, 'new-stool', ['cozy'])).toBe('This feels so cosy!')
     expect(pieceLine(speech, 'mystery', ['sittable'])).toBe('This is lovely!')
     expect(speech.looking).toBe('What a lovely house!')
+    expect(speech.goodbye).toMatch(/goodbye/i)
+    expect(speech.goodbye).toMatch(/thank you/i)
   })
 
   it('gives every liked piece its own warm line', () => {
@@ -67,9 +75,15 @@ describe('visitor speech', () => {
     expect(() =>
       parseSpeech({
         speechMs: 4_000,
-        speech: { looking: 'Hello', warm: 'Hello', items: {}, tags: {} },
+        speech: { looking: 'Hello', goodbye: 'Hello', warm: 'Hello', items: {}, tags: {} },
       }),
     ).toThrow(/speechMs/)
+    expect(() =>
+      parseSpeech({
+        speechMs: 2_500,
+        speech: { looking: 'Hello', warm: 'Hello', items: {}, tags: {} },
+      }),
+    ).toThrow(/goodbye/)
   })
 
   it('keeps the words and the happy face readable at the starting zoom', () => {

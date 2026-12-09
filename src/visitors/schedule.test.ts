@@ -46,6 +46,26 @@ describe('visitor arrivals', () => {
     expect(seen).toEqual(['lila', 'nia', 'bea', 'lila'])
   })
 
+  it('starts the next countdown at the moment she left, even after a time jump', () => {
+    const first = stepVisits(startVisits(), rules.firstArrivalMs, rules).clock
+    const leftAt = rules.firstArrivalMs + 9_000
+    const beforeDue = stepVisits(first, leftAt + rules.afterLeaveMs - 1, rules).clock
+    const waiting = visitorLeft(beforeDue, leftAt)
+    expect(waiting.present).toBeNull()
+    expect(waiting.phase).toBe('after-leave')
+    expect(waiting.waitStartedMs).toBe(leftAt)
+    expect(waiting.elapsedMs).toBe(leftAt + rules.afterLeaveMs - 1)
+    expect(stepVisits(waiting, waiting.elapsedMs, rules).arrived).toBeNull()
+
+    const jumped = stepVisits(first, leftAt + rules.afterLeaveMs + 30_000, rules).clock
+    const left = visitorLeft(jumped, leftAt)
+    expect(left.waitStartedMs).toBe(leftAt)
+    expect(left.elapsedMs).toBe(leftAt + rules.afterLeaveMs + 30_000)
+    const next = stepVisits(left, left.elapsedMs, rules)
+    expect(next.arrived).toBe('nia')
+    expect(next.clock.present?.arrivedAtMs).toBe(leftAt + rules.afterLeaveMs)
+  })
+
   it('admits nobody when the list is empty', () => {
     const step = stepVisits(startVisits(), 60_000, { ...rules, visitors: [] })
     expect(step.arrived).toBeNull()

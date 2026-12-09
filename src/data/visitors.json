@@ -6,8 +6,10 @@
   "lookAroundMs": 3000,
   "maxStops": 3,
   "speechMs": 2500,
+  "fadeMs": 1000,
   "speech": {
     "looking": "What a lovely house!",
+    "goodbye": "Goodbye, and thank you!",
     "warm": "This is lovely!",
     "items": {
       "lamp": "Ooh, a cosy lamp!",

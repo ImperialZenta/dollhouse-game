@@ -3,7 +3,8 @@
  * She uses up to maxStops pieces, nearest first, then settles.
  * With nothing she likes, she walks to the middle of the Living room
  * and looks around. Nothing here scolds her or the child.
- * Speech is chosen outside this walk. She does not leave. That is a later story.
+ * When the visit is finished she says goodbye, walks to the front door,
+ * and fades out. Speech text is chosen outside this walk.
  */
 import { roomFloorLine, roomSideWidth, type PlacedPixelRoom } from '../house/layout'
 import type { Stairway } from '../house/stairs'
@@ -14,7 +15,7 @@ export const LOOK_TURN_MS = 900
 
 const AIM_MOVE_PX = 4
 
-export type VisitPhase = 'door' | 'walking' | 'using' | 'looking' | 'settled'
+export type VisitPhase = 'door' | 'walking' | 'using' | 'looking' | 'settled' | 'leaving' | 'fading' | 'gone'
 
 export interface VisitPiece {
   id: string
@@ -39,6 +40,10 @@ export interface VisitWorld {
   useMs: number
   lookMs: number
   maxStops: number
+  /** How long the goodbye bubble stays up before she walks to the door. */
+  goodbyeMs: number
+  /** How long she fades once she is back at the front door. */
+  fadeMs: number
   /** Visit-clock time when the doorbell is done and she comes in. */
   enterAtMs: number
   besideGap: number
@@ -61,6 +66,10 @@ export interface VisitActivity {
   looking: boolean
   /** True once any path this visit has climbed a stair flight. */
   crossedStairs: boolean
+  /** 0 while she is solid, then rising to 1 as she fades at the door. */
+  fade: number
+  /** Visit-clock time when the fade finished. Null until she is gone. */
+  leftAtMs: number | null
 }
 
 export function likesTags(likes: readonly string[], tags: readonly string[]): boolean {
@@ -84,13 +93,15 @@ export function beginVisit(door: WalkPoint, elapsedMs: number): VisitActivity {
     using: false,
     looking: false,
     crossedStairs: false,
+    fade: 0,
+    leftAtMs: null,
   }
 }
 
 /**
  * Move the visit forward to `elapsedMs`.
- * A large jump still walks, uses and looks in order. It does not skip a stop.
- * Call again when a piece moves: she heads for its new spot, or a nearer one.
+ * A large jump still walks, uses, looks, says goodbye and leaves in order.
+ * It does not skip a stop. Call again when a piece moves: she heads for its new spot, or a nearer one.
  */
 export function stepActivity(prev: VisitActivity, elapsedMs: number, world: VisitWorld): VisitActivity {
   if (!Number.isFinite(elapsedMs) || elapsedMs < prev.elapsedMs) {
@@ -98,7 +109,7 @@ export function stepActivity(prev: VisitActivity, elapsedMs: number, world: Visi
   }
 
   let state = prev
-  for (let guard = 0; guard < 16; guard += 1) {
+  for (let guard = 0; guard < 24; guard += 1) {
     const next = advanceOnce(state, elapsedMs, world)
     const held =
       next.phase === state.phase &&
@@ -214,10 +225,49 @@ function advanceOnce(state: VisitActivity, elapsed: number, world: VisitWorld): 
         facing: turns % 2 === 0 ? 1 : -1,
       }
     }
+    const doneAt = state.phaseStartedMs + world.lookMs
     return {
       ...state,
       phase: 'settled',
-      elapsedMs: elapsed,
+      elapsedMs: doneAt,
+      phaseStartedMs: doneAt,
+      using: false,
+      looking: false,
+      path: null,
+      targetId: null,
+      walkEndsAtMs: null,
+      fade: 0,
+    }
+  }
+
+  if (state.phase === 'settled') {
+    const byeMs = world.goodbyeMs > 0 ? world.goodbyeMs : 0
+    const byeUntil = state.phaseStartedMs + byeMs
+    if (elapsed < byeUntil) {
+      return { ...state, elapsedMs: elapsed, using: false, looking: false, fade: 0 }
+    }
+    return startLeave({ ...state, elapsedMs: byeUntil, fade: 0 }, world)
+  }
+
+  if (state.phase === 'leaving') {
+    return stepLeaving(state, elapsed, world)
+  }
+
+  if (state.phase === 'fading') {
+    const fadeMs = world.fadeMs > 0 ? world.fadeMs : 0
+    const end = state.phaseStartedMs + fadeMs
+    if (fadeMs > 0 && elapsed < end) {
+      const fade = (elapsed - state.phaseStartedMs) / fadeMs
+      return { ...state, elapsedMs: elapsed, fade, using: false, looking: false }
+    }
+    const leftAt = fadeMs > 0 ? end : state.phaseStartedMs
+    return {
+      ...state,
+      phase: 'gone',
+      elapsedMs: leftAt,
+      phaseStartedMs: state.phaseStartedMs,
+      fade: 1,
+      leftAtMs: leftAt,
       using: false,
       looking: false,
       path: null,
@@ -227,6 +277,74 @@ function advanceOnce(state: VisitActivity, elapsed: number, world: VisitWorld): 
   }
 
   return { ...state, elapsedMs: elapsed, using: false, looking: false }
+}
+
+function startLeave(state: VisitActivity, world: VisitWorld): VisitActivity {
+  const route = routeTo(state.feet, world.door, world)
+  if (!route || route.length < 1.5) {
+    const end = route?.path[route.path.length - 1]
+    const feet = end ?? world.door
+    return beginFade({ ...state, feet: { x: feet.x, y: feet.y, roomId: feet.roomId } }, state.elapsedMs)
+  }
+  const duration = walkDuration(route.path, world.speed)
+  return {
+    ...state,
+    phase: 'leaving',
+    targetId: null,
+    aimX: world.door.x,
+    aimY: world.door.y,
+    path: route.path,
+    walkStartedMs: state.elapsedMs,
+    walkEndsAtMs: Number.isFinite(duration) ? state.elapsedMs + duration : null,
+    phaseStartedMs: state.elapsedMs,
+    using: false,
+    looking: false,
+    fade: 0,
+    crossedStairs: state.crossedStairs || pathUsesStairs(route.path, world.stairs),
+  }
+}
+
+function stepLeaving(state: VisitActivity, elapsed: number, world: VisitWorld): VisitActivity {
+  if (!state.path) {
+    return beginFade(state, state.elapsedMs)
+  }
+  const duration = walkDuration(state.path, world.speed)
+  const arrival = state.walkStartedMs + duration
+  if (duration < 1 || elapsed >= arrival - 0.05) {
+    const end = state.path[state.path.length - 1] ?? state.feet
+    return beginFade(
+      { ...state, feet: { x: end.x, y: end.y, roomId: end.roomId } },
+      Number.isFinite(arrival) ? arrival : state.elapsedMs,
+    )
+  }
+  const sample = sampleWalk(state.path, elapsed - state.walkStartedMs, world.speed, state.facing)
+  return {
+    ...state,
+    phase: 'leaving',
+    elapsedMs: elapsed,
+    feet: { x: sample.x, y: sample.y, roomId: sample.roomId },
+    facing: sample.facing,
+    using: false,
+    looking: false,
+    fade: 0,
+  }
+}
+
+function beginFade(state: VisitActivity, at: number): VisitActivity {
+  return {
+    ...state,
+    phase: 'fading',
+    elapsedMs: at,
+    phaseStartedMs: at,
+    path: null,
+    targetId: null,
+    walkEndsAtMs: null,
+    aimX: state.feet.x,
+    aimY: state.feet.y,
+    using: false,
+    looking: false,
+    fade: 0,
+  }
 }
 
 function arrive(state: VisitActivity, arrival: number): VisitActivity {
@@ -270,6 +388,7 @@ function retarget(state: VisitActivity, feet: WalkPoint, world: VisitWorld): Vis
       ...state,
       phase: 'settled',
       feet,
+      phaseStartedMs: state.elapsedMs,
       targetId: null,
       path: null,
       aimX: feet.x,
@@ -277,6 +396,7 @@ function retarget(state: VisitActivity, feet: WalkPoint, world: VisitWorld): Vis
       using: false,
       looking: false,
       walkEndsAtMs: null,
+      fade: 0,
     }
   }
 

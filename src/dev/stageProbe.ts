@@ -95,6 +95,13 @@ declare global {
       readVisitor: () => VisitorReadout | null
       setVisitElapsed: (ms: number) => void
       presentVisitor: (id: string) => void
+      readVisitClock: () => {
+        elapsedMs: number
+        phase: 'first' | 'after-leave'
+        waitStartedMs: number
+        presentId: string | null
+        nextArrivesAtMs: number | null
+      } | null
     }
   }
 }
@@ -215,7 +222,28 @@ export function installStageProbe(game: Phaser.Game): void {
       }
       scene.presentVisitor(id)
     },
+    readVisitClock: () => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isVisitClockReader(scene)) {
+        return null
+      }
+      return scene.readVisitClock()
+    },
   }
+}
+
+function isVisitClockReader(
+  scene: Phaser.Scene,
+): scene is Phaser.Scene & {
+  readVisitClock: () => {
+    elapsedMs: number
+    phase: 'first' | 'after-leave'
+    waitStartedMs: number
+    presentId: string | null
+    nextArrivesAtMs: number | null
+  }
+} {
+  return typeof (scene as { readVisitClock?: unknown }).readVisitClock === 'function'
 }
 
 function isVisitorReader(scene: Phaser.Scene): scene is Phaser.Scene & VisitorReader {

@@ -72,7 +72,7 @@ import type { PutAwayView } from '../furniture/putAwayView'
 import { applyTint, parseTints, pieceOutlineWidth, PIECE_OUTLINE, type Tint } from '../furniture/tint'
 import type { DollColours } from '../doll/doll'
 import { frontDoorFor, standClearOfStairs, type FrontDoor } from '../visitors/door'
-import { doorbellVisible, startVisits, stepVisits, type VisitClock } from '../visitors/schedule'
+import { doorbellVisible, startVisits, stepVisits, visitorLeft, type VisitClock } from '../visitors/schedule'
 import {
   beginVisit,
   feetOnStairs,
@@ -86,6 +86,7 @@ import {
   bubblePlateCenter,
   bubbleShows,
   bubbleTextWorldPx,
+  goodbyeShows,
   pieceLine,
   type BubbleMood,
 } from '../visitors/speech'
@@ -128,6 +129,12 @@ export interface VisitorReadout {
   sway: number
   /** How long a speech bubble stays up, from visitors.json. */
   speechMs: number
+  /** How long she fades at the door, from visitors.json. */
+  fadeMs: number
+  /** How long she looks around when nothing matches, from visitors.json. */
+  lookAroundMs: number
+  /** 1 is solid. This falls while she fades at the front door. */
+  alpha: number
   bubble: {
     text: string
     mood: BubbleMood
@@ -1274,6 +1281,25 @@ export class StageScene extends Phaser.Scene {
     return this.playerDoll?.read() ?? null
   }
 
+  /** Read-only visit clock for the dev stage hook. Gameplay does not call this. */
+  readVisitClock(): {
+    elapsedMs: number
+    phase: 'first' | 'after-leave'
+    waitStartedMs: number
+    presentId: string | null
+    nextArrivesAtMs: number | null
+  } {
+    const clock = this.visitClock
+    const wait = clock.phase === 'first' ? VISIT_RULES.firstArrivalMs : VISIT_RULES.afterLeaveMs
+    return {
+      elapsedMs: clock.elapsedMs,
+      phase: clock.phase,
+      waitStartedMs: clock.waitStartedMs,
+      presentId: clock.present?.id ?? null,
+      nextArrivesAtMs: clock.present ? null : clock.waitStartedMs + wait,
+    }
+  }
+
   /** Read-only visitor snapshot for the dev stage hook. Gameplay does not call this. */
   readVisitor(): VisitorReadout | null {
     const present = this.visitClock.present
@@ -1300,9 +1326,12 @@ export class StageScene extends Phaser.Scene {
       roomId: doll.roomId,
       crossedStairs: activity?.crossedStairs ?? false,
       onStairs: feetOnStairs({ x: doll.feetX, y: doll.feetY, roomId: doll.roomId }, this.stairs),
-      walkEndsAtMs: activity?.phase === 'walking' ? activity.walkEndsAtMs : null,
+      walkEndsAtMs: activity?.phase === 'walking' || activity?.phase === 'leaving' ? activity.walkEndsAtMs : null,
       sway: doll.sway,
       speechMs: VISIT_RULES.speech.speechMs,
+      fadeMs: VISIT_RULES.fadeMs,
+      lookAroundMs: VISIT_RULES.lookAroundMs,
+      alpha: activity ? 1 - activity.fade : 1,
       bubble: this.visitorBubble
         ? {
             text: this.visitorBubble.text,
@@ -2196,16 +2225,25 @@ export class StageScene extends Phaser.Scene {
     }
 
     const elapsed = this.visitElapsed(now)
-    const stepped = stepVisits(this.visitClock, elapsed, VISIT_RULES)
-    this.visitClock = stepped.clock
-    if (stepped.arrived) {
-      const visitor = VISIT_RULES.visitors.find((entry) => entry.id === stepped.arrived)
-      if (visitor) {
-        this.paintVisitor(visitor)
+    // A time jump can finish one visit and start the next. Each pass admits
+    // at most one visitor, then plays her visit up to `elapsed`.
+    for (let guard = 0; guard < 32; guard += 1) {
+      const stepped = stepVisits(this.visitClock, elapsed, VISIT_RULES)
+      this.visitClock = stepped.clock
+      if (stepped.arrived) {
+        const visitor = VISIT_RULES.visitors.find((entry) => entry.id === stepped.arrived)
+        if (visitor) {
+          this.paintVisitor(visitor)
+        }
       }
+      const leftAt = this.syncVisitorBody(elapsed)
+      this.syncDoorbell(elapsed)
+      if (leftAt === null) {
+        return
+      }
+      this.visitClock = visitorLeft(this.visitClock, leftAt)
+      this.clearVisitorViews()
     }
-    this.syncVisitorBody(elapsed)
-    this.syncDoorbell(elapsed)
   }
 
   private restoreVisitor(): void {
@@ -2296,24 +2334,25 @@ export class StageScene extends Phaser.Scene {
   /**
    * Walk her from the door to liked pieces, nearest first.
    * The visit clock drives the walk, so a time jump still plays the stops in order.
-   * A bubble shows how the stop feels. She settles when she is done. Leaving is a later story.
+   * When the visit is finished she says goodbye, walks back to the door and fades.
+   * Returns the clock time she finished fading, or null while she is still here.
    */
-  private syncVisitorBody(elapsed: number): void {
+  private syncVisitorBody(elapsed: number): number | null {
     const present = this.visitClock.present
     const placement = this.placement
     const doll = this.visitorDoll
     const doorFeet = this.visitorDoor
     const door = this.frontDoor
     if (!present || !placement || !doll || !doorFeet || !door) {
-      return
+      return null
     }
     const visitor = VISIT_RULES.visitors.find((entry) => entry.id === present.id)
     if (!visitor) {
-      return
+      return null
     }
 
     if (!this.visitorActivity) {
-      this.visitorActivity = beginVisit(doorFeet, elapsed)
+      this.visitorActivity = beginVisit(doorFeet, present.arrivedAtMs)
     }
 
     const home = placement.rooms.find((placed) => placed.room.id === door.roomId)
@@ -2331,17 +2370,22 @@ export class StageScene extends Phaser.Scene {
       useMs: VISIT_RULES.useMs,
       lookMs: VISIT_RULES.lookAroundMs,
       maxStops: VISIT_RULES.maxStops,
+      goodbyeMs: VISIT_RULES.speech.speechMs,
+      fadeMs: VISIT_RULES.fadeMs,
       enterAtMs: present.arrivedAtMs + VISIT_RULES.doorbellMs,
       besideGap: gap,
     })
 
     const activity = this.visitorActivity
+    if (activity.phase === 'gone') {
+      return activity.leftAtMs ?? elapsed
+    }
     const room =
       placement.rooms.find((placed) => placed.room.id === activity.feet.roomId) ??
       placement.rooms.find((placed) => placed.room.id === door.roomId)
     if (!room) {
       this.clearSpeech()
-      return
+      return null
     }
 
     const pose: DollPose = {
@@ -2352,14 +2396,18 @@ export class StageScene extends Phaser.Scene {
       height: room.rect.height * this.dollHeightOfRoom,
       roomHeight: room.rect.height,
       facing: activity.facing,
-      walking: activity.phase === 'walking',
+      walking: activity.phase === 'walking' || activity.phase === 'leaving',
       using: activity.using,
       looking: activity.looking,
     }
     doll.setPose(pose)
+    const alpha = 1 - activity.fade
+    doll.setAlpha(alpha)
+    this.visitorName?.setAlpha(alpha)
     this.placeVisitorName(activity.feet.x, activity.feet.y, room.rect, pose.height)
     const target = pieces.find((piece) => piece.id === activity.targetId)
     this.syncSpeech(activity, target?.itemId ?? '', target?.tags ?? [])
+    return null
   }
 
   private placeVisitorName(feetX: number, feetY: number, room: PixelRect, height: number): void {
@@ -2381,16 +2429,18 @@ export class StageScene extends Phaser.Scene {
   /**
    * A cream bubble with a simple face, for as long as visitors.json speechMs says.
    * Happy while she uses a liked piece. Kind while she looks around.
+   * Happy again when the visit is finished and she says goodbye.
    */
   private syncSpeech(activity: VisitActivity, itemId: string, tags: readonly string[]): void {
     const speech = VISIT_RULES.speech
-    if (!bubbleShows(activity.phase, activity.phaseStartedMs, activity.elapsedMs, speech.speechMs)) {
+    const goodbye = goodbyeShows(activity.phase, activity.phaseStartedMs, activity.elapsedMs, speech.speechMs)
+    if (!goodbye && !bubbleShows(activity.phase, activity.phaseStartedMs, activity.elapsedMs, speech.speechMs)) {
       this.clearSpeech()
       return
     }
 
-    const mood: BubbleMood = activity.phase === 'using' ? 'happy' : 'kind'
-    const text = mood === 'happy' ? pieceLine(speech, itemId, tags) : speech.looking
+    const mood: BubbleMood = goodbye || activity.phase === 'using' ? 'happy' : 'kind'
+    const text = goodbye ? speech.goodbye : mood === 'happy' ? pieceLine(speech, itemId, tags) : speech.looking
     const zoom = this.cameras.main.zoom || 1
     const fontWorld = bubbleTextWorldPx(zoom)
     const faceWorld = bubbleFaceWorldPx(zoom)
