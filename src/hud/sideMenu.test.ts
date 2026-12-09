@@ -19,7 +19,7 @@ describe('side menu', () => {
       { width: 1024, height: 600 },
       { width: 800, height: 400 },
     ]) {
-      const menu = sideMenuRect(view.width, view.height, 1)
+      const menu = sideMenuRect(view.width, view.height, 2)
       const lock = lockButtonRect(view.width, view.height)
       expect(menu.x).toBeLessThan(24)
       expect(menu.y).toBeLessThan(24)

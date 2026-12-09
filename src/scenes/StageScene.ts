@@ -1632,7 +1632,11 @@ export class StageScene extends Phaser.Scene {
     if (!(target instanceof Element)) {
       return false
     }
-    return target.closest('#side-menu, #furniture-tray, #furniture-popup, #turn-cover, #doll-maker, #tap-to-play') !== null
+    return (
+      target.closest(
+        '#side-menu, #furniture-tray, #furniture-popup, #shop-panel, #turn-cover, #doll-maker, #tap-to-play',
+      ) !== null
+    )
   }
 
   /**
