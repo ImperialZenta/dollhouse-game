@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
+import { SNAP_GAP_CSS_PX, SNAP_REACH_CSS_PX } from '../../src/furniture/snap'
 import { drag, tap } from './touch'
 import { finishDollMaker } from './finishDollMaker'
 import { tapToPlay } from './tapToPlay'
@@ -447,8 +448,7 @@ test('drag a placed piece to another spot, and slide it back from a bad one', as
   if (!lampNow) {
     throw new Error('the lamp disappeared')
   }
-  const lampSpot = await project(page, lampNow.x + lampNow.width / 2, lampNow.y + lampNow.height / 2)
-  const badSpot = onScreen(lampSpot, view) ? lampSpot : { x: view.width / 2, y: 36 }
+  const badSpot = { x: view.width / 2, y: 36 }
   if (!onScreen(movedFinger, view)) {
     throw new Error('the moved chair is off screen')
   }
@@ -515,6 +515,188 @@ test('drag a placed piece to another spot, and slide it back from a bad one', as
   }).toBe(true)
   expect(await readPieces(page)).toEqual([])
 })
+
+test('a weak snap lets pieces sit flush, and a small pull lets go', async ({ page }) => {
+  await page.goto('/?stageHook=1')
+  await finishDollMaker(page)
+  await expect.poll(async () => (await readCamera(page)).zoom).toBeGreaterThan(0)
+  await tapToPlay(page)
+
+  const view = page.viewportSize()
+  if (!view) {
+    throw new Error('the smoke viewport is missing')
+  }
+  const rooms = await readRooms(page)
+  let room: RoomBox | null = null
+  let chairWorld: { x: number; y: number } | null = null
+  let tableWorld: { x: number; y: number } | null = null
+  let openWorld: { x: number; y: number } | null = null
+  for (const candidate of rooms) {
+    if (candidate.locked) {
+      continue
+    }
+    const chairSpot = openFloor(candidate, 0.34)
+    const tableSpot = openFloor(candidate, 0.68)
+    const openSpot = openFloor(candidate, 0.16)
+    const chairClient = await project(page, chairSpot.x, chairSpot.y)
+    const tableClient = await project(page, tableSpot.x, tableSpot.y)
+    const openClient = await project(page, openSpot.x, openSpot.y)
+    if (onScreen(chairClient, view) && onScreen(tableClient, view) && onScreen(openClient, view)) {
+      room = candidate
+      chairWorld = chairSpot
+      tableWorld = tableSpot
+      openWorld = openSpot
+      break
+    }
+  }
+  if (!room || !chairWorld || !tableWorld || !openWorld) {
+    throw new Error('no room has the chair, the table, and an open spot on screen')
+  }
+
+  const cdp = await page.context().newCDPSession(page)
+  const furniture = page.getByRole('button', { name: 'Furniture' })
+  const card = (itemId: string) => page.locator(`.furniture-piece[data-item="${itemId}"]`)
+  await furniture.tap()
+  await card('chair').tap()
+  await tap(page, cdp, await project(page, chairWorld.x, chairWorld.y))
+  await expect.poll(async () => (await readPieces(page)).length).toBe(1)
+  await furniture.tap()
+  await card('table').tap()
+  await tap(page, cdp, await project(page, tableWorld.x, tableWorld.y))
+  await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId).sort()).toEqual(['chair', 'table'])
+
+  const chair = () => readPieces(page).then((pieces) => pieces.find((item) => item.itemId === 'chair'))
+  const table = () => readPieces(page).then((pieces) => pieces.find((item) => item.itemId === 'table'))
+  const before = await chair()
+  const tableBefore = await table()
+  if (!before || !tableBefore) {
+    throw new Error('the chair and table are not standing')
+  }
+  const zoom = (await readCamera(page)).zoom
+  const reach = SNAP_REACH_CSS_PX / zoom
+  const gap = SNAP_GAP_CSS_PX / zoom
+  expect(tableBefore.x - (before.x + before.width)).toBeGreaterThan(reach + gap)
+
+  const grab = await project(page, before.x + before.width / 2, before.y + before.height / 2)
+  const begin = { x: grab.x + 48, y: grab.y }
+  if (!onScreen(begin, view)) {
+    throw new Error('the chair grab is off screen')
+  }
+  const cameraBefore = await settled(page)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...grab, id: 1 }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...begin, id: 1 }] })
+  await expect.poll(async () => (await readCarry(page))?.phase ?? 'down').toBe('follow')
+  const lifted = await readCarry(page)
+  if (!lifted) {
+    throw new Error('the chair did not lift')
+  }
+  expect(lifted.lift).toBeGreaterThan(0)
+  expect(lifted.x).toBeCloseTo(before.x, 0)
+  expectCameraStill(await readCamera(page), cameraBefore)
+
+  const worldBegin = await unproject(page, begin.x, begin.y)
+  const offsetX = before.x - worldBegin.x
+  const moveToRawLeft = async (rawLeft: number) => {
+    const finger = await project(page, rawLeft - offsetX, worldBegin.y)
+    if (!onScreen(finger, view)) {
+      throw new Error('the snap finger is off screen')
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...finger, id: 1 }] })
+    await expect.poll(async () => readCarry(page)).not.toBeNull()
+    return readCarry(page)
+  }
+
+  const close = await moveToRawLeft(tableBefore.x - before.width - reach / 2)
+  if (!close) {
+    throw new Error('the chair left the finger')
+  }
+  const closeGap = tableBefore.x - (close.x + close.width)
+  expect(Math.abs(closeGap - gap)).toBeLessThan(2)
+  expect(closeGap).toBeLessThan(reach)
+
+  const apartRaw = tableBefore.x - before.width - (reach + 16 / zoom)
+  const apart = await moveToRawLeft(apartRaw)
+  if (!apart) {
+    throw new Error('the chair left the finger')
+  }
+  const apartGap = tableBefore.x - (apart.x + apart.width)
+  expect(apartGap).toBeGreaterThan(reach)
+  expect(Math.abs(apart.x - apartRaw)).toBeLessThan(3)
+
+  const flush = await moveToRawLeft(tableBefore.x - before.width - reach / 2)
+  if (!flush) {
+    throw new Error('the chair left the finger')
+  }
+  expect(Math.abs(tableBefore.x - (flush.x + flush.width) - gap)).toBeLessThan(2)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect.poll(async () => readCarry(page)).toBeNull()
+  const landed = await chair()
+  if (!landed) {
+    throw new Error('the chair disappeared')
+  }
+  expect(Math.abs(tableBefore.x - (landed.x + landed.width) - gap)).toBeLessThan(2)
+  expect(landed.y + landed.height).toBeCloseTo(landed.floorY, 0)
+  expect(landed.roomId).toBe(before.roomId)
+  expect(landed.colour).toMatch(/^#[0-9a-fA-F]{6}$/)
+  expect((await table())?.x).toBeCloseTo(tableBefore.x, 0)
+
+  const home = landed
+  const homeFinger = await project(page, home.x + home.width / 2, home.y + home.height / 2)
+  const buried = await project(page, tableBefore.x + tableBefore.width / 2, tableBefore.y + tableBefore.height / 2)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...homeFinger, id: 1 }] })
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: homeFinger.x + 48, y: homeFinger.y, id: 1 }],
+  })
+  await expect.poll(async () => (await readCarry(page))?.phase ?? 'down').toBe('follow')
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...buried, id: 1 }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect.poll(async () => readCarry(page)).toBeNull()
+  const returned = await chair()
+  expect(returned?.x).toBeCloseTo(home.x, 0)
+  expect(returned?.y).toBeCloseTo(home.y, 0)
+
+  const open = await project(page, openWorld.x, openWorld.y)
+  const again = await project(page, home.x + home.width / 2, home.y + home.height / 2)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...again, id: 1 }] })
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: again.x + 48, y: again.y, id: 1 }],
+  })
+  await expect.poll(async () => (await readCarry(page))?.phase ?? 'down').toBe('follow')
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...open, id: 1 }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect.poll(async () => readCarry(page)).toBeNull()
+  const dropped = await chair()
+  if (!dropped) {
+    throw new Error('the open-floor drop lost the chair')
+  }
+  expect(Math.abs(dropped.x - home.x)).toBeGreaterThan(reach)
+  expect(tableBefore.x - (dropped.x + dropped.width)).toBeGreaterThan(reach)
+  expect(dropped.y + dropped.height).toBeCloseTo(dropped.floorY, 0)
+
+  await page.reload()
+  await finishDollMaker(page)
+  await expect.poll(async () => {
+    const camera = await readCamera(page).catch(() => null)
+    return camera !== null && camera.zoom > 0 && (await readPieces(page)).length === 0
+  }).toBe(true)
+})
+
+async function unproject(page: Page, clientX: number, clientY: number): Promise<{ x: number; y: number }> {
+  const origin = await project(page, 0, 0)
+  const unitX = await project(page, 100, 0)
+  const unitY = await project(page, 0, 100)
+  const spanX = unitX.x - origin.x
+  const spanY = unitY.y - origin.y
+  if (Math.abs(spanX) < 0.001 || Math.abs(spanY) < 0.001) {
+    throw new Error('the stage projection is flat')
+  }
+  return {
+    x: ((clientX - origin.x) / spanX) * 100,
+    y: ((clientY - origin.y) / spanY) * 100,
+  }
+}
 
 interface ScreenBox {
   left: number

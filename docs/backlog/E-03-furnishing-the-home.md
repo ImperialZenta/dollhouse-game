@@ -186,7 +186,7 @@ Feature: DH-014 Put furniture away
 | **I want** | a piece I set down really close to another piece to sit flush beside it |
 | **So that** | I can arrange furniture close together without the pieces bouncing apart |
 
-**Parent:** F-03.01 · **Priority:** Should · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-013
+**Parent:** F-03.01 · **Priority:** Should · **State:** Testing · **Estimate:** 2 · **Depends on:** DH-013
 
 **Estimate reason:** Low ambiguity after the playtest, one placement rule on the existing drag, medium feel because the magnet must stay weak, snap and release are partly unit-testable. New estimate, not frozen from the baseline.
 
