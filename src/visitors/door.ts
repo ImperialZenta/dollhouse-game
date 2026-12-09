@@ -1,0 +1,74 @@
+import {
+  doorwayAboveFloor,
+  roomFloorLine,
+  roomSideWidth,
+  type PixelRect,
+  type PlacedPixelRoom,
+} from '../house/layout'
+
+export interface FrontDoor {
+  roomId: string
+  /** The door slab, sitting on the floor of the leftmost open lower room. */
+  slab: PixelRect
+  /** Feet on the floor, just inside the door. */
+  stand: { x: number; y: number }
+  /** Center of the doorbell icon, over the top of the door. */
+  bell: { x: number; y: number; radius: number }
+}
+
+/**
+ * The front door is the left wall of the leftmost unlocked downstairs room.
+ * In the shipped house that room is the Living room.
+ */
+export function frontDoorFor(rooms: readonly PlacedPixelRoom[]): FrontDoor | null {
+  const lower = rooms
+    .filter((placed) => placed.room.level === 'lower' && !placed.room.locked)
+    .slice()
+    .sort((a, b) => a.rect.x - b.rect.x)
+  const placed = lower[0]
+  if (!placed) {
+    return null
+  }
+
+  const rect = placed.rect
+  const side = roomSideWidth(rect.width)
+  const floorY = roomFloorLine(rect)
+  const doorHeight = Math.max(36, doorwayAboveFloor(rect.height))
+  const doorWidth = Math.max(28, Math.min(72, rect.width * 0.1))
+  const x = rect.x + Math.max(0, side * 0.2)
+  const y = floorY - doorHeight
+  const radius = Math.max(16, Math.min(26, doorWidth * 0.42))
+  const inside = x + doorWidth + Math.max(18, doorWidth * 0.45)
+  const standX = Math.min(rect.x + rect.width - 8, Math.max(rect.x + side, inside))
+
+  return {
+    roomId: placed.room.id,
+    slab: { x, y, width: doorWidth, height: doorHeight },
+    stand: { x: standX, y: floorY },
+    bell: {
+      x: x + doorWidth / 2,
+      y: y + radius * 0.2,
+      radius,
+    },
+  }
+}
+
+/**
+ * Keep her body and her name clear of a stair column beside the door.
+ * She still stands on this room's floor, as close to the door as that allows.
+ */
+export function standClearOfStairs(
+  standX: number,
+  roomRight: number,
+  stairRight: number | null,
+  bodyWidth: number,
+  nameWidth: number,
+): number {
+  const span = Math.max(bodyWidth, nameWidth, 1)
+  let x = standX
+  if (stairRight !== null) {
+    x = Math.max(x, stairRight + span / 2 + 4)
+  }
+  const limit = Math.max(standX, roomRight - span / 2 - 8)
+  return Math.min(x, limit)
+}

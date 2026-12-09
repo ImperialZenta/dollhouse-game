@@ -45,6 +45,30 @@ interface PieceReader {
   project: (worldX: number, worldY: number) => { x: number; y: number } | null
 }
 
+interface VisitorReadout {
+  id: string
+  name: string
+  feetX: number
+  feetY: number
+  colours: {
+    skin: string
+    body: string
+    hair: string
+    top: string
+    dress: string
+    shoes: string
+    accessory: string
+  }
+  doorbell: boolean
+  door: { x: number; y: number; width: number; height: number }
+  bell: { x: number; y: number; radius: number }
+}
+
+interface VisitorReader {
+  readVisitor: () => VisitorReadout | null
+  setVisitElapsed: (ms: number) => void
+}
+
 declare global {
   interface Window {
     __stage?: {
@@ -57,6 +81,8 @@ declare global {
       readPieces: () => StandingReadout[]
       readCarry: () => CarryReadout | null
       project: (worldX: number, worldY: number) => { x: number; y: number } | null
+      readVisitor: () => VisitorReadout | null
+      setVisitElapsed: (ms: number) => void
     }
   }
 }
@@ -156,5 +182,24 @@ export function installStageProbe(game: Phaser.Game): void {
       }
       return scene.project(worldX, worldY)
     },
+    readVisitor: () => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isVisitorReader(scene)) {
+        return null
+      }
+      return scene.readVisitor()
+    },
+    setVisitElapsed: (ms: number) => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isVisitorReader(scene)) {
+        return
+      }
+      scene.setVisitElapsed(ms)
+    },
   }
+}
+
+function isVisitorReader(scene: Phaser.Scene): scene is Phaser.Scene & VisitorReader {
+  const reader = scene as Partial<VisitorReader>
+  return typeof reader.readVisitor === 'function' && typeof reader.setVisitElapsed === 'function'
 }

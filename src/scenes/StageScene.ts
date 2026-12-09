@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import roomsJson from '../data/rooms.json'
 import dollJson from '../data/doll.json'
 import itemsJson from '../data/items.json'
+import visitorsJson from '../data/visitors.json'
 import { placeDoll, type DollSnapshot } from '../doll/doll'
 import { copyLook, type DollLook } from '../doll/looks'
 import type { LayerPoint } from '../doll/layers'
@@ -69,6 +70,10 @@ import { weakSnapBeside, type SnapPose } from '../furniture/snap'
 import { withoutStanding, type AxisBox } from '../furniture/putAway'
 import type { PutAwayView } from '../furniture/putAwayView'
 import { applyTint, parseTints, pieceOutlineWidth, PIECE_OUTLINE, type Tint } from '../furniture/tint'
+import type { DollColours } from '../doll/doll'
+import { frontDoorFor, standClearOfStairs, type FrontDoor } from '../visitors/door'
+import { doorbellVisible, startVisits, stepVisits, type VisitClock } from '../visitors/schedule'
+import { parseVisitors, visitorLook, type VisitRules, type VisitorType } from '../visitors/visitors'
 
 const FRAME_COLOUR = 0x6e5340
 const ROOF_COLOUR = 0x7d5a40
@@ -77,6 +82,23 @@ const STAIR_SHAFT = 0xf6e7c8
 const STAIR_TREAD = 0x8d6844
 const LABEL_COLOUR = '#3f3a34'
 const LABEL_FONT = 'Georgia, "Palatino Linotype", serif'
+const DOOR_COLOUR = 0xc4a484
+const DOOR_FRAME = 0x3f3a34
+const DOOR_KNOB = 0xe8c56b
+const BELL_PLATE = 0xf7f1e6
+const BELL_BUTTON = 0xe0a33a
+const VISIT_RULES: VisitRules = parseVisitors(visitorsJson)
+
+export interface VisitorReadout {
+  id: string
+  name: string
+  feetX: number
+  feetY: number
+  colours: DollColours
+  doorbell: boolean
+  door: PixelRect
+  bell: { x: number; y: number; radius: number }
+}
 
 const FLICK_SAMPLE_MS = 90
 
@@ -224,6 +246,15 @@ export class StageScene extends Phaser.Scene {
   private carryShadow: Phaser.GameObjects.Ellipse | null = null
   private selectedId: string | null = null
   private putAwayView: PutAwayView | null = null
+  private visitClock: VisitClock = startVisits()
+  private visitOffsetMs = 0
+  /** Real play follows the clock. The dev hook holds it so a check is not a race. */
+  private visitFollowsRealTime = true
+  private houseShownAt: number | null = null
+  private frontDoor: FrontDoor | null = null
+  private visitorDoll: PlayerDollView | null = null
+  private visitorName: Phaser.GameObjects.Text | null = null
+  private doorbell: Phaser.GameObjects.Container | null = null
 
   private heldView: { scrollX: number; scrollY: number; zoom: number } | null = null
 
@@ -249,7 +280,9 @@ export class StageScene extends Phaser.Scene {
     this.updateCarrySlide(time)
     this.updateHighlight(time)
     this.updateWalk(delta)
+    this.syncVisits(time)
     this.playerDoll?.applyIdle(time)
+    this.visitorDoll?.applyIdle(time)
     this.syncPutAway()
   }
 
@@ -687,6 +720,10 @@ export class StageScene extends Phaser.Scene {
     this.tapHighlight = null
     this.lockButton = null
     this.playerDoll = null
+    this.visitorDoll = null
+    this.visitorName = null
+    this.doorbell = null
+    this.frontDoor = null
     this.carry = null
     this.carryBlock = null
     this.carryShadow = null
@@ -724,6 +761,10 @@ export class StageScene extends Phaser.Scene {
         }
         this.add.rectangle(door.gap.x, door.gap.y, door.gap.width, door.gap.height, FLOOR_COLOUR).setOrigin(0, 0)
       }
+      this.frontDoor = frontDoorFor(placement.rooms)
+      if (this.frontDoor) {
+        this.paintFrontDoor(this.frontDoor)
+      }
       this.stairs = stairwaysFor(placement.rooms, house.connectors, figureLayout(doll.stand.height).dress.hemWidth * STAIR_WIDTH_OF_DOLL)
       for (const stair of this.stairs) {
         this.drawStair(stair)
@@ -732,6 +773,11 @@ export class StageScene extends Phaser.Scene {
       this.paintAllStanding()
       const stand = this.standDoll(placement, doll.stand)
       this.playerDoll = createPlayerDoll(this, stand, worn, this.dollPlace?.facing ?? 1)
+      if (this.houseShownAt === null) {
+        this.houseShownAt = this.time.now
+      }
+      this.restoreVisitor()
+      this.syncDoorbell(this.visitElapsed(this.time.now))
       if (frame) {
         this.cameras.main.scrollX = frame.scrollX
         this.cameras.main.scrollY = frame.scrollY
@@ -1169,6 +1215,44 @@ export class StageScene extends Phaser.Scene {
   /** Read-only doll snapshot for the dev stage hook. Gameplay does not call this. */
   readDoll(): DollSnapshot | null {
     return this.playerDoll?.read() ?? null
+  }
+
+  /** Read-only visitor snapshot for the dev stage hook. Gameplay does not call this. */
+  readVisitor(): VisitorReadout | null {
+    const present = this.visitClock.present
+    const door = this.frontDoor
+    const doll = this.visitorDoll?.read()
+    if (!present || !door || !doll || !this.visitorName) {
+      return null
+    }
+    return {
+      id: present.id,
+      name: this.visitorName.text,
+      feetX: doll.feetX,
+      feetY: doll.feetY,
+      colours: doll.colours,
+      doorbell: this.doorbell !== null,
+      door: { ...door.slab },
+      bell: { ...door.bell },
+    }
+  }
+
+  /**
+   * Put the visitor clock at an exact elapsed time and hold it there.
+   * The dev stage hook uses this so a check does not race the wall clock.
+   * Gameplay does not call this.
+   */
+  setVisitElapsed(ms: number): void {
+    if (!Number.isFinite(ms) || ms < 0) {
+      return
+    }
+    this.visitFollowsRealTime = false
+    if (ms < this.visitClock.elapsedMs) {
+      this.visitClock = startVisits()
+      this.clearVisitorViews()
+    }
+    this.visitOffsetMs = ms
+    this.syncVisits(this.time.now)
   }
 
   /** Read-only layer points for the dev stage hook. Gameplay does not call this. */
@@ -1976,6 +2060,164 @@ export class StageScene extends Phaser.Scene {
       gliding: this.glide !== null,
       paused: this.scene.isPaused() === true,
     }
+  }
+
+  private clearVisitorViews(): void {
+    this.visitorDoll?.destroy()
+    this.visitorDoll = null
+    this.visitorName?.destroy()
+    this.visitorName = null
+    this.doorbell?.destroy()
+    this.doorbell = null
+  }
+
+  private visitElapsed(now: number): number {
+    if (!this.visitFollowsRealTime) {
+      return this.visitOffsetMs
+    }
+    if (this.houseShownAt === null) {
+      return 0
+    }
+    return Math.max(0, now - this.houseShownAt)
+  }
+
+  private syncVisits(now: number): void {
+    if (this.houseShownAt === null || !this.dollLook || !this.placement) {
+      return
+    }
+
+    const elapsed = this.visitElapsed(now)
+    const stepped = stepVisits(this.visitClock, elapsed, VISIT_RULES)
+    this.visitClock = stepped.clock
+    if (stepped.arrived) {
+      const visitor = VISIT_RULES.visitors.find((entry) => entry.id === stepped.arrived)
+      if (visitor) {
+        this.paintVisitor(visitor)
+      }
+    }
+    this.syncDoorbell(elapsed)
+  }
+
+  private restoreVisitor(): void {
+    const present = this.visitClock.present
+    if (!present) {
+      return
+    }
+    const visitor = VISIT_RULES.visitors.find((entry) => entry.id === present.id)
+    if (visitor) {
+      this.paintVisitor(visitor)
+    }
+  }
+
+  private paintFrontDoor(door: FrontDoor): void {
+    const pad = 5
+    const frame = this.add.rectangle(
+      door.slab.x - pad,
+      door.slab.y - pad,
+      door.slab.width + pad * 2,
+      door.slab.height + pad,
+      DOOR_FRAME,
+    )
+    frame.setOrigin(0, 0)
+    frame.setDepth(3)
+    const slab = this.add.rectangle(door.slab.x, door.slab.y, door.slab.width, door.slab.height, DOOR_COLOUR)
+    slab.setOrigin(0, 0)
+    slab.setDepth(3)
+    const knob = this.add.circle(
+      door.slab.x + door.slab.width * 0.78,
+      door.slab.y + door.slab.height * 0.55,
+      Math.max(4, door.slab.width * 0.08),
+      DOOR_KNOB,
+    )
+    knob.setDepth(3)
+  }
+
+  private paintVisitor(visitor: VisitorType): void {
+    const door = this.frontDoor
+    const room = this.placement?.rooms.find((placed) => placed.room.id === door?.roomId)
+    const worn = this.dollLook
+    if (!door || !room || !worn || this.dollHeightOfRoom <= 0) {
+      return
+    }
+
+    this.visitorDoll?.destroy()
+    this.visitorName?.destroy()
+    const height = room.rect.height * this.dollHeightOfRoom
+    const stand = {
+      roomId: door.roomId,
+      feetX: door.stand.x,
+      feetY: door.stand.y,
+      floorY: door.stand.y,
+      height,
+      roomHeight: room.rect.height,
+    }
+    const fontSize = Math.max(22, Math.round(height * 0.3))
+    const hem = figureLayout(height).dress.hemWidth
+    const stair = this.stairs.find((flight) => flight.lowerId === door.roomId)
+    const feetX = standClearOfStairs(
+      stand.feetX,
+      room.rect.x + room.rect.width,
+      stair ? stair.column.x + stair.column.width : null,
+      hem,
+      hem,
+    )
+    const placed = { ...stand, feetX }
+    this.visitorDoll = createPlayerDoll(this, placed, visitorLook(visitor, worn.colours), 1, 'visitor-doll')
+    const titleSize = Math.round(Math.min(Math.max(room.rect.height * 0.13, 26), 64))
+    const titleTop = room.rect.y + room.rect.height * 0.48 - titleSize * 0.65
+    const aboveHead = placed.feetY - height - 8
+    const nameY = aboveHead > titleTop - 4 ? titleTop - 6 : aboveHead
+    const label = this.add.text(feetX, nameY, visitor.name, {
+      fontFamily: LABEL_FONT,
+      fontSize: `${fontSize}px`,
+      color: LABEL_COLOUR,
+    })
+    label.setOrigin(0.5, 1)
+    label.setDepth(13)
+    label.setName('visitor-name')
+    label.setResolution(Math.min(window.devicePixelRatio || 1, 2))
+    this.visitorName = label
+    this.routeCameras()
+  }
+
+  private syncDoorbell(elapsed: number): void {
+    const show = doorbellVisible(this.visitClock, elapsed, VISIT_RULES.doorbellMs)
+    if (!show) {
+      this.doorbell?.destroy()
+      this.doorbell = null
+      return
+    }
+
+    const door = this.frontDoor
+    if (!this.doorbell && door) {
+      this.paintDoorbell(door)
+      this.routeCameras()
+    }
+    const arrivedAt = this.visitClock.present?.arrivedAtMs
+    if (!this.doorbell || arrivedAt === undefined) {
+      return
+    }
+    const pop = Math.min(1, Math.max(0, (elapsed - arrivedAt) / 200))
+    this.doorbell.setScale(0.55 + 0.45 * easeOutCubic(pop))
+  }
+
+  private paintDoorbell(door: FrontDoor): void {
+    const bell = this.add.container(door.bell.x, door.bell.y)
+    bell.setName('doorbell')
+    bell.setDepth(14)
+    const radius = door.bell.radius
+    const plate = this.add.graphics()
+    plate.fillStyle(BELL_PLATE, 1)
+    plate.fillCircle(0, 0, radius)
+    plate.lineStyle(Math.max(3, radius * 0.12), 0x3f3a34, 1)
+    plate.strokeCircle(0, 0, radius)
+    plate.fillStyle(BELL_BUTTON, 1)
+    plate.fillCircle(0, -radius * 0.05, radius * 0.55)
+    plate.fillStyle(0x3f3a34, 1)
+    plate.fillCircle(0, radius * 0.42, Math.max(3, radius * 0.16))
+    bell.add(plate)
+    bell.setScale(0.55)
+    this.doorbell = bell
   }
 
   private routeCameras(): void {
