@@ -1,9 +1,10 @@
 /**
- * The selection ring and the Put away pop-up.
+ * The selection ring and the pop-up beside a placed piece.
  *
- * Both are page elements so the button is at least 48 CSS px on any zoom.
- * The scene passes the piece's screen box each frame, and this view places
- * the ring and the pop-up. A missing box hides them. Nothing is saved.
+ * The ring and the pop-up are page elements so Put away stays at least 64 CSS
+ * px and each colour swatch stays at least 48 CSS px on any zoom. The scene
+ * passes the piece's screen box and its fill each frame. A missing box hides
+ * them. Nothing is saved.
  */
 import {
   PUT_AWAY_BUTTON_CSS_PX,
@@ -12,13 +13,19 @@ import {
   ringAround,
   type AxisBox,
 } from './putAway'
+import { SWATCH_CSS_PX, type Tint } from './tint'
 
 export interface PutAwayView {
   /** Show the ring and pop-up for this screen box, or hide both when null. */
-  sync(piece: AxisBox | null, pieceId: string | null): void
+  sync(piece: AxisBox | null, pieceId: string | null, colour: string | null): void
 }
 
-export function installPutAway(onPutAway: () => void): PutAwayView {
+export interface TintHandlers {
+  tints: readonly Tint[]
+  onTint: (colour: string) => void
+}
+
+export function installPutAway(onPutAway: () => void, tinting: TintHandlers): PutAwayView {
   const ring = document.createElement('div')
   ring.id = 'furniture-ring'
   ring.hidden = true
@@ -30,13 +37,35 @@ export function installPutAway(onPutAway: () => void): PutAwayView {
   popup.setAttribute('role', 'dialog')
   popup.setAttribute('aria-label', 'Selected piece')
 
+  const swatches = document.createElement('div')
+  swatches.className = 'furniture-swatches'
+  swatches.setAttribute('role', 'group')
+  swatches.setAttribute('aria-label', 'Colours')
+  for (const tint of tinting.tints) {
+    const swatch = document.createElement('button')
+    swatch.type = 'button'
+    swatch.className = 'furniture-swatch'
+    swatch.dataset.colour = tint.colour
+    swatch.setAttribute('aria-label', tint.name)
+    swatch.setAttribute('aria-pressed', 'false')
+    swatch.style.width = `${SWATCH_CSS_PX}px`
+    swatch.style.height = `${SWATCH_CSS_PX}px`
+    swatch.style.minWidth = `${SWATCH_CSS_PX}px`
+    swatch.style.minHeight = `${SWATCH_CSS_PX}px`
+    swatch.style.background = tint.colour
+    swatch.addEventListener('click', () => {
+      tinting.onTint(tint.colour)
+    })
+    swatches.append(swatch)
+  }
+
   const button = document.createElement('button')
   button.type = 'button'
   button.id = 'furniture-put-away'
   button.textContent = PUT_AWAY_LABEL
   button.style.minWidth = `${PUT_AWAY_BUTTON_CSS_PX}px`
   button.style.minHeight = `${PUT_AWAY_BUTTON_CSS_PX}px`
-  popup.append(button)
+  popup.append(swatches, button)
 
   document.body.append(ring, popup)
   button.addEventListener('click', () => {
@@ -44,12 +73,13 @@ export function installPutAway(onPutAway: () => void): PutAwayView {
   })
 
   return {
-    sync(piece, pieceId) {
+    sync(piece, pieceId, colour) {
       if (!piece || !(piece.width > 0) || !(piece.height > 0)) {
         ring.hidden = true
         popup.hidden = true
         delete ring.dataset.piece
         delete popup.dataset.piece
+        markSwatch(popup, null)
         return
       }
 
@@ -73,6 +103,16 @@ export function installPutAway(onPutAway: () => void): PutAwayView {
       )
       popup.style.left = `${anchor.left}px`
       popup.style.top = `${anchor.top}px`
+      markSwatch(popup, colour)
     },
+  }
+}
+
+function markSwatch(popup: HTMLElement, colour: string | null): void {
+  const current = colour?.toLowerCase() ?? ''
+  const swatches = popup.querySelectorAll<HTMLButtonElement>('.furniture-swatch')
+  for (const swatch of swatches) {
+    const on = current !== '' && swatch.dataset.colour === current
+    swatch.setAttribute('aria-pressed', on ? 'true' : 'false')
   }
 }

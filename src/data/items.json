@@ -1,4 +1,14 @@
 {
+  "tints": [
+    { "name": "Red", "colour": "#d24b4b" },
+    { "name": "Orange", "colour": "#e08a3c" },
+    { "name": "Yellow", "colour": "#e6c15a" },
+    { "name": "Green", "colour": "#5e8a54" },
+    { "name": "Teal", "colour": "#3aa39a" },
+    { "name": "Blue", "colour": "#3d6f99" },
+    { "name": "Purple", "colour": "#7b61a8" },
+    { "name": "Pink", "colour": "#d16b8a" }
+  ],
   "items": [
     {
       "id": "bed",
