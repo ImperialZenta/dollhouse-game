@@ -16,11 +16,11 @@ See the one upgrade and buy it.
 | **I want** | to look at the one thing I can save fame for |
 | **So that** | I know what I am working toward |
 
-**Parent:** F-05.01 · **Priority:** Must · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-019
+**Parent:** F-05.01 · **Priority:** Must · **State:** Testing · **Estimate:** 2 · **Depends on:** DH-019
 
 **Estimate reason:** Low ambiguity, one panel plus data, low novelty, little feel, the data check is automatic.
 
-**Note:** The upgrade is Add the Reading Nook. Its cost comes from readingNookCost in src/data/fame.json (default 30, set up in DH-019). See FD-03.
+**Note:** The upgrade is Add the Reading Nook. Its cost comes from readingNookCost in src/data/fame.json (default 30, set up in DH-019). See FD-03. Moved to Testing on 9 December 2026 (America/Vancouver). Grow my house sits in the side menu under Furniture. The panel shows one card: a grey-box picture, the name Add the Reading Nook, the cost from readingNookCost, and the fame total. With less fame than the cost it says how many more, such as 30 more fame at the start and 15 more fame when fame is 15, and Buy is grey and does not press. Close hides the panel. Buy does not spend fame or open the room; that is DH-027. A reload starts at 0. The frozen estimate stays 2.
 
 ```gherkin
 Feature: DH-026 See what fame can buy

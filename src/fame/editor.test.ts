@@ -65,7 +65,7 @@ describe('debug fame editor', () => {
       { width: 800, height: 400 },
     ]) {
       const editor = fameEditorRect(view.width, view.height)
-      const menu = sideMenuRect(view.width, view.height, 1)
+      const menu = sideMenuRect(view.width, view.height, 2)
       const lock = lockButtonRect(view.width, view.height)
       expect(editor.width).toBeGreaterThan(0)
       expect(editor.height).toBe(fameEditorHeight())

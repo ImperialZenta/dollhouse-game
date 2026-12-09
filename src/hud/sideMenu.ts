@@ -1,8 +1,8 @@
 /**
  * Slim vertical menu on the left of the landscape screen.
  *
- * Fame, Furniture, and later controls (visitors, shop) are stacked here
- * so they do not sit across the top of the house. Add a control with `add`.
+ * Fame, Furniture, and Grow my house are stacked here so they do not
+ * sit across the top of the house. Add a control with `add`.
  */
 import type { PixelRect } from '../house/layout'
 

@@ -22,7 +22,8 @@ The house is a two-level cutaway: Living room and Kitchen downstairs, Bedroom up
 - Pinch two fingers to zoom from the whole house down to one room.
 - The lock button in the bottom-right holds the room nearest the middle of the screen until you tap it again.
 - Tap a floor spot and the doll walks there. Tap the other level and she walks to the stairs in the Living room, climbs or descends, then walks to the spot.
-- A slim menu on the left shows fame (a star and 0) and a Furniture button. Fame stays put when the house scrolls or zooms. It starts over on every reload until saving arrives. On a dev build, holding the fame display for three seconds adds 10 fame. A production build does not.
+- A slim menu on the left shows fame (a star and 0), a Furniture button, and Grow my house. Fame stays put when the house scrolls or zooms. It starts over on every reload until saving arrives. On a dev build, holding the fame display for three seconds adds 10 fame. A production build does not. With `?debug=1` in the address, a developer panel can set or top up fame. A child never sees that panel.
+- Grow my house opens one card, Add the Reading Nook. The picture is a grey box in the nook's colour. The cost is `readingNookCost` in `src/data/fame.json` (30). The card also shows the fame you have. With less than the cost it says how many more, such as "30 more fame" at the start, and Buy is grey. Close hides the card. Buy does not spend fame or open the room yet.
 - Furniture opens a tray of grey-box pieces from `src/data/items.json` (bed, table, chair, sofa, lamp, bookshelf, stove, fridge, rug, plant, wardrobe, and desk). Swipe along the tray to see every piece. Tap a piece and the tray closes; tap a free floor spot and it stands there. A bad spot places nothing. Close, or tapping the same piece again, cancels. Nothing is saved yet, so a reload clears what you placed.
 
 The game is landscape only. On Android Chrome, **Done** can fill the screen and ask the browser to lock landscape, and that tap hides **Tap to play**. Turn the tablet upright and a "Please turn your tablet sideways" message covers the house; turn it sideways again and play continues from where it was. iPad Safari cannot lock orientation, so that message is what keeps play sideways. The house is never rearranged into a portrait layout.
@@ -75,11 +76,11 @@ npm test
 npm run smoke
 ```
 
-`npm test` runs the Vitest unit tests. `npm run smoke` installs Playwright's Chromium browser if it is missing, builds the production site, and runs the touch tests (camera, sideways play, the doll maker, clothing layers, dyeing a piece, the standing doll, walking, stairs, the furniture tray, placing furniture, fame, and the dev fame editor).
+`npm test` runs the Vitest unit tests. `npm run smoke` installs Playwright's Chromium browser if it is missing, builds the production site, and runs the touch tests (camera, sideways play, the doll maker, clothing layers, dyeing a piece, the standing doll, walking, stairs, the furniture tray, placing furniture, fame, the dev fame editor, and the fame shop).
 
 ## What's next
 
-The current milestone is a complete grey-box prototype (see the backlog). Next up is moving and putting away furniture, then tinting pieces, visiting dolls who care about what's in the rooms, earning and spending fame to unlock the Reading Nook, and saving progress on the tablet.
+The current milestone is a complete grey-box prototype (see the backlog). Next up is spending fame to add the Reading Nook, then saving progress on the tablet.
 
 Work planned for after that prototype - high-fidelity art, a deeper wardrobe, and later systems from the concept doc - waits until the grey-box loops feel right.
 

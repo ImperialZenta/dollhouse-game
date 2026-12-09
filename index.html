@@ -270,7 +270,8 @@
         transform: translate(-50%, -50%);
       }
 
-      #furniture-button {
+      #furniture-button,
+      #grow-house-button {
         box-sizing: border-box;
         width: 100%;
         min-width: 64px;
@@ -286,6 +287,136 @@
         white-space: normal;
         text-align: center;
         touch-action: manipulation;
+      }
+
+      #shop-panel {
+        position: fixed;
+        z-index: 3;
+        top: 120px;
+        left: 164px;
+        right: 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        box-sizing: border-box;
+        width: auto;
+        max-width: 620px;
+        margin-right: auto;
+        padding: 12px;
+        border: 4px solid #6e5340;
+        border-radius: 24px;
+        background: #f7f1e6;
+        color: #3f3a34;
+      }
+
+      #shop-panel[hidden] {
+        display: none;
+      }
+
+      #shop-close {
+        align-self: flex-end;
+        flex: 0 0 auto;
+        box-sizing: border-box;
+        min-width: 64px;
+        min-height: 64px;
+        padding: 8px 16px;
+        border: 4px solid #3f3a34;
+        border-radius: 16px;
+        background: #efe4d2;
+        color: #3f3a34;
+        font: 600 22px Georgia, "Palatino Linotype", serif;
+        touch-action: manipulation;
+      }
+
+      .shop-card {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 16px;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 12px;
+        border: 3px solid #3f3a34;
+        border-radius: 16px;
+        background: #fffaf2;
+      }
+
+      .shop-picture {
+        width: 112px;
+        height: 88px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        box-sizing: border-box;
+        border: 3px solid #3f3a34;
+        border-radius: 12px;
+        background: #d9d3c7;
+      }
+
+      .shop-room {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-sizing: border-box;
+        width: 78px;
+        height: 58px;
+        border: 3px solid #3f3a34;
+        border-radius: 4px 4px 0 0;
+      }
+
+      .shop-window {
+        display: block;
+        width: 16px;
+        height: 16px;
+        box-sizing: border-box;
+        border: 3px solid #3f3a34;
+        background: #fffaf2;
+      }
+
+      .shop-name {
+        margin: 0;
+        font: 600 28px Georgia, "Palatino Linotype", serif;
+        line-height: 1.15;
+      }
+
+      .shop-cost,
+      .shop-total,
+      .shop-shortfall {
+        margin: 4px 0 0;
+        color: #3f3a34;
+        font: 600 22px Georgia, "Palatino Linotype", serif;
+        line-height: 1.2;
+      }
+
+      .shop-shortfall[hidden] {
+        display: none;
+      }
+
+      .shop-buy {
+        box-sizing: border-box;
+        min-width: 96px;
+        min-height: 64px;
+        padding: 8px 20px;
+        border: 4px solid #5c564e;
+        border-radius: 16px;
+        background: #b7b1a6;
+        color: #5c564e;
+        font: 600 24px Georgia, "Palatino Linotype", serif;
+        touch-action: manipulation;
+      }
+
+      .shop-buy:disabled {
+        opacity: 1;
+        background: #b7b1a6;
+        color: #5c564e;
+        border-color: #5c564e;
+      }
+
+      .shop-error {
+        margin: 0;
+        font: 600 22px Georgia, "Palatino Linotype", serif;
       }
 
       #furniture-tray {
@@ -554,11 +685,13 @@
       html.making-doll #furniture-popup,
       html.making-doll #furniture-ring,
       html.making-doll #fame-editor,
+      html.making-doll #shop-panel,
       html.is-upright #side-menu,
       html.is-upright #furniture-tray,
       html.is-upright #furniture-popup,
       html.is-upright #furniture-ring,
-      html.is-upright #fame-editor {
+      html.is-upright #fame-editor,
+      html.is-upright #shop-panel {
         visibility: hidden;
         pointer-events: none;
       }

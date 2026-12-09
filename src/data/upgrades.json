@@ -1,0 +1,9 @@
+{
+  "upgrades": [
+    {
+      "id": "reading-nook",
+      "name": "Add the Reading Nook",
+      "colour": "#a9b4c9"
+    }
+  ]
+}

@@ -7,7 +7,10 @@ import { createFameEditor, type FameEditor } from './fame/editorView';
 import { installPutAway } from './furniture/putAwayView';
 import { parseTints } from './furniture/tint';
 import { installFurnitureTray } from './furniture/trayView';
+import upgradesJson from './data/upgrades.json';
+import { fameConfig } from './fame/fame';
 import { createFameReadout, createSideMenu } from './hud/sideMenu';
+import { installShop } from './house/shopView';
 import { StageScene } from './scenes/StageScene';
 import { installSidewaysPlay, startSidewaysPlay } from './stage/sidewaysPlay';
 
@@ -95,6 +98,9 @@ installFurnitureTray(itemsJson, houseMenu, {
     stageScene()?.watchPiece(listener);
   },
 });
+
+const shop = installShop(upgradesJson, fameConfig.readingNookCost, houseMenu);
+
 installDollMaker((look) => {
   startSidewaysPlay();
   const scene = stageScene();
@@ -103,7 +109,10 @@ installDollMaker((look) => {
     if (onArmedPiece) {
       scene.watchPiece(onArmedPiece);
     }
-    scene.setFameView((fame) => fameReadout.setFame(fame));
+    scene.setFameView((fame) => {
+      fameReadout.setFame(fame);
+      shop.setFame(fame);
+    });
     if (fameEditor) {
       scene.setWalletView((fame) => fameEditor.setFame(fame));
     }
