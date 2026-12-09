@@ -4,7 +4,7 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, that is not blocked by a pending Foundational decision (FD-05 does not block), and that is not marked Deferred: after Gray box prototype done while that milestone is still open. A deferred story keeps its Draft or Ready state and is not taken until the milestone is reached.
 
-Draft: 6 · Ready: 14 · In Progress: 0 · Testing: 0 · Done: 23 · Estimated runs: 96
+Draft: 6 · Ready: 13 · In Progress: 0 · Testing: 1 · Done: 23 · Estimated runs: 96
 
 Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, not funded at the value review, and stays Draft. DH-041 adds 1 funded run, taking spendable banked runs from 11 to 10; reserve stays 8. DH-042 is unestimated and not counted. DH-043 adds 2 runs and is Done (1 actual against that estimate of 2). That estimate is new (6 December 2026, America/Vancouver) and is not frozen from the 96-run baseline. It was not funded from the bank, so its returned 1 run does not increase spendable. TRACKING.md has spendable 23 and reserve 8 after both close-outs (13 after the DH-012 close-out, plus 6 runs returned by DH-013, DH-014, DH-015 and DH-020, plus 4 runs returned by DH-021). The baseline stays 96. Story estimates in the tables sum to 121, plus DH-042 unestimated: 96 locked baseline, 22 wardrobe, 1 for DH-041, 2 for DH-043.
 
@@ -207,7 +207,7 @@ Visiting dolls with tastes make the child’s furnishing choices matter, and pay
 | **F-04.02** | **Visiting dolls** | E-04 | | | 13 | |
 | DH-020 | A visitor arrives at the front door | F-04.02 | Must | Done | 3 | DH-009 |
 | DH-021 | A visitor goes to the things they like | F-04.02 | Must | Done | 5 | DH-020, DH-012 |
-| DH-022 | A visitor shows how the visit feels | F-04.02 | Must | Ready | 3 | DH-021 |
+| DH-022 | A visitor shows how the visit feels | F-04.02 | Must | Testing | 3 | DH-021 |
 | DH-023 | A visitor says goodbye and leaves | F-04.02 | Must | Ready | 2 | DH-022 |
 | **F-04.03** | **Earning fame** | E-04 | | | 5 | |
 | DH-024 | A happy visit earns fame | F-04.03 | Must | Ready | 3 | DH-023, DH-019 |

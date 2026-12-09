@@ -199,9 +199,11 @@ Feature: DH-021 A visitor goes to the things they like
 | **I want** | to see and read what a visitor thinks |
 | **So that** | I understand why a guest was happy without a lecture |
 
-**Parent:** F-04.02 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-021
+**Parent:** F-04.02 · **Priority:** Must · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-021
 
 **Estimate reason:** Low-medium ambiguity (wording), text bubble plus data, low novelty, high feel because it must read warmly, hard to check automatically.
+
+**Note:** Moved to Testing on 9 December 2026 (America/Vancouver). When she starts using a piece she likes, a cream speech bubble shows a warm line from src/data/visitors.json and a simple yellow happy face. A lamp says "Ooh, a cosy lamp!". The words are at least 20 CSS px at the starting zoom. The bubble stays for speechMs (2500 milliseconds, between two and three seconds), then goes away while she is still beside the piece. With nothing she likes, the bubble says "What a lovely house!" while she looks around. No line uses a negative word. She does not leave (DH-023). The frozen estimate stays 3.
 
 ```gherkin
 Feature: DH-022 A visitor shows how the visit feels
