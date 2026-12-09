@@ -268,11 +268,11 @@ A good visit earns fame; a quiet visit is still kind.
 | **I want** | to earn fame when a visitor enjoyed my house |
 | **So that** | I feel rewarded for a nice house |
 
-**Parent:** F-04.03 · **Priority:** Must · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-023, DH-019
+**Parent:** F-04.03 · **Priority:** Must · **State:** Done · **Estimate:** 3 · **Depends on:** DH-023, DH-019
 
 **Estimate reason:** Low-medium ambiguity (amounts), links visits to the fame bar, low novelty, high feel because the reward has to be satisfying, amounts are unit-testable.
 
-**Note:** Moved to Testing on 9 December 2026 (America/Vancouver), PR #41. When she leaves after using liked pieces, fame rises by that count times likedPieceFame from src/data/fame.json. Two pieces at the default 5 show a floating +10 star from her up to the fame bar, and the number counts up over about one second. A visit that used nothing she likes pays nothing yet (that is DH-025). Changing likedPieceFame and reloading pays the new amount with no code edit. The frozen estimate stays 3.
+**Note:** Moved to Testing on 9 December 2026 (America/Vancouver), PR #41. When she leaves after using liked pieces, fame rises by that count times likedPieceFame from src/data/fame.json. Two pieces at the default 5 show a floating +10 star from her up to the fame bar, and the number counts up over about one second. A visit that used nothing she likes pays nothing yet (that is DH-025). Changing likedPieceFame and reloading pays the new amount with no code edit. The frozen estimate stays 3. Close-out 9 December 2026 (America/Vancouver): Done. Playtest result (pass) on the Android tablet: he saw the dolls come in, interact with the objects, and when they left they credited fame into the fame bank; two items paid ten fame and one item paid five fame, so five fame per item interacted with. His 10 minutes was that playtest. Reported by Andrew Rose in Grok Bot chat, Dec 9, 2026, 2:58 PM PT. Actual runs 1, rework 0, gap -2. Estimate 3 vs actual 1 returns 2 runs. It is the eleventh Done story in the Gray box prototype done milestone (11 of 20). The PR's tablet check 2 was wrong because the next guest, Nia, likes kitchen pieces (Stove, Fridge, Table), not the cosy Lamp and Plant, so she would pay nothing. The corrected check adds a Stove or Fridge to the Kitchen; Nia uses it; a gold +5 ★ rises and fame counts from 10 to 15.
 
 **Note:** Fame per liked piece comes from src/data/fame.json (default 5, set up in DH-019). See FD-03.
 
