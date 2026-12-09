@@ -4,7 +4,7 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, that is not blocked by a pending Foundational decision (FD-05 does not block), and that is not marked Deferred: after Gray box prototype done while that milestone is still open. A deferred story keeps its Draft or Ready state and is not taken until the milestone is reached.
 
-Draft: 6 · Ready: 15 · In Progress: 0 · Testing: 5 · Done: 17 · Estimated runs: 96
+Draft: 6 · Ready: 14 · In Progress: 0 · Testing: 6 · Done: 17 · Estimated runs: 96
 
 Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, not funded at the value review, and stays Draft. DH-041 adds 1 funded run, taking spendable banked runs from 11 to 10; reserve stays 8. DH-042 is unestimated and not counted. DH-043 adds 2 runs. That estimate is new (6 December 2026, America/Vancouver) and is not frozen from the 96-run baseline. This change does not take runs from the bank. TRACKING.md still has spendable 13 and reserve 8 after the DH-012 close-out. Story estimates in the tables sum to 121, plus DH-042 unestimated: 96 locked baseline, 22 wardrobe, 1 for DH-041, 2 for DH-043.
 
@@ -202,7 +202,7 @@ Visiting dolls with tastes make the child’s furnishing choices matter, and pay
 | DH-041 | Dev-only fame editor | F-04.01 | Must | Ready | 1 | DH-019 |
 | **F-04.02** | **Visiting dolls** | E-04 | | | 13 | |
 | DH-020 | A visitor arrives at the front door | F-04.02 | Must | Testing | 3 | DH-009 |
-| DH-021 | A visitor goes to the things they like | F-04.02 | Must | Ready | 5 | DH-020, DH-012 |
+| DH-021 | A visitor goes to the things they like | F-04.02 | Must | Testing | 5 | DH-020, DH-012 |
 | DH-022 | A visitor shows how the visit feels | F-04.02 | Must | Ready | 3 | DH-021 |
 | DH-023 | A visitor says goodbye and leaves | F-04.02 | Must | Ready | 2 | DH-022 |
 | **F-04.03** | **Earning fame** | E-04 | | | 5 | |
@@ -212,6 +212,8 @@ Visiting dolls with tastes make the child’s furnishing choices matter, and pay
 DH-041's 1 run is the change-controlled part of F-04.01. It is funded from banked runs and is not part of the locked 96. DH-019's 2 runs stay inside the 96. DH-025 keeps State Ready. Deferred: after Gray box prototype done.
 
 DH-020 moved to Testing on 8 December 2026 (America/Vancouver) while DH-013, DH-014, DH-043 and DH-015 were still Testing. Andrew asked to build it then. The arrival timing uses the story default: the first visitor 30 seconds after the house appears, then 60 seconds after each one leaves, one at a time, from src/data/visitors.json. Visitors do not leave yet; that is DH-023. The frozen estimate stays 3. Testing is 5 for this pull request.
+
+DH-021 moved to Testing on 8 December 2026 (America/Vancouver) while DH-020 was still Testing. Andrew asked to build it then. Tastes match item tags. After the doorbell she walks to up to three nearest liked pieces, stays about four seconds at each, and uses the stairs when the piece is upstairs. With nothing she likes she looks around the middle of the Living room. She does not speak or leave yet. The frozen estimate stays 5. Testing is 6 for this pull request.
 
 ## E-05 — Growing the House ([file](E-05-growing-the-house.md))
 

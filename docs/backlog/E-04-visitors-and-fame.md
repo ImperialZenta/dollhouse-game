@@ -157,11 +157,11 @@ Feature: DH-020 A visitor arrives at the front door
 | **I want** | visitors to walk to the furniture they like |
 | **So that** | I can see my furnishing choices matter |
 
-**Parent:** F-04.02 · **Priority:** Must · **State:** Ready · **Estimate:** 5 · **Depends on:** DH-020, DH-012
+**Parent:** F-04.02 · **Priority:** Must · **State:** Testing · **Estimate:** 5 · **Depends on:** DH-020, DH-012
 
 **Estimate reason:** Medium ambiguity (how tastes match), four systems (visitor behaviour, tags, pathing, items), medium feel, target choice is unit-testable.
 
-**Note:** Assumption: tastes match the tags on items (cozy, kitchen, books). A visitor uses up to three matching pieces for about four seconds each, nearest first.
+**Note:** Assumption: tastes match the tags on items (cozy, kitchen, books). A visitor uses up to three matching pieces for about four seconds each, nearest first. Moved to Testing on 8 December 2026 (America/Vancouver). Andrew asked to build it while DH-020 was still Testing. She comes in when the doorbell finishes, walks to the nearest liked pieces (using the stairs when she must), and stays beside each for useMs in src/data/visitors.json. With nothing she likes she walks to the middle of the Living room and looks around for lookAroundMs. Nothing scolds her. Moving a piece she is walking to sends her to its new spot, or to a nearer liked piece. She does not speak (DH-022) or leave (DH-023). The frozen estimate stays 5. Testing is 6 for this pull request.
 
 ```gherkin
 Feature: DH-021 A visitor goes to the things they like

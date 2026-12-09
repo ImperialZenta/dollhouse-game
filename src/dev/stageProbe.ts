@@ -62,11 +62,22 @@ interface VisitorReadout {
   doorbell: boolean
   door: { x: number; y: number; width: number; height: number }
   bell: { x: number; y: number; radius: number }
+  phase: string
+  using: boolean
+  looking: boolean
+  targetId: string | null
+  usedIds: string[]
+  roomId: string
+  crossedStairs: boolean
+  onStairs: boolean
+  walkEndsAtMs: number | null
+  sway: number
 }
 
 interface VisitorReader {
   readVisitor: () => VisitorReadout | null
   setVisitElapsed: (ms: number) => void
+  presentVisitor: (id: string) => void
 }
 
 declare global {
@@ -83,6 +94,7 @@ declare global {
       project: (worldX: number, worldY: number) => { x: number; y: number } | null
       readVisitor: () => VisitorReadout | null
       setVisitElapsed: (ms: number) => void
+      presentVisitor: (id: string) => void
     }
   }
 }
@@ -196,10 +208,21 @@ export function installStageProbe(game: Phaser.Game): void {
       }
       scene.setVisitElapsed(ms)
     },
+    presentVisitor: (id: string) => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isVisitorReader(scene)) {
+        return
+      }
+      scene.presentVisitor(id)
+    },
   }
 }
 
 function isVisitorReader(scene: Phaser.Scene): scene is Phaser.Scene & VisitorReader {
   const reader = scene as Partial<VisitorReader>
-  return typeof reader.readVisitor === 'function' && typeof reader.setVisitElapsed === 'function'
+  return (
+    typeof reader.readVisitor === 'function' &&
+    typeof reader.setVisitElapsed === 'function' &&
+    typeof reader.presentVisitor === 'function'
+  )
 }

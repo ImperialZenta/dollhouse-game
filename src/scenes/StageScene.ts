@@ -73,6 +73,14 @@ import { applyTint, parseTints, pieceOutlineWidth, PIECE_OUTLINE, type Tint } fr
 import type { DollColours } from '../doll/doll'
 import { frontDoorFor, standClearOfStairs, type FrontDoor } from '../visitors/door'
 import { doorbellVisible, startVisits, stepVisits, type VisitClock } from '../visitors/schedule'
+import {
+  beginVisit,
+  feetOnStairs,
+  stepActivity,
+  type VisitActivity,
+  type VisitPhase,
+  type VisitPiece,
+} from '../visitors/taste'
 import { parseVisitors, visitorLook, type VisitRules, type VisitorType } from '../visitors/visitors'
 
 const FRAME_COLOUR = 0x6e5340
@@ -98,6 +106,18 @@ export interface VisitorReadout {
   doorbell: boolean
   door: PixelRect
   bell: { x: number; y: number; radius: number }
+  phase: VisitPhase
+  using: boolean
+  looking: boolean
+  /** Placed-piece id she is walking to or using. Null when nothing matches. */
+  targetId: string | null
+  usedIds: string[]
+  roomId: string
+  crossedStairs: boolean
+  onStairs: boolean
+  /** Visit-clock time when the current walk arrives. Null when she is not walking. */
+  walkEndsAtMs: number | null
+  sway: number
 }
 
 const FLICK_SAMPLE_MS = 90
@@ -255,6 +275,9 @@ export class StageScene extends Phaser.Scene {
   private visitorDoll: PlayerDollView | null = null
   private visitorName: Phaser.GameObjects.Text | null = null
   private doorbell: Phaser.GameObjects.Container | null = null
+  private visitorActivity: VisitActivity | null = null
+  /** Feet just inside the door, clear of the stairs. She waits here before she comes in. */
+  private visitorDoor: { x: number; y: number; roomId: string } | null = null
 
   private heldView: { scrollX: number; scrollY: number; zoom: number } | null = null
 
@@ -723,6 +746,8 @@ export class StageScene extends Phaser.Scene {
     this.visitorDoll = null
     this.visitorName = null
     this.doorbell = null
+    this.visitorActivity = null
+    this.visitorDoor = null
     this.frontDoor = null
     this.carry = null
     this.carryBlock = null
@@ -1225,6 +1250,7 @@ export class StageScene extends Phaser.Scene {
     if (!present || !door || !doll || !this.visitorName) {
       return null
     }
+    const activity = this.visitorActivity
     return {
       id: present.id,
       name: this.visitorName.text,
@@ -1234,7 +1260,44 @@ export class StageScene extends Phaser.Scene {
       doorbell: this.doorbell !== null,
       door: { ...door.slab },
       bell: { ...door.bell },
+      phase: activity?.phase ?? 'door',
+      using: activity?.using ?? false,
+      looking: activity?.looking ?? false,
+      targetId: activity?.targetId ?? null,
+      usedIds: activity ? [...activity.usedIds] : [],
+      roomId: doll.roomId,
+      crossedStairs: activity?.crossedStairs ?? false,
+      onStairs: feetOnStairs({ x: doll.feetX, y: doll.feetY, roomId: doll.roomId }, this.stairs),
+      walkEndsAtMs: activity?.phase === 'walking' ? activity.walkEndsAtMs : null,
+      sway: doll.sway,
     }
+  }
+
+  /**
+   * Put one visitor at the door as if she just arrived, and hold the visit clock.
+   * The dev stage hook uses this so a check can meet a later guest without waiting
+   * for anyone to leave. Gameplay does not call this.
+   */
+  presentVisitor(id: string): void {
+    const index = VISIT_RULES.visitors.findIndex((visitor) => visitor.id === id)
+    const visitor = index >= 0 ? VISIT_RULES.visitors[index] : undefined
+    if (!visitor || !this.placement || !this.dollLook) {
+      return
+    }
+    const elapsed = this.visitElapsed(this.time.now)
+    this.visitFollowsRealTime = false
+    this.visitOffsetMs = elapsed
+    this.visitClock = {
+      elapsedMs: elapsed,
+      nextIndex: (index + 1) % VISIT_RULES.visitors.length,
+      present: { id: visitor.id, arrivedAtMs: elapsed },
+      waitStartedMs: elapsed,
+      phase: this.visitClock.phase,
+    }
+    this.clearVisitorViews()
+    this.paintVisitor(visitor)
+    this.syncVisitorBody(elapsed)
+    this.syncDoorbell(elapsed)
   }
 
   /**
@@ -2069,6 +2132,8 @@ export class StageScene extends Phaser.Scene {
     this.visitorName = null
     this.doorbell?.destroy()
     this.doorbell = null
+    this.visitorActivity = null
+    this.visitorDoor = null
   }
 
   private visitElapsed(now: number): number {
@@ -2095,6 +2160,7 @@ export class StageScene extends Phaser.Scene {
         this.paintVisitor(visitor)
       }
     }
+    this.syncVisitorBody(elapsed)
     this.syncDoorbell(elapsed)
   }
 
@@ -2163,6 +2229,8 @@ export class StageScene extends Phaser.Scene {
     )
     const placed = { ...stand, feetX }
     this.visitorDoll = createPlayerDoll(this, placed, visitorLook(visitor, worn.colours), 1, 'visitor-doll')
+    this.visitorDoor = { x: feetX, y: placed.feetY, roomId: door.roomId }
+    this.visitorActivity = null
     const titleSize = Math.round(Math.min(Math.max(room.rect.height * 0.13, 26), 64))
     const titleTop = room.rect.y + room.rect.height * 0.48 - titleSize * 0.65
     const aboveHead = placed.feetY - height - 8
@@ -2178,6 +2246,106 @@ export class StageScene extends Phaser.Scene {
     label.setResolution(Math.min(window.devicePixelRatio || 1, 2))
     this.visitorName = label
     this.routeCameras()
+  }
+
+  /**
+   * Walk her from the door to liked pieces, nearest first.
+   * The visit clock drives the walk, so a time jump still plays the stops in order.
+   * She settles when she is done. Leaving and speech are later stories.
+   */
+  private syncVisitorBody(elapsed: number): void {
+    const present = this.visitClock.present
+    const placement = this.placement
+    const doll = this.visitorDoll
+    const doorFeet = this.visitorDoor
+    const door = this.frontDoor
+    if (!present || !placement || !doll || !doorFeet || !door) {
+      return
+    }
+    const visitor = VISIT_RULES.visitors.find((entry) => entry.id === present.id)
+    if (!visitor) {
+      return
+    }
+
+    if (!this.visitorActivity) {
+      this.visitorActivity = beginVisit(doorFeet, elapsed)
+    }
+
+    const home = placement.rooms.find((placed) => placed.room.id === door.roomId)
+    const height = home ? home.rect.height * this.dollHeightOfRoom : 0
+    const gap = height > 0 ? figureLayout(height).dress.hemWidth / 2 + 22 : 36
+    this.visitorActivity = stepActivity(this.visitorActivity, elapsed, {
+      rooms: placement.rooms,
+      stairs: this.stairs,
+      pieces: this.visitPieces(placement),
+      likes: visitor.likes,
+      door: doorFeet,
+      livingRoomId: 'living-room',
+      speed: walkSpeed(home?.rect.width ?? 0),
+      useMs: VISIT_RULES.useMs,
+      lookMs: VISIT_RULES.lookAroundMs,
+      maxStops: VISIT_RULES.maxStops,
+      enterAtMs: present.arrivedAtMs + VISIT_RULES.doorbellMs,
+      besideGap: gap,
+    })
+
+    const activity = this.visitorActivity
+    const room =
+      placement.rooms.find((placed) => placed.room.id === activity.feet.roomId) ??
+      placement.rooms.find((placed) => placed.room.id === door.roomId)
+    if (!room) {
+      return
+    }
+
+    const pose: DollPose = {
+      feetX: activity.feet.x,
+      feetY: activity.feet.y,
+      floorY: roomFloorLine(room.rect),
+      roomId: room.room.id,
+      height: room.rect.height * this.dollHeightOfRoom,
+      roomHeight: room.rect.height,
+      facing: activity.facing,
+      walking: activity.phase === 'walking',
+      using: activity.using,
+      looking: activity.looking,
+    }
+    doll.setPose(pose)
+    this.placeVisitorName(activity.feet.x, activity.feet.y, room.rect, pose.height)
+  }
+
+  private placeVisitorName(feetX: number, feetY: number, room: PixelRect, height: number): void {
+    const label = this.visitorName
+    if (!label) {
+      return
+    }
+    const titleSize = Math.round(Math.min(Math.max(room.height * 0.13, 26), 64))
+    const titleCenterX = room.x + room.width / 2
+    const titleCenterY = room.y + room.height * 0.48
+    const aboveHead = feetY - height - 8
+    const nameHalf = Math.max(28, label.width / 2)
+    const crossesTitle = Math.abs(feetX - titleCenterX) < nameHalf + titleSize * 1.4
+    const aboveTitle = titleCenterY - titleSize * 1.45
+    const nameY = crossesTitle ? Math.min(aboveHead, aboveTitle) : aboveHead
+    label.setPosition(feetX, nameY)
+  }
+
+  private visitPieces(placement: HousePlacement): VisitPiece[] {
+    const pieces: VisitPiece[] = []
+    for (const standing of this.standing) {
+      const item = this.items().get(standing.itemId)
+      const rect = this.pieceRect(standing, placement)
+      if (!item || !rect) {
+        continue
+      }
+      pieces.push({
+        id: standing.id,
+        roomId: standing.roomId,
+        left: rect.left,
+        width: rect.width,
+        tags: item.tags,
+      })
+    }
+    return pieces
   }
 
   private syncDoorbell(elapsed: number): void {
