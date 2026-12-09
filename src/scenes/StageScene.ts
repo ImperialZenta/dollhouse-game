@@ -65,6 +65,7 @@ import {
   type PieceFootprint,
 } from '../furniture/move'
 import { placementSpot, type FloorRoom, type OccupiedSpan, type PlacementSpot } from '../furniture/place'
+import { weakSnapBeside, type SnapPose } from '../furniture/snap'
 import { withoutStanding, type AxisBox } from '../furniture/putAway'
 import type { PutAwayView } from '../furniture/putAwayView'
 
@@ -1473,6 +1474,17 @@ export class StageScene extends Phaser.Scene {
     blocked: boolean,
     ignoreId?: string,
   ): { spot: PlacementSpot; screenWidth: number; screenHeight: number; room: HousePlacement['rooms'][number] | null } | null {
+    const world = this.clientToWorld(clientX, clientY)
+    return this.measureWorld(itemId, world?.x ?? Number.NaN, world?.y ?? Number.NaN, blocked || !world, ignoreId)
+  }
+
+  private measureWorld(
+    itemId: string,
+    worldX: number,
+    worldY: number,
+    blocked: boolean,
+    ignoreId?: string,
+  ): { spot: PlacementSpot; screenWidth: number; screenHeight: number; room: HousePlacement['rooms'][number] | null } | null {
     const placement = this.placement
     const item = this.items().get(itemId)
     if (!placement || !item) {
@@ -1485,10 +1497,10 @@ export class StageScene extends Phaser.Scene {
     const worldHeight = item.size.height * scale
     const screenWidth = Math.max(1, worldWidth * zoom)
     const screenHeight = Math.max(1, worldHeight * zoom)
-    const world = this.clientToWorld(clientX, clientY)
-    if (!world || blocked) {
+    const known = Number.isFinite(worldX) && Number.isFinite(worldY)
+    if (!known || blocked) {
       return {
-        spot: { fits: false, roomId: null, left: world ? world.x - worldWidth / 2 : 0, floorY: world?.y ?? 0 },
+        spot: { fits: false, roomId: null, left: known ? worldX - worldWidth / 2 : 0, floorY: known ? worldY : 0 },
         screenWidth,
         screenHeight,
         room: null,
@@ -1499,11 +1511,111 @@ export class StageScene extends Phaser.Scene {
       floorRooms(placement),
       this.occupiedSpans(placement, scale, ignoreId),
       worldWidth,
-      world.x,
-      world.y,
+      worldX,
+      worldY,
     )
     const room = placement.rooms.find((placed) => placed.room.id === spot.roomId) ?? null
     return { spot, screenWidth, screenHeight, room }
+  }
+
+  /**
+   * Where a snapped piece would stand. The width is the block the child is
+   * holding, and the neighbours are the blocks on screen, so the little gap
+   * survives the drop onto the floor.
+   */
+  private measureSnapDrop(
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+  ): { spot: PlacementSpot; screenWidth: number; screenHeight: number; room: HousePlacement['rooms'][number] | null } | null {
+    const placement = this.placement
+    if (!placement || !(width > 0) || !(height > 0)) {
+      return null
+    }
+    const spot = placementSpot(
+      floorRooms(placement),
+      this.paintedSpans(),
+      width,
+      left + width / 2,
+      top + height,
+    )
+    const room = placement.rooms.find((placed) => placed.room.id === spot.roomId) ?? null
+    const zoom = this.cameras.main.zoom || 1
+    return {
+      spot,
+      screenWidth: Math.max(1, width * zoom),
+      screenHeight: Math.max(1, height * zoom),
+      room,
+    }
+  }
+
+  private paintedSpans(): OccupiedSpan[] {
+    const placement = this.placement
+    if (!placement) {
+      return []
+    }
+    const spans: OccupiedSpan[] = []
+    for (const piece of this.standing) {
+      if (piece.id === this.carry?.pieceId) {
+        continue
+      }
+      const painted = this.pieceRect(piece, placement)
+      if (!painted) {
+        continue
+      }
+      spans.push({ roomId: piece.roomId, left: painted.left, width: painted.width })
+    }
+    return spans
+  }
+
+  /**
+   * Nudge the carried piece flush when it is really close to another piece
+   * in the same room. The finger position is unchanged, so a small pull lets go.
+   */
+  private snapCarry(carry: PieceCarry, rawLeft: number, rawTop: number): SnapPose {
+    const placement = this.placement
+    const home: SnapPose = { left: rawLeft, top: rawTop, snapped: false }
+    if (!placement) {
+      return home
+    }
+    const centerX = rawLeft + carry.width / 2
+    const centerY = rawTop + carry.height / 2
+    const room = placement.rooms.find((placed) => {
+      const rect = placed.rect
+      return (
+        !placed.room.locked &&
+        centerX >= rect.x &&
+        centerX <= rect.x + rect.width &&
+        centerY >= rect.y &&
+        centerY <= rect.y + rect.height
+      )
+    })
+    if (!room) {
+      return home
+    }
+    const others: PieceFootprint[] = []
+    for (const piece of this.standing) {
+      if (piece.id === carry.pieceId || piece.roomId !== room.room.id) {
+        continue
+      }
+      const painted = this.pieceRect(piece, placement)
+      if (!painted) {
+        continue
+      }
+      others.push({
+        id: piece.id,
+        left: painted.left,
+        top: painted.top,
+        width: painted.width,
+        height: painted.height,
+      })
+    }
+    return weakSnapBeside(
+      { id: carry.pieceId, left: rawLeft, top: rawTop, width: carry.width, height: carry.height },
+      others,
+      this.cameras.main.zoom || 1,
+    )
   }
 
   private occupiedSpans(placement: HousePlacement, scale: number, ignoreId?: string): OccupiedSpan[] {
@@ -1649,13 +1761,8 @@ export class StageScene extends Phaser.Scene {
     if (!carry || !world) {
       return
     }
-    carry.frame = carryFollowFrame(
-      carry.width,
-      carry.height,
-      world.x + carry.offsetX,
-      world.y + carry.offsetY,
-      this.cameras.main.zoom || 1,
-    )
+    const pose = this.snapCarry(carry, world.x + carry.offsetX, world.y + carry.offsetY)
+    carry.frame = carryFollowFrame(carry.width, carry.height, pose.left, pose.top, this.cameras.main.zoom || 1)
     this.syncCarryGraphics()
   }
 
@@ -1669,7 +1776,13 @@ export class StageScene extends Phaser.Scene {
     }
 
     const client = this.pointerClient(pointer)
-    const measured = this.measurePiece(piece.itemId, client.x, client.y, false, piece.id)
+    const world = this.pointerWorld(pointer)
+    const pose = world
+      ? this.snapCarry(carry, world.x + carry.offsetX, world.y + carry.offsetY)
+      : { left: carry.frame.left, top: carry.frame.top + carry.frame.lift, snapped: false }
+    const measured = pose.snapped
+      ? this.measureSnapDrop(pose.left, pose.top, carry.width, carry.height)
+      : this.measurePiece(piece.itemId, client.x, client.y, false, piece.id)
     const from = { left: carry.frame.left, top: carry.frame.top, lift: carry.frame.lift }
     if (measured?.spot.fits && measured.spot.roomId && measured.room) {
       const scale = unitScale(measured.room.rect.width, measured.room.room.size.width)
