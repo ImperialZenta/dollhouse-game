@@ -4,21 +4,21 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, that is not blocked by a pending Foundational decision (FD-05 does not block), and that is not marked Deferred: after Gray box prototype done while that milestone is still open. A deferred story keeps its Draft or Ready state and is not taken until the milestone is reached.
 
-Draft: 6 · Ready: 9 · In Progress: 0 · Testing: 1 · Done: 27 · Estimated runs: 96
+Draft: 8 · Ready: 9 · In Progress: 0 · Testing: 0 · Done: 28 · Estimated runs: 96
 
-Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, not funded at the value review, and stays Draft. DH-041 adds 1 funded run, taking spendable banked runs from 11 to 10; reserve stays 8. DH-042 is unestimated and not counted. DH-043 adds 2 runs and is Done (1 actual against that estimate of 2). That estimate is new (6 December 2026, America/Vancouver) and is not frozen from the 96-run baseline. It was not funded from the bank, so its returned 1 run does not increase spendable. TRACKING.md has spendable 27 and reserve 8 after the DH-041 close-out (13 after the DH-012 close-out, plus 6 runs returned by DH-013, DH-014, DH-015 and DH-020, plus 4 runs returned by DH-021, plus 2 runs returned by DH-022, which is 23 plus 2; DH-023 returns 0 runs (estimate 2, actual 2) so spendable stays 25; DH-024 returns 2 runs (estimate 3, actual 1) so spendable goes from 25 to 27; DH-041 was funded from banked runs and returns 0 runs (estimate 1, actual 1) so spendable stays 27). The baseline stays 96. Story estimates in the tables sum to 121, plus DH-042 unestimated: 96 locked baseline, 22 wardrobe, 1 for DH-041, 2 for DH-043.
+Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, not funded at the value review, and stays Draft. DH-041 adds 1 funded run, taking spendable banked runs from 11 to 10; reserve stays 8. DH-042 is unestimated and not counted. DH-044 and DH-045 are unestimated, unfunded Drafts and are not counted. DH-043 adds 2 runs and is Done (1 actual against that estimate of 2). That estimate is new (6 December 2026, America/Vancouver) and is not frozen from the 96-run baseline. It was not funded from the bank, so its returned 1 run does not increase spendable. TRACKING.md has spendable 28 and reserve 8 after the DH-026 close-out (13 after the DH-012 close-out, plus 6 runs returned by DH-013, DH-014, DH-015 and DH-020, plus 4 runs returned by DH-021, plus 2 runs returned by DH-022, which is 23 plus 2; DH-023 returns 0 runs (estimate 2, actual 2) so spendable stays 25; DH-024 returns 2 runs (estimate 3, actual 1) so spendable goes from 25 to 27; DH-041 was funded from banked runs and returns 0 runs (estimate 1, actual 1) so spendable stays 27; DH-026 returns 1 run (estimate 2, actual 1) so spendable goes from 27 to 28). The baseline stays 96. Story estimates in the tables sum to 121, plus DH-042, DH-044 and DH-045 unestimated: 96 locked baseline, 22 wardrobe, 1 for DH-041, 2 for DH-043.
 
-Running total (DH-001 to DH-015 except DH-016, plus DH-019, DH-020, DH-021, DH-022, DH-023, DH-024 and DH-034): 65 runs estimated, 25 actual, $137.42 list, 310 minutes of Andrew's time.
+Running total (DH-001 to DH-015 except DH-016, plus DH-019, DH-020, DH-021, DH-022, DH-023, DH-024, DH-026 and DH-034): 67 runs estimated, 26 actual, $142.10 list, 320 minutes of Andrew's time.
 
 Added stories (DH-035, DH-036, DH-037, DH-043 and DH-041, outside that baseline): 16 runs estimated, 6 actual, $29.10 list, 35 minutes of Andrew's time.
 
-Combined (baseline plus added stories): 81 runs estimated, 31 actual, $166.52 list, 345 minutes of Andrew's time.
+Combined (baseline plus added stories): 83 runs estimated, 32 actual, $171.20 list, 355 minutes of Andrew's time.
 
 ## Milestone: Gray box prototype done
 
 Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
-The milestone is reached when all 20 stories below are Done. Progress: 12 of 20 Done. DH-011 is the first, DH-019 is the second, DH-012 is the third, DH-013 is the fourth, DH-014 is the fifth, DH-015 is the sixth, DH-020 is the seventh, DH-021 is the eighth, DH-022 is the ninth, DH-023 is the tenth, DH-024 is the eleventh and DH-041 is the twelfth. DH-043 is Done and is not one of these 20. Placement is tap to place, not drag from the tray. DH-013 drags a placed piece to move it. DH-014 puts a piece away with a tap and a Put away button. DH-017's drag line assumes pieces move by drag. Those estimates were not changed. All high-fidelity art and look-and-feel work waits until after this milestone, then gets planned as its own phase.
+The milestone is reached when all 20 stories below are Done. Progress: 13 of 20 Done. DH-011 is the first, DH-019 is the second, DH-012 is the third, DH-013 is the fourth, DH-014 is the fifth, DH-015 is the sixth, DH-020 is the seventh, DH-021 is the eighth, DH-022 is the ninth, DH-023 is the tenth, DH-024 is the eleventh, DH-041 is the twelfth and DH-026 is the thirteenth. DH-043 is Done and is not one of these 20. Placement is tap to place, not drag from the tray. DH-013 drags a placed piece to move it. DH-014 puts a piece away with a tap and a Put away button. DH-017's drag line assumes pieces move by drag. Those estimates were not changed. All high-fidelity art and look-and-feel work waits until after this milestone, then gets planned as its own phase.
 
 In scope (20 stories, 50 estimated runs):
 
@@ -234,8 +234,15 @@ Spend fame on a new room so the child sees progress in the house.
 | ID | Title | Parent | Pri | State | Est | Depends on |
 |---|---|---|---|---|---|---|
 | **F-05.01** | **Spend fame on a room** | E-05 | | | 7 | |
-| DH-026 | See what fame can buy | F-05.01 | Must | Testing | 2 | DH-019 |
+| DH-026 | See what fame can buy | F-05.01 | Must | Done | 2 | DH-019 |
 | DH-027 | Add a new room with fame | F-05.01 | Must | Ready | 5 | DH-026, DH-024 |
+| **F-05.02** | **See what fame can buy beyond rooms** | E-05 | | | TBD | |
+| DH-044 | See what fame can buy: doll apparel | F-05.02 | Could | Draft | TBD | DH-026 |
+| DH-045 | See what fame can buy: furnishings and decoration | F-05.02 | Could | Draft | TBD | DH-026 |
+
+DH-044 and DH-045 are unestimated, unfunded Drafts and are not counted in the 96 or in the 50-run milestone.
+
+DH-026 close-out 9 December 2026 (America/Vancouver): Done. Grow my house in the left menu under Furniture opens one card with a grey-box picture, Add the Reading Nook, Costs 30 fame from readingNookCost in src/data/fame.json, You have N fame, and how many more fame are needed. Buy is grey when there is not enough fame and looks ready when there is enough, but does not spend fame or open the room, because buying the room is DH-027. Close hides the panel. A reload starts at 0. The frozen estimate stays 2. Playtest result (pass) on the tablet: "I was able to build up the fame and see that the expansion to the house was available. If I did not have enough fame, the option to buy is grayed out. When I did have enough fame, the option to buy is highlighted. even though in this user story, it's not the one that places the room, it's just showing what we can buy." His 10 minutes was that playtest. Reported by Andrew Rose in Grok Bot chat, Dec 9, 2026, 4:27 PM PT. The tablet checks in the PR found no problem. Actual runs 1, rework 0, gap -1. Estimate 2 vs actual 1 returns 1 run. Spendable goes from 27 to 28. Reserve stays 8. The baseline stays 96. Banked (estimated minus actual on Done baseline stories) goes from 40 (65 - 25) to 41 (67 - 26). It is the thirteenth Done story in the Gray box prototype done milestone (13 of 20).
 
 ## E-06 — Ready for the Playroom ([file](E-06-ready-for-the-playroom.md))
 
