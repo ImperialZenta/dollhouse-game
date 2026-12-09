@@ -1,0 +1,70 @@
+{
+  "firstArrivalMs": 30000,
+  "afterLeaveMs": 60000,
+  "doorbellMs": 1000,
+  "visitors": [
+    {
+      "id": "lila",
+      "name": "Lila",
+      "likes": ["cozy"],
+      "colours": {
+        "skin": "#c68642",
+        "body": "#f7e2c4",
+        "hair": "#2c2a28",
+        "top": "#9a4e5c",
+        "dress": "#5e8a54",
+        "shoes": "#2c4a6e",
+        "accessory": "#7b61a8"
+      },
+      "shapes": {
+        "hair": "ponytail",
+        "top": "sweater",
+        "dress": "full",
+        "shoes": "boots",
+        "accessory": "flower"
+      }
+    },
+    {
+      "id": "nia",
+      "name": "Nia",
+      "likes": ["kitchen"],
+      "colours": {
+        "skin": "#6f3d2e",
+        "body": "#edd8c4",
+        "hair": "#e6c15a",
+        "top": "#d24b4b",
+        "dress": "#3d6f99",
+        "shoes": "#1f3a2a",
+        "accessory": "#e08a3c"
+      },
+      "shapes": {
+        "hair": "bun",
+        "top": "vest",
+        "dress": "straight",
+        "shoes": "sneakers",
+        "accessory": "band"
+      }
+    },
+    {
+      "id": "bea",
+      "name": "Bea",
+      "likes": ["books"],
+      "colours": {
+        "skin": "#f0d2b4",
+        "body": "#efe6da",
+        "hair": "#4a2c6a",
+        "top": "#3aa39a",
+        "dress": "#7b61a8",
+        "shoes": "#6b4226",
+        "accessory": "#d16b8a"
+      },
+      "shapes": {
+        "hair": "bob",
+        "top": "shirt",
+        "dress": "flare",
+        "shoes": "flats",
+        "accessory": "bow"
+      }
+    }
+  ]
+}

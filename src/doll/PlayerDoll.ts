@@ -24,6 +24,7 @@ export interface PlayerDollView {
   read(): DollSnapshot
   /** World position of one point on each layer. Gameplay does not call this. */
   readLayers(): LayerPoint[]
+  destroy(): void
 }
 
 /**
@@ -36,12 +37,13 @@ export function createPlayerDoll(
   stand: DollStand,
   look: DollLook,
   facing: Facing,
+  objectName = 'player-doll',
 ): PlayerDollView {
   const layout = figureLayout(stand.height)
   const container = scene.add.container(stand.feetX, stand.feetY)
   container.setDepth(10)
   container.setScale(facing, 1)
-  container.setName('player-doll')
+  container.setName(objectName)
 
   const worn = copyLook(look)
   const marks = layerMarks(layout)
@@ -125,6 +127,9 @@ export function createPlayerDoll(
         const point = node.getWorldTransformMatrix().transformPoint(mark.x, mark.y)
         return { id: mark.id, x: point.x, y: point.y }
       })
+    },
+    destroy(): void {
+      container.destroy(true)
     },
   }
 }
