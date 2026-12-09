@@ -30,6 +30,17 @@ export function addFame(wallet: FameWallet, amount: number): FameWallet {
   return { fame: wallet.fame + amount }
 }
 
+/** Replace the wallet total. The dev editor uses this. Reload still starts at 0. */
+export function setFame(wallet: FameWallet, amount: number): FameWallet {
+  if (!Number.isInteger(amount) || amount < 0) {
+    throw new Error('fame must be a whole number of 0 or more')
+  }
+  if (wallet.fame === amount) {
+    return wallet
+  }
+  return { fame: amount }
+}
+
 export const fameConfig: FameConfig = parseFameConfig(fameJson)
 
 export function parseFameConfig(data: unknown): FameConfig {
