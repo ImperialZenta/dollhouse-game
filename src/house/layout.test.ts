@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import roomsJson from '../data/rooms.json'
-import { colourToNumber, layoutHouse, parseHouse, parseRooms, placeHouse, type RoomRecord } from './layout'
+import { colourToNumber, doorwaysFor, layoutHouse, parseHouse, parseRooms, placeHouse, unlockOwnedRooms, type RoomRecord } from './layout'
 
 const rooms = parseHouse(roomsJson).rooms
 
@@ -59,6 +59,20 @@ describe('rooms.json layout', () => {
   it('rejects a room list that is not the rooms.json shape', () => {
     expect(() => parseRooms({ rooms: [] })).toThrow(/list of rooms/)
     expect(() => parseRooms([{ id: 'hall' }])).toThrow(/name/)
+  })
+
+  it('opens the Reading Nook doorway only after it is bought', () => {
+    const locked = placeHouse(layoutHouse(rooms), 1280, 800)
+    const openRooms = unlockOwnedRooms(rooms, ['reading-nook'])
+    expect(openRooms.find((room) => room.id === 'reading-nook')?.locked).toBe(false)
+    expect(openRooms.find((room) => room.id === 'bedroom')?.locked).toBe(false)
+    expect(rooms.find((room) => room.id === 'reading-nook')?.locked).toBe(true)
+
+    const open = placeHouse(layoutHouse(openRooms), 1280, 800)
+    const before = doorwaysFor(locked.rooms).map((door) => `${door.leftId}-${door.rightId}`)
+    const after = doorwaysFor(open.rooms).map((door) => `${door.leftId}-${door.rightId}`)
+    expect(before).toEqual(['living-room-kitchen'])
+    expect(after).toEqual(['bedroom-reading-nook', 'living-room-kitchen'])
   })
 
   it('reads the stair connector and rejects one into a locked room', () => {

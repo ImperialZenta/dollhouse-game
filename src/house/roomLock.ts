@@ -16,6 +16,9 @@ export const LOCK_BUTTON_MARGIN_CSS_PX = 16
 /** The glide onto a room. Short enough to feel like a glide, long enough to follow. */
 export const FRAME_GLIDE_MS = 400
 
+/** The glide that shows a room just bought. Long enough to follow, then it stops. */
+export const REVEAL_GLIDE_MS = 700
+
 /** How long the room stays lit after a tap, so the tap is visible and then gone. */
 export const TAP_HIGHLIGHT_MS = 380
 

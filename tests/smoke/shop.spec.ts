@@ -138,10 +138,91 @@ test('Grow my house shows the Reading Nook cost and how much fame is still neede
   const ready = await buy.evaluate((node) => getComputedStyle(node).backgroundColor)
   expect(ready).toBe('rgb(239, 228, 210)')
 
+  const before = await page.evaluate(() => {
+    const stage = (window as unknown as { __stage?: { read?: () => { scrollX: number; scrollY: number; zoom: number } | null } }).__stage
+    return stage?.read?.() ?? null
+  })
+  if (!before) {
+    throw new Error('the camera is missing before the buy')
+  }
+
   await buy.tap()
-  expect(await readWallet(page)).toBe(cost)
-  expect(await nookLocked(page)).toBe(true)
-  await expect(page.locator('#fame-readout')).toHaveAttribute('aria-label', `Fame ${cost}`)
+  expect(await readWallet(page)).toBe(0)
+  expect(await nookLocked(page)).toBe(false)
+  await expect(page.locator('#fame-readout')).toHaveAttribute('aria-label', 'Fame 0')
+  await expect(panel).toBeHidden()
+  await expect(grow).toHaveAttribute('aria-expanded', 'false')
+
+  const sparkle = await page.evaluate(() => {
+    const stage = (window as unknown as { __stage?: { readSparkle?: () => { showing: boolean; shown: boolean } } }).__stage
+    return stage?.readSparkle?.() ?? null
+  })
+  expect(sparkle?.shown).toBe(true)
+  expect(sparkle?.showing).toBe(true)
+
+  const during = await page.evaluate(() => {
+    const stage = (window as unknown as { __stage?: { read?: () => { gliding: boolean } | null } }).__stage
+    return stage?.read?.()?.gliding
+  })
+  expect(during).toBe(true)
+
+  const labels = await page.evaluate(() => {
+    const stage = (window as unknown as { __stage?: { readDoll?: () => { labels: string[] } | null } }).__stage
+    return stage?.readDoll?.()?.labels ?? []
+  })
+  expect(labels).toContain('Reading Nook')
+  expect(labels.some((label) => label.includes('Locked'))).toBe(false)
+
+  await expect.poll(async () => {
+    const gliding = await page.evaluate(() => {
+      const stage = (window as unknown as { __stage?: { read?: () => { gliding: boolean } | null } }).__stage
+      return stage?.read?.()?.gliding
+    })
+    return gliding
+  }).toBe(false)
+
+  const after = await page.evaluate(() => {
+    const stage = (window as unknown as {
+      __stage?: {
+        read?: () => { scrollX: number; scrollY: number; zoom: number } | null
+        readRooms?: () => { id: string; x: number; y: number; width: number; height: number }[]
+      }
+    }).__stage
+    const camera = stage?.read?.()
+    const nook = stage?.readRooms?.().find((room) => room.id === 'reading-nook')
+    if (!camera || !nook) {
+      return null
+    }
+    return { camera, nook }
+  })
+  if (!after) {
+    throw new Error('the Reading Nook camera is missing')
+  }
+  const distance = (camera: { scrollX: number; scrollY: number; zoom: number }, nook: { x: number; y: number; width: number; height: number }) => {
+    const zoom = camera.zoom > 0 ? camera.zoom : 1
+    const screenX = view.width / 2 + (nook.x + nook.width / 2 - camera.scrollX - view.width / 2) * zoom
+    const screenY = view.height / 2 + (nook.y + nook.height / 2 - camera.scrollY - view.height / 2) * zoom
+    return Math.hypot(screenX - view.width / 2, screenY - view.height / 2)
+  }
+  expect(distance(after.camera, after.nook)).toBeLessThan(distance(before, after.nook))
+  expect(distance(after.camera, after.nook)).toBeLessThan(80)
+  await page.screenshot({ path: 'artifacts/smoke/29-reading-nook.png' })
+
+  await grow.tap()
+  await expect(panel).toBeVisible()
+  await expect(card).toContainText('You have it')
+  await expect(card).toHaveAttribute('data-owned', 'true')
+  await expect(card.locator('.shop-shortfall')).toBeHidden()
+  await expect(buy).toBeDisabled()
+  const ownedInk = await buy.evaluate((node) => getComputedStyle(node).backgroundColor)
+  expect(ownedInk).toBe('rgb(183, 177, 166)')
+  await buy.evaluate((node) => {
+    node.removeAttribute('disabled')
+    node.click()
+  })
+  expect(await readWallet(page)).toBe(0)
+  expect(await nookLocked(page)).toBe(false)
+  await expect(card).toContainText('You have it')
 
   await close.tap()
   await expect(panel).toBeHidden()

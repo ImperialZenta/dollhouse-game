@@ -76,11 +76,11 @@ npm test
 npm run smoke
 ```
 
-`npm test` runs the Vitest unit tests. `npm run smoke` installs Playwright's Chromium browser if it is missing, builds the production site, and runs the touch tests (camera, sideways play, the doll maker, clothing layers, dyeing a piece, the standing doll, walking, stairs, the furniture tray, placing furniture, fame, the dev fame editor, and the fame shop).
+`npm test` runs the Vitest unit tests. `npm run smoke` installs Playwright's Chromium browser if it is missing, builds the production site, and runs the touch tests (camera, sideways play, the doll maker, clothing layers, dyeing a piece, the standing doll, walking, stairs, the furniture tray, placing furniture, fame, the dev fame editor, the fame shop, and buying the Reading Nook).
 
 ## What's next
 
-The current milestone is a complete grey-box prototype (see the backlog). Next up is spending fame to add the Reading Nook, then saving progress on the tablet.
+The current milestone is a complete grey-box prototype (see the backlog). The Reading Nook buy is in for a tablet playtest. Next is saving progress on the tablet.
 
 Work planned for after that prototype - high-fidelity art, a deeper wardrobe, and later systems from the concept doc - waits until the grey-box loops feel right.
 

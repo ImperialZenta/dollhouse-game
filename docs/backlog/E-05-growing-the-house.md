@@ -52,11 +52,11 @@ Feature: DH-026 See what fame can buy
 | **I want** | to spend my fame to add a new room |
 | **So that** | I can see my house grow |
 
-**Parent:** F-05.01 · **Priority:** Must · **State:** Ready · **Estimate:** 5 · **Depends on:** DH-026, DH-024
+**Parent:** F-05.01 · **Priority:** Must · **State:** Done · **Estimate:** 5 · **Depends on:** DH-026, DH-024
 
 **Estimate reason:** Low ambiguity, but it touches the shop, fame, house layout, walking and furniture placement together, with a celebration to get right.
 
-**Note:** The Reading Nook fills the locked dimmed slot from DH-002. The cost comes from readingNookCost in src/data/fame.json (default 30). See FD-02 and FD-03.
+**Note:** The Reading Nook fills the locked dimmed slot from DH-002. The cost comes from readingNookCost in src/data/fame.json (default 30). See FD-02 and FD-03. Moved to Testing on 9 December 2026 (America/Vancouver). Buy spends that cost, the fame bar shows the new total, the dimmed slot becomes the Reading Nook with a small sparkle, and the view glides until the room fills the screen. The doll and visitors can walk in, and furniture can be placed and moved there. The card then says You have it and cannot be bought again. A reload starts fresh, with the slot locked and fame at 0. The frozen estimate stays 5. Close-out 9 December 2026 (America/Vancouver): Done. Playtest result (pass) on the tablet: he was able to set an amount of fame while in debug mode, then purchase the new room, and it appeared as described in the user story. His 10 minutes was that playtest. Reported by Andrew Rose in Grok Bot chat, Dec 9, 2026, 8:50 PM PT. Actual runs 1, rework 0, gap -4. Estimate 5 vs actual 1 returns 4 runs. It is the fourteenth Done story in the Gray box prototype done milestone (14 of 20).
 
 ```gherkin
 Feature: DH-027 Add a new room with fame
