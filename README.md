@@ -80,7 +80,7 @@ npm run smoke
 
 ## What's next
 
-The current milestone is a complete grey-box prototype (see the backlog). Next up is spending fame to add the Reading Nook, then saving progress on the tablet.
+The current milestone is a complete grey-box prototype (see the backlog). The Reading Nook buy is in for a tablet playtest. Next is saving progress on the tablet.
 
 Work planned for after that prototype - high-fidelity art, a deeper wardrobe, and later systems from the concept doc - waits until the grey-box loops feel right.
 
