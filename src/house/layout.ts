@@ -287,7 +287,7 @@ export function openDoorSides(doors: readonly Doorway[], roomId: string): { left
 
 /**
  * Rooms the child has bought are open.
- * The file stays locked so a reload starts fresh until DH-028 saves.
+ * rooms.json stays locked. DH-028 records the purchase. A reload still starts locked until DH-029.
  */
 export function unlockOwnedRooms(rooms: readonly RoomRecord[], ownedIds: readonly string[]): RoomRecord[] {
   const owned = new Set(ownedIds)

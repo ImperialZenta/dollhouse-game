@@ -30,8 +30,8 @@ const TILE_CSS_PX = 96
  * The doll maker covers the house until the child taps Done.
  * Skin stays a colour row. Each clothing slot shows one grid of pieces.
  * The open piece shows one dye row per named area. Dye choices stay on that piece.
- * Nothing is written to storage. DH-028 is where the choice starts to stick,
- * so the next load shows this screen again. Done is the tap that enters the house.
+ * Done writes the choice into the tablet save (DH-028).
+ * The next load still shows this screen until DH-029 reads that save. Done is the tap that enters the house.
  */
 export function installDollMaker(onDone: (look: DollLook) => void): void {
   const root = document.querySelector<HTMLElement>('#doll-maker')

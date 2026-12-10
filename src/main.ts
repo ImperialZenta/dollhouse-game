@@ -12,6 +12,8 @@ import { fameConfig } from './fame/fame';
 import { createFameReadout, createSideMenu } from './hud/sideMenu';
 import { installShop } from './house/shopView';
 import { StageScene } from './scenes/StageScene';
+import { browserSaveStore, createProgressWriter } from './save/progress';
+import { mountSaveSignals } from './save/saveView';
 import { installSidewaysPlay, startSidewaysPlay } from './stage/sidewaysPlay';
 
 function keepPageGesturesOffTheGame(): void {
@@ -105,10 +107,13 @@ const shop = installShop(upgradesJson, fameConfig.readingNookCost, houseMenu, {
   },
 });
 
+const saveProgress = createProgressWriter(browserSaveStore(), mountSaveSignals());
+
 installDollMaker((look) => {
   startSidewaysPlay();
   const scene = stageScene();
   if (scene) {
+    scene.watchProgress(saveProgress);
     scene.attachPutAway(putAway);
     if (onArmedPiece) {
       scene.watchPiece(onArmedPiece);

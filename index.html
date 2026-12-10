@@ -688,14 +688,64 @@
       html.making-doll #furniture-ring,
       html.making-doll #fame-editor,
       html.making-doll #shop-panel,
+      html.making-doll #save-check,
+      html.making-doll #save-note,
       html.is-upright #side-menu,
       html.is-upright #furniture-tray,
       html.is-upright #furniture-popup,
       html.is-upright #furniture-ring,
       html.is-upright #fame-editor,
-      html.is-upright #shop-panel {
+      html.is-upright #shop-panel,
+      html.is-upright #save-check,
+      html.is-upright #save-note {
         visibility: hidden;
         pointer-events: none;
+      }
+
+      #save-check {
+        position: fixed;
+        z-index: 4;
+        top: 16px;
+        left: 164px;
+        box-sizing: border-box;
+        width: 56px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 4px solid #3f3a34;
+        border-radius: 16px;
+        background: #f7f1e6;
+        color: #2f7d32;
+        font: 700 32px Georgia, "Palatino Linotype", serif;
+        line-height: 1;
+        pointer-events: none;
+      }
+
+      #save-check[hidden] {
+        display: none;
+      }
+
+      #save-note {
+        position: fixed;
+        z-index: 4;
+        top: 16px;
+        left: 164px;
+        box-sizing: border-box;
+        max-width: 520px;
+        margin: 0;
+        padding: 12px 20px;
+        border: 4px solid #3f3a34;
+        border-radius: 16px;
+        background: #f7f1e6;
+        color: #3f3a34;
+        font: 600 22px Georgia, "Palatino Linotype", serif;
+        line-height: 1.3;
+        pointer-events: none;
+      }
+
+      #save-note[hidden] {
+        display: none;
       }
 
       .turn-cover {

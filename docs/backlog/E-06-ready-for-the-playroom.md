@@ -16,11 +16,11 @@ The game saves on the device and picks up where the child left off.
 | **I want** | my house to be saved by itself |
 | **So that** | I do not lose what I made |
 
-**Parent:** F-06.01 · **Priority:** Must · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-013, DH-015, DH-027
+**Parent:** F-06.01 · **Priority:** Must · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-013, DH-015, DH-027
 
 **Estimate reason:** Low ambiguity, one system but it touches every other system’s state, low feel, the save record is unit-testable.
 
-**Note:** Saving stays late (FD-01). Because earlier stories ship without a save layer, this story may need to retrofit persistence across them: doll looks and position, furniture type, room, spot and colour, fame, and the Reading Nook unlock.
+**Note:** Saving stays late (FD-01). Because earlier stories ship without a save layer, this story retrofits the write across them: doll looks and position, furniture type, room, spot and colour, fame, and the Reading Nook unlock. Moved to Testing on 9 December 2026 (America/Vancouver). A change writes one browser-storage record and a small check mark flashes. Nothing is sent off the tablet. If storage is blocked, play continues and a note says progress cannot be saved here, once. A reload still starts fresh until DH-029. The frozen estimate stays 3.
 
 ```gherkin
 Feature: DH-028 Progress saves on this tablet

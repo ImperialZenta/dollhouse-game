@@ -5,7 +5,8 @@
  * be sent to: the open part of an unlocked room, or the floor band along the
  * bottom. A spot fits when the whole piece sits inside that room and does not
  * overlap a piece already there. Touching edges is allowed. The tray keeps
- * every card, so each placement can put down another copy. Nothing here is saved.
+ * every card, so each placement can put down another copy. DH-028 writes the
+ * placement into the tablet save. A reload still starts with an empty floor until DH-029.
  */
 import { roomBackDepth, roomFloorDepth, roomSideWidth } from '../house/layout'
 

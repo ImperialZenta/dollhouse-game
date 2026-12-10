@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { SAVE_STORAGE_KEY } from '../../src/save/progress'
 
 interface DollSnapshot {
   roomId: string
@@ -170,8 +171,12 @@ test('pick a piece from each slot, then see her in the living room', async ({ pa
   expect(worn.pieces.hair).toBe('hair-bob')
   await page.screenshot({ path: 'artifacts/smoke/11-doll-wearing-choices.png' })
 
-  const stored = await page.evaluate(() => localStorage.length + sessionStorage.length)
-  expect(stored).toBe(0)
+  const stored = await page.evaluate((key) => ({
+    keys: Object.keys(localStorage),
+    session: sessionStorage.length,
+  }), SAVE_STORAGE_KEY)
+  expect(stored.session).toBe(0)
+  expect(stored.keys).toEqual([SAVE_STORAGE_KEY])
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
   await expect(page.locator('#look-rows .look-swatch')).toHaveCount(3)

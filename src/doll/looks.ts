@@ -84,7 +84,7 @@ const SHAPES = {
 
 /**
  * Skin colours, the dye row and wardrobe pieces live in looks.json.
- * Saving the choice waits for DH-028. Until then the maker runs on every start.
+ * DH-028 writes the choice into the tablet save. The maker still runs on every start until DH-029.
  */
 export function parseLooks(data: unknown): LookCatalog {
   if (!isRecord(data)) {

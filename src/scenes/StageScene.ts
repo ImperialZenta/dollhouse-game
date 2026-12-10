@@ -5,6 +5,7 @@ import itemsJson from '../data/items.json'
 import visitorsJson from '../data/visitors.json'
 import { placeDoll, type DollSnapshot } from '../doll/doll'
 import { copyLook, type DollLook } from '../doll/looks'
+import type { ProgressSnapshot, SavedPiece } from '../save/progress'
 import type { LayerPoint } from '../doll/layers'
 import { createPlayerDoll, type DollPose, type PlayerDollView } from '../doll/PlayerDoll'
 import { figureLayout } from '../doll/figure'
@@ -211,7 +212,7 @@ interface StandingPiece {
   roomId: string
   /** Left edge, in the same units as the room size, from the room's left. */
   leftUnits: number
-  /** Palette fill for this placed piece. Absent means the catalog colour. Not saved. */
+  /** Palette fill for this placed piece. Absent means the catalog colour. */
   tint?: string
 }
 
@@ -286,11 +287,12 @@ export class StageScene extends Phaser.Scene {
   private stairs: Stairway[] = []
   private dragPress: ScreenPress | null = null
   private dollLook: DollLook | null = null
+  private onProgress: ((snapshot: ProgressSnapshot) => void) | null = null
   private wallet: FameWallet = createWallet()
   private fameView: ((fame: number) => void) | null = null
   private walletView: ((fame: number) => void) | null = null
   private ownedView: ((ids: readonly string[]) => void) | null = null
-  /** Room ids bought this visit. Forgotten on reload. */
+  /** Room ids bought this visit. DH-028 records them. A reload still forgets them until DH-029. */
   private ownedRoomIds: string[] = []
   private sparkle: { graphics: Phaser.GameObjects.Graphics; startedAt: number } | null = null
   /** True after a buy has drawn the sparkle, until the page reloads. */
@@ -783,7 +785,8 @@ export class StageScene extends Phaser.Scene {
 
   /**
    * The maker calls this when the child taps Done.
-   * The house stays hidden until then, and a reload shows the maker again until DH-028 saves.
+   * The house stays hidden until then. DH-028 writes the doll into the tablet save.
+   * A reload still shows the maker until DH-029 reads that save.
    */
   showHouse(look: DollLook): void {
     this.dollLook = copyLook(look)
@@ -791,6 +794,11 @@ export class StageScene extends Phaser.Scene {
       return
     }
     this.drawHouse()
+  }
+
+  /** The page calls this before the house is shown, so the first draw is saved. */
+  watchProgress(listener: (snapshot: ProgressSnapshot) => void): void {
+    this.onProgress = listener
   }
 
   private drawHouse = (): void => {
@@ -875,6 +883,7 @@ export class StageScene extends Phaser.Scene {
       this.publishFame()
       this.publishOwned()
       this.routeCameras()
+      this.remember()
     } catch (error) {
       this.placement = null
       this.boundsX = null
@@ -1247,6 +1256,9 @@ export class StageScene extends Phaser.Scene {
       walking: sample.walking,
     }
     doll.setPose(pose)
+    if (!sample.walking) {
+      this.remember()
+    }
   }
 
   private drawStair(stair: Stairway): void {
@@ -1450,6 +1462,7 @@ export class StageScene extends Phaser.Scene {
     this.publishWallet()
     this.publishFame()
     this.publishOwned()
+    this.remember()
     this.heldRoomId = null
     this.glide = null
     this.rememberFocus()
@@ -1464,6 +1477,7 @@ export class StageScene extends Phaser.Scene {
     this.fameCount = null
     this.publishWallet()
     this.publishFame()
+    this.remember()
   }
 
   /** The dev fame editor calls this to replace the wallet total. The bar shows it at once. */
@@ -1472,6 +1486,7 @@ export class StageScene extends Phaser.Scene {
     this.fameCount = null
     this.publishWallet()
     this.publishFame()
+    this.remember()
   }
 
   /** Shows the wallet total in the side menu. During a count-up this is the rising number. */
@@ -1599,6 +1614,7 @@ export class StageScene extends Phaser.Scene {
     this.fameCount = { from: shown, to: this.wallet.fame, startedAt: now }
     this.publishWallet()
     this.publishFame()
+    this.remember()
     const origin = this.project(doll.feetX, doll.feetY - doll.height * 0.55)
     const bar = document.getElementById('fame-readout')?.getBoundingClientRect()
     if (!origin || !bar || !(bar.width > 0) || !(bar.height > 0)) {
@@ -1651,7 +1667,7 @@ export class StageScene extends Phaser.Scene {
     this.armWatcher = listener
   }
 
-  /** The colour row calls this. The piece's fill changes at once and is not saved. */
+  /** The colour row calls this. The piece's fill changes at once and is written into the save. */
   tintSelected(colour: string): void {
     const piece = this.standing.find((standing) => standing.id === this.selectedId)
     const item = piece ? this.items().get(piece.itemId) : undefined
@@ -1669,6 +1685,7 @@ export class StageScene extends Phaser.Scene {
     }
     this.paintAllStanding()
     this.syncPutAway()
+    this.remember()
   }
 
   /** The put-away pop-up calls this. The piece leaves the room and can be placed again. */
@@ -1681,6 +1698,7 @@ export class StageScene extends Phaser.Scene {
     this.paintAllStanding()
     this.syncPutAway()
     this.routeCameras()
+    this.remember()
   }
 
   /** The page installs the ring and the Put away pop-up. */
@@ -1828,7 +1846,7 @@ export class StageScene extends Phaser.Scene {
     }
   }
 
-  /** Stand the piece on the floor when the spot fits. Another copy can follow. Placed pieces are not saved. */
+  /** Stand the piece on the floor when the spot fits. Another copy can follow. The save records it. */
   dropPlacement(itemId: string, clientX: number, clientY: number, blocked: boolean): boolean {
     const measured = this.measurePiece(itemId, clientX, clientY, blocked)
     if (!measured || !measured.spot.fits || !measured.spot.roomId || !measured.room) {
@@ -1845,6 +1863,7 @@ export class StageScene extends Phaser.Scene {
     this.nextStanding += 1
     this.paintAllStanding()
     this.routeCameras()
+    this.remember()
     return true
   }
 
@@ -2237,10 +2256,12 @@ export class StageScene extends Phaser.Scene {
 
     const landed = this.pieceRect(piece, placement)
     if (!landed) {
+      this.remember()
       this.finishCarryNow()
       return
     }
     this.paintAllStanding()
+    this.remember()
     this.startCarrySlide(from, { left: landed.left, top: landed.top })
   }
 
@@ -2352,6 +2373,43 @@ export class StageScene extends Phaser.Scene {
   private pointerWorld(pointer: Phaser.Input.Pointer): { x: number; y: number } | null {
     const client = this.pointerClient(pointer)
     return this.clientToWorld(client.x, client.y)
+  }
+
+  /**
+   * Write the current doll, furniture, fame, and bought rooms.
+   * The page shows the check. An unchanged house does not write again.
+   */
+  private remember(): void {
+    const listener = this.onProgress
+    const look = this.dollLook
+    const place = this.dollPlace
+    if (!listener || !look || !place) {
+      return
+    }
+
+    const pieces: SavedPiece[] = []
+    for (const standing of this.standing) {
+      const item = this.items().get(standing.itemId)
+      const painted = this.placement ? this.pieceRect(standing, this.placement) : null
+      const colour = painted?.colour ?? standing.tint ?? item?.colour
+      if (!colour) {
+        continue
+      }
+      pieces.push({
+        type: standing.itemId,
+        room: standing.roomId,
+        spot: standing.leftUnits,
+        colour,
+      })
+    }
+
+    listener({
+      looks: copyLook(look),
+      spot: { room: place.roomId, along: place.along, facing: place.facing },
+      pieces,
+      fame: this.wallet.fame,
+      upgrade: [...this.ownedRoomIds],
+    })
   }
 
   private pieceRect(
