@@ -8,6 +8,7 @@ import {
   layoutHouse,
   parseHouse,
   placeHouse,
+  unlockOwnedRooms,
   roomBackDepth,
   roomFloorLine,
   roomSideWidth,
@@ -65,6 +66,14 @@ describe('floor taps', () => {
 
     const locked = floorSpotAt(placement.rooms, nook.rect.x + nook.rect.width / 2, roomFloorLine(nook.rect) - 20, 'upper')
     expect(locked).toBeNull()
+
+    const openRooms = placeHouse(layoutHouse(unlockOwnedRooms(house.rooms, ['reading-nook'])), 1280, 800).rooms
+    const openNook = openRooms.find((placed) => placed.room.id === 'reading-nook')
+    if (!openNook) {
+      throw new Error('the Reading Nook is missing')
+    }
+    const bought = floorSpotAt(openRooms, openNook.rect.x + openNook.rect.width / 2, roomFloorLine(openNook.rect) - 20, 'upper')
+    expect(bought?.roomId).toBe('reading-nook')
 
     const kitchenSpot = floorSpotAt(placement.rooms, kitchen.rect.x + kitchen.rect.width / 2, kitchen.rect.y + kitchen.rect.height * 0.7, 'lower')
     expect(kitchenSpot).toEqual({
@@ -140,6 +149,34 @@ describe('walking', () => {
     expect(arrived.roomId).toBe('kitchen')
     expect(arrived.x).toBeCloseTo(to.x)
     expect(arrived.y).toBeCloseTo(roomFloorLine(kitchen.rect))
+  })
+
+  it('walks upstairs into the Reading Nook once that room is open', () => {
+    const open = placeHouse(layoutHouse(unlockOwnedRooms(house.rooms, ['reading-nook'])), 1280, 800)
+    const nook = open.rooms.find((placed) => placed.room.id === 'reading-nook')
+    const livingRoom = open.rooms.find((placed) => placed.room.id === 'living-room')
+    if (!nook || !livingRoom) {
+      throw new Error('the Reading Nook or Living room is missing')
+    }
+    const stairs = stairwaysFor(open.rooms, house.connectors, figureLayout(doll.heightOfRoom * livingRoom.rect.height).dress.hemWidth * STAIR_WIDTH_OF_DOLL)
+    const from = {
+      x: livingRoom.rect.x + livingRoom.rect.width * 0.55,
+      y: roomFloorLine(livingRoom.rect),
+      roomId: 'living-room',
+    }
+    const to = {
+      x: nook.rect.x + nook.rect.width * 0.6,
+      y: roomFloorLine(nook.rect),
+      roomId: 'reading-nook',
+    }
+    const path = walkPath(from, to, open.rooms, stairs)
+    const speed = walkSpeed(livingRoom.rect.width)
+    const arrived = sampleWalk(path, 60_000, speed, 1)
+    expect(arrived.walking).toBe(false)
+    expect(arrived.roomId).toBe('reading-nook')
+    expect(arrived.x).toBeCloseTo(to.x)
+    expect(arrived.y).toBeCloseTo(to.y)
+    expect(path.some((point) => point.roomId === 'bedroom')).toBe(true)
   })
 
   it('changes direction from the current spot with no jump', () => {

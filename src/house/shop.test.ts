@@ -11,6 +11,8 @@ import {
   GROW_BUTTON_CSS_PX,
   isFlatGrey,
   parseUpgrades,
+  OWNED_LINE,
+  purchaseUpgrade,
   shopOffer,
   shopPanelRect,
   SHOP_BUY_CSS_PX,
@@ -40,6 +42,8 @@ describe('fame shop', () => {
     expect(offer.costLine).toBe('Costs 30 fame')
     expect(offer.totalLine).toBe('You have 15 fame')
     expect(offer.affordable).toBe(false)
+    expect(offer.owned).toBe(false)
+    expect(offer.ownedLine).toBeNull()
   })
 
   it('hides the shortfall once fame covers the cost', () => {
@@ -55,6 +59,24 @@ describe('fame shop', () => {
     expect(extra.shortfallLine).toBeNull()
     expect(shopOffer(upgrade!, 30, 0).shortfallLine).toBe('30 more fame')
     expect(shopOffer(upgrade!, 30, 1).shortfallLine).toBe('29 more fame')
+  })
+
+  it('spends the cost once and then says the room is already bought', () => {
+    const first = purchaseUpgrade(30, [], 'reading-nook', 30)
+    expect(first).toEqual({ bought: true, fame: 0, ownedIds: ['reading-nook'] })
+    const extra = purchaseUpgrade(40, [], 'reading-nook', 30)
+    expect(extra).toEqual({ bought: true, fame: 10, ownedIds: ['reading-nook'] })
+
+    const again = purchaseUpgrade(10, ['reading-nook'], 'reading-nook', 30)
+    expect(again).toEqual({ bought: false, reason: 'owned' })
+    expect(purchaseUpgrade(29, [], 'reading-nook', 30)).toEqual({ bought: false, reason: 'short' })
+
+    const [upgrade] = parseUpgrades(upgradesJson)
+    const owned = shopOffer(upgrade!, 30, 0, true)
+    expect(owned.ownedLine).toBe(OWNED_LINE)
+    expect(owned.shortfallLine).toBeNull()
+    expect(owned.affordable).toBe(false)
+    expect(owned.totalLine).toBe('You have 0 fame')
   })
 
   it('keeps Buy grey, not red, while fame is short', () => {

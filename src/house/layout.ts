@@ -285,6 +285,15 @@ export function openDoorSides(doors: readonly Doorway[], roomId: string): { left
   }
 }
 
+/**
+ * Rooms the child has bought are open.
+ * The file stays locked so a reload starts fresh until DH-028 saves.
+ */
+export function unlockOwnedRooms(rooms: readonly RoomRecord[], ownedIds: readonly string[]): RoomRecord[] {
+  const owned = new Set(ownedIds)
+  return rooms.map((room) => (owned.has(room.id) ? { ...room, locked: false } : room))
+}
+
 function parseConnectors(data: unknown, rooms: readonly RoomRecord[]): StairConnector[] {
   if (data === undefined) {
     return []

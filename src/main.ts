@@ -99,7 +99,11 @@ installFurnitureTray(itemsJson, houseMenu, {
   },
 });
 
-const shop = installShop(upgradesJson, fameConfig.readingNookCost, houseMenu);
+const shop = installShop(upgradesJson, fameConfig.readingNookCost, houseMenu, {
+  buy(upgradeId) {
+    return stageScene()?.buyRoom(upgradeId) ?? false;
+  },
+});
 
 installDollMaker((look) => {
   startSidewaysPlay();
@@ -113,6 +117,7 @@ installDollMaker((look) => {
       fameReadout.setFame(fame);
       shop.setFame(fame);
     });
+    scene.setOwnedView((ids) => shop.setOwned(ids));
     if (fameEditor) {
       scene.setWalletView((fame) => fameEditor.setFame(fame));
     }

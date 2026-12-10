@@ -21,6 +21,13 @@ describe('placement spot', () => {
     expect(spot(250, 230).fits).toBe(true)
   })
 
+  it('fits a piece in the Reading Nook once that room is open', () => {
+    const open = { ...nook, locked: false }
+    const placed = placementSpot([bedroom, open], [], 80, 640, 160)
+    expect(placed.fits).toBe(true)
+    expect(placed.roomId).toBe('reading-nook')
+  })
+
   it('refuses the ceiling, the side wall, a locked room, and the space outside', () => {
     expect(spot(250, 50).fits).toBe(false)
     expect(spot(110, 160).fits).toBe(false)

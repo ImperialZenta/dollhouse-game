@@ -5,7 +5,7 @@ import visitorsJson from '../data/visitors.json'
 import { parseDoll } from '../doll/doll'
 import { figureLayout } from '../doll/figure'
 import { walkSpeed } from '../doll/walk'
-import { layoutHouse, parseHouse, placeHouse, roomFloorLine } from '../house/layout'
+import { layoutHouse, parseHouse, placeHouse, roomFloorLine, unlockOwnedRooms } from '../house/layout'
 import { STAIR_WIDTH_OF_DOLL, stairwaysFor } from '../house/stairs'
 import { frontDoorFor, standClearOfStairs } from './door'
 import {
@@ -77,6 +77,38 @@ describe('a visitor goes to the things she likes', () => {
     expect(likesTags(['books'], ['books'])).toBe(true)
     expect(likesTags(['books'], ['cozy', 'sittable'])).toBe(false)
     expect(likesTags(['cozy'], ['cozy', 'sittable'])).toBe(true)
+  })
+
+  it('walks into the Reading Nook when a liked piece is there', () => {
+    const house = parseHouse(roomsJson)
+    const openRooms = unlockOwnedRooms(house.rooms, ['reading-nook'])
+    const placement = placeHouse(layoutHouse(openRooms), 1280, 800)
+    const built = houseWorld([])
+    const nook = placement.rooms.find((placed) => placed.room.id === 'reading-nook')
+    const living = placement.rooms.find((placed) => placed.room.id === 'living-room')
+    if (!nook || !living) {
+      throw new Error('the Reading Nook is missing')
+    }
+    const height = living.rect.height * parseDoll(dollJson).heightOfRoom
+    const stairs = stairwaysFor(placement.rooms, house.connectors, figureLayout(height).dress.hemWidth * STAIR_WIDTH_OF_DOLL)
+    const shelf = piece('shelf', 'reading-nook', nook.rect.x + nook.rect.width * 0.55, ['books'])
+    const world: VisitWorld = {
+      ...built.world,
+      rooms: placement.rooms,
+      stairs,
+      pieces: [shelf],
+    }
+    let visit = beginVisit(world.door, 0)
+    visit = at(visit, world.enterAtMs, world)
+    expect(visit.phase).toBe('walking')
+    expect(visit.targetId).toBe('shelf')
+    const ends = visit.walkEndsAtMs
+    if (ends === null) {
+      throw new Error('the walk into the Reading Nook has no end')
+    }
+    visit = at(visit, ends + 100, world)
+    expect(visit.phase).toBe('using')
+    expect(visit.feet.roomId).toBe('reading-nook')
   })
 
   it('walks upstairs to a bookshelf, uses it for about four seconds, and the path uses the stairs', () => {

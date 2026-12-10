@@ -2,8 +2,8 @@
  * The one thing fame can buy.
  *
  * The card's name and grey-box colour live in src/data/upgrades.json.
- * The cost is readingNookCost in src/data/fame.json (FD-03). Buying the
- * room is DH-027. This story only shows the card.
+ * The cost is readingNookCost in src/data/fame.json (FD-03). Buying spends
+ * that cost once and opens the Reading Nook. A reload forgets it until DH-028.
  */
 import type { PixelRect } from './layout'
 
@@ -32,8 +32,11 @@ export const BUY_WAITING_INK = '#5c564e'
 /** Same brown ink as the rest of the card. The shortfall is not shown in red. */
 export const SHOP_INK = '#3f3a34'
 
-/** Cream fill once fame covers the cost. DH-027 is what makes the tap buy the room. */
+/** Cream fill once fame covers the cost and the room is not already bought. */
 export const BUY_READY_BACKGROUND = '#efe4d2'
+
+/** What the card says after the room is bought. It cannot be bought again. */
+export const OWNED_LINE = 'You have it'
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 const UPGRADE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -50,12 +53,44 @@ export interface ShopOffer {
   fame: number
   /** How much fame is still needed. 0 when the child can cover the cost. */
   shortfall: number
-  /** True when fame is at least the cost. The button is still not a purchase. */
+  /** True when fame covers the cost and the room is not already bought. */
   affordable: boolean
+  /** True after this upgrade has been bought. */
+  owned: boolean
   /** Friendly line such as "15 more fame", or null when nothing more is needed. */
   shortfallLine: string | null
+  /** "You have it" once the room is bought, otherwise null. */
+  ownedLine: string | null
   costLine: string
   totalLine: string
+}
+
+export type PurchaseResult =
+  | { bought: true; fame: number; ownedIds: string[] }
+  | { bought: false; reason: 'owned' | 'short' }
+
+/**
+ * Spend the cost once. A second buy, or fame short of the cost, changes nothing.
+ */
+export function purchaseUpgrade(
+  fame: number,
+  ownedIds: readonly string[],
+  upgradeId: string,
+  cost: number,
+): PurchaseResult {
+  if (!Number.isInteger(fame) || fame < 0) {
+    throw new Error('fame must be a whole number of 0 or more')
+  }
+  if (!Number.isInteger(cost) || cost < 0) {
+    throw new Error('upgrade cost must be a whole number of 0 or more')
+  }
+  if (ownedIds.includes(upgradeId)) {
+    return { bought: false, reason: 'owned' }
+  }
+  if (fame < cost) {
+    return { bought: false, reason: 'short' }
+  }
+  return { bought: true, fame: fame - cost, ownedIds: [...ownedIds, upgradeId] }
 }
 
 export function parseUpgrades(data: unknown): HouseUpgrade[] {
@@ -81,7 +116,7 @@ export function parseUpgrades(data: unknown): HouseUpgrade[] {
  * What the card says for this fame total.
  * Cost comes from fame.json. The upgrade record does not carry a second price.
  */
-export function shopOffer(upgrade: HouseUpgrade, cost: number, fame: number): ShopOffer {
+export function shopOffer(upgrade: HouseUpgrade, cost: number, fame: number, owned = false): ShopOffer {
   if (!Number.isInteger(cost) || cost < 0) {
     throw new Error('upgrade cost must be a whole number of 0 or more')
   }
@@ -94,8 +129,10 @@ export function shopOffer(upgrade: HouseUpgrade, cost: number, fame: number): Sh
     cost,
     fame,
     shortfall,
-    affordable: shortfall === 0,
-    shortfallLine: shortfall === 0 ? null : `${shortfall} more fame`,
+    affordable: !owned && shortfall === 0,
+    owned,
+    shortfallLine: owned || shortfall === 0 ? null : `${shortfall} more fame`,
+    ownedLine: owned ? OWNED_LINE : null,
     costLine: `Costs ${cost} fame`,
     totalLine: `You have ${fame} fame`,
   }

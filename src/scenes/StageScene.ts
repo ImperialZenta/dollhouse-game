@@ -18,6 +18,7 @@ import {
   openDoorSides,
   parseHouse,
   placeHouse,
+  unlockOwnedRooms,
   roomBackDepth,
   roomFloorDepth,
   roomFloorLine,
@@ -38,6 +39,7 @@ import {
 } from '../house/scroll'
 import {
   FRAME_GLIDE_MS,
+  REVEAL_GLIDE_MS,
   frameRoomOnScreen,
   lockButtonRect,
   pointInRect,
@@ -54,6 +56,8 @@ import {
   zoomLimits,
   type ZoomLimits,
 } from '../house/zoom'
+import { purchaseUpgrade } from '../house/shop'
+import { sparkleAlpha, sparkleMarks } from '../house/sparkle'
 import { isUpright } from '../stage/sideways'
 import { createFameFloat, type FameFloat } from '../fame/floatStar'
 import { addFame, createWallet, fameConfig, setFame, type FameWallet } from '../fame/fame'
@@ -285,6 +289,12 @@ export class StageScene extends Phaser.Scene {
   private wallet: FameWallet = createWallet()
   private fameView: ((fame: number) => void) | null = null
   private walletView: ((fame: number) => void) | null = null
+  private ownedView: ((ids: readonly string[]) => void) | null = null
+  /** Room ids bought this visit. Forgotten on reload. */
+  private ownedRoomIds: string[] = []
+  private sparkle: { graphics: Phaser.GameObjects.Graphics; startedAt: number } | null = null
+  /** True after a buy has drawn the sparkle, until the page reloads. */
+  private sparkleShown = false
   /** While set, the bar counts from `from` to `to` over about one second. */
   private fameCount: { from: number; to: number; startedAt: number } | null = null
   private fameFloat: FameFloat = createFameFloat()
@@ -346,6 +356,7 @@ export class StageScene extends Phaser.Scene {
 
   update(time: number, delta: number): void {
     this.updateGlide(time)
+    this.updateSparkle(time)
     this.updateCarrySlide(time)
     this.updateHighlight(time)
     this.updateWalk(delta)
@@ -790,6 +801,7 @@ export class StageScene extends Phaser.Scene {
 
     this.tapHighlight = null
     this.lockButton = null
+    this.sparkle = null
     this.playerDoll = null
     this.visitorDoll = null
     this.visitorName = null
@@ -806,7 +818,8 @@ export class StageScene extends Phaser.Scene {
     try {
       const viewWidth = this.scale.width
       const viewHeight = this.scale.height
-      const house = parseHouse(roomsJson)
+      const parsed = parseHouse(roomsJson)
+      const house = { rooms: unlockOwnedRooms(parsed.rooms, this.ownedRoomIds), connectors: parsed.connectors }
       const placement = placeHouse(layoutHouse(house.rooms), viewWidth, viewHeight)
       const doll = placeDoll(placement, dollJson)
       this.placement = placement
@@ -860,6 +873,7 @@ export class StageScene extends Phaser.Scene {
       }
       this.drawLockButton()
       this.publishFame()
+      this.publishOwned()
       this.routeCameras()
     } catch (error) {
       this.placement = null
@@ -1417,6 +1431,33 @@ export class StageScene extends Phaser.Scene {
     return labels
   }
 
+  /**
+   * Spend fame on the Reading Nook.
+   * The bar shows the new total, the locked slot opens with a small sparkle,
+   * and the view glides over to it. A second buy does nothing.
+   */
+  buyRoom(upgradeId: string): boolean {
+    if (!this.placement?.rooms.some((placed) => placed.room.id === upgradeId)) {
+      return false
+    }
+    const result = purchaseUpgrade(this.wallet.fame, this.ownedRoomIds, upgradeId, fameConfig.readingNookCost)
+    if (!result.bought) {
+      return false
+    }
+    this.wallet = { fame: result.fame }
+    this.ownedRoomIds = result.ownedIds
+    this.fameCount = null
+    this.publishWallet()
+    this.publishFame()
+    this.publishOwned()
+    this.heldRoomId = null
+    this.glide = null
+    this.rememberFocus()
+    this.drawHouse()
+    this.revealRoom(upgradeId)
+    return true
+  }
+
   /** The side menu calls this when a dev hold adds fame. The number shows at once. */
   grantFame(amount: number): void {
     this.wallet = addFame(this.wallet, amount)
@@ -1445,12 +1486,77 @@ export class StageScene extends Phaser.Scene {
     this.publishWallet()
   }
 
+  /** Tells the shop which rooms are already bought. */
+  setOwnedView(view: (ids: readonly string[]) => void): void {
+    this.ownedView = view
+    this.publishOwned()
+  }
+
   private publishFame(): void {
     this.fameView?.(this.shownFame(this.time.now))
   }
 
   private publishWallet(): void {
     this.walletView?.(this.wallet.fame)
+  }
+
+  private publishOwned(): void {
+    this.ownedView?.(this.ownedRoomIds)
+  }
+
+  private revealRoom(roomId: string): void {
+    const placed = this.placement?.rooms.find((room) => room.room.id === roomId)
+    if (!placed || !this.boundsX || !this.boundsY) {
+      return
+    }
+    const frame = frameRoomOnScreen(placed.rect, this.scale.width, this.scale.height)
+    this.glide = {
+      fromX: this.cameras.main.scrollX,
+      fromY: this.cameras.main.scrollY,
+      toX: frame.scrollX,
+      toY: frame.scrollY,
+      fromZoom: this.cameras.main.zoom || 1,
+      toZoom: frame.zoom,
+      startedAt: -1,
+      durationX: REVEAL_GLIDE_MS,
+      durationY: REVEAL_GLIDE_MS,
+    }
+    this.paintSparkle(placed.rect)
+  }
+
+  private paintSparkle(rect: PixelRect): void {
+    this.sparkle?.graphics.destroy()
+    const graphics = this.add.graphics()
+    graphics.setDepth(6)
+    graphics.fillStyle(0xfff6d8, 1)
+    for (const mark of sparkleMarks(rect)) {
+      paintSparkleStar(graphics, mark.x, mark.y, mark.size)
+    }
+    this.sparkle = { graphics, startedAt: -1 }
+    this.sparkleShown = true
+    this.routeCameras()
+  }
+
+  private updateSparkle(time: number): void {
+    const sparkle = this.sparkle
+    if (!sparkle?.graphics.active) {
+      this.sparkle = null
+      return
+    }
+    if (sparkle.startedAt < 0) {
+      sparkle.startedAt = time
+    }
+    const alpha = sparkleAlpha(time - sparkle.startedAt)
+    sparkle.graphics.setAlpha(alpha)
+    if (alpha <= 0) {
+      sparkle.graphics.destroy()
+      this.sparkle = null
+    }
+  }
+
+  /** Read-only sparkle flag for the dev stage hook. Gameplay does not call this. */
+  readSparkle(): { showing: boolean; shown: boolean } {
+    return { showing: this.sparkle?.graphics.active === true, shown: this.sparkleShown }
   }
 
   /** The number the child can read, mid count-up when a visit just paid. */
@@ -2724,6 +2830,16 @@ export class StageScene extends Phaser.Scene {
     }
     this.uiCamera.ignore(world)
   }
+}
+
+function paintSparkleStar(graphics: Phaser.GameObjects.Graphics, x: number, y: number, size: number): void {
+  graphics.fillTriangle(x, y - size, x + size * 0.32, y, x, y + size)
+  graphics.fillTriangle(x, y - size, x - size * 0.32, y, x, y + size)
+  graphics.fillTriangle(x - size, y, x, y + size * 0.32, x + size, y)
+  graphics.fillTriangle(x - size, y, x, y - size * 0.32, x + size, y)
+  graphics.fillStyle(0xf4c56a, 1)
+  graphics.fillCircle(x, y, Math.max(2, size * 0.22))
+  graphics.fillStyle(0xfff6d8, 1)
 }
 
 function paintBubbleFace(
