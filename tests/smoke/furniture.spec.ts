@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { SNAP_GAP_CSS_PX, SNAP_REACH_CSS_PX } from '../../src/furniture/snap'
 import { parseTints } from '../../src/furniture/tint'
+import { SAVE_STORAGE_KEY } from '../../src/save/progress'
 
 const itemsJson = JSON.parse(readFileSync(new URL('../../src/data/items.json', import.meta.url), 'utf8')) as unknown
 import { drag, tap } from './touch'
@@ -949,7 +950,9 @@ test('tint a placed piece from eight swatches and keep that colour', async ({ pa
   expect(kept.colour).toBe(blue.colour)
   expect(kept.width).toBe(chair.width)
   expect(kept.height).toBe(chair.height)
-  expect(await page.evaluate(() => window.localStorage.length)).toBe(0)
+  const tintSaved = await page.evaluate((key) => window.localStorage.getItem(key), SAVE_STORAGE_KEY)
+  expect(tintSaved).toContain(blue.colour)
+  expect(await page.evaluate(() => window.localStorage.length)).toBe(1)
 
   await page.reload()
   await finishDollMaker(page)
@@ -959,5 +962,5 @@ test('tint a placed piece from eight swatches and keep that colour', async ({ pa
     return camera !== null && camera !== undefined && camera.zoom > 0 && (stage?.readPieces?.().length ?? 0) === 0
   })
   expect(await readPieces(page)).toEqual([])
-  expect(await page.evaluate(() => window.localStorage.length)).toBe(0)
+  expect(await page.evaluate(() => window.localStorage.length)).toBe(1)
 })

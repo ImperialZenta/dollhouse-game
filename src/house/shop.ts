@@ -3,7 +3,8 @@
  *
  * The card's name and grey-box colour live in src/data/upgrades.json.
  * The cost is readingNookCost in src/data/fame.json (FD-03). Buying spends
- * that cost once and opens the Reading Nook. A reload forgets it until DH-028.
+ * that cost once and opens the Reading Nook. DH-028 records the purchase.
+ * A reload still starts without the room until DH-029 reads the save.
  */
 import type { PixelRect } from './layout'
 

@@ -2,8 +2,8 @@
  * Tinting a placed piece from the small palette in items.json.
  *
  * Eight swatches live in the selection pop-up. A tap changes that piece's
- * fill at once. The rectangle and its outline stay as they were. Nothing
- * here is saved: a reload starts from the catalog colour again.
+ * fill at once. The rectangle and its outline stay as they were. DH-028
+ * writes the colour into the tablet save. A reload still starts from the catalog colour until DH-029.
  */
 
 export const SWATCH_CSS_PX = 48
