@@ -52,7 +52,10 @@ async function readFame(page: Page): Promise<FameDisplay> {
 }
 
 async function houseReady(page: Page): Promise<void> {
-  await finishDollMaker(page)
+  const maker = page.locator('#doll-maker')
+  if (await maker.isVisible()) {
+    await finishDollMaker(page)
+  }
   await page.waitForFunction(() => {
     const stage = (window as unknown as {
       __stage?: { readFame?: () => FameDisplay | null; readWallet?: () => number }
@@ -132,7 +135,7 @@ test('the debug panel sets fame and tops the wallet up by 10', async ({ page }) 
   await page.reload()
   await houseReady(page)
   await expect(editor).toBeVisible()
-  await expect(page.locator('#fame-editor-value')).toHaveText('0')
-  expect(await readWallet(page)).toBe(0)
-  expect((await readFame(page)).fame).toBe(0)
+  await expect(page.locator('#fame-editor-value')).toHaveText('15')
+  expect(await readWallet(page)).toBe(15)
+  expect((await readFame(page)).fame).toBe(15)
 })

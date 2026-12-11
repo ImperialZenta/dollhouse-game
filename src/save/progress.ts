@@ -2,9 +2,9 @@
  * One save record on this tablet.
  *
  * DH-028 writes it when the house changes. Nothing is sent off the device.
- * DH-029 is what reads it back. Until then a reload still starts fresh.
+ * DH-029 reads it back. A damaged record starts fresh and does not crash.
  */
-import { copyLook, type DollLook } from '../doll/looks'
+import { copyLook, parseSavedLook, type DollLook, type LookCatalog } from '../doll/looks'
 import type { Facing } from '../doll/walk'
 
 /** The only browser-storage key the game writes. */
@@ -22,6 +22,19 @@ const HEX = /^#[0-9a-fA-F]{6}$/
 
 export interface SaveStore {
   setItem(key: string, value: string): void
+}
+
+export interface SaveReader {
+  getItem(key: string): string | null
+}
+
+/** Rooms, pieces and wardrobe a saved record is checked against. */
+export interface SaveWorld {
+  body: string
+  catalog: LookCatalog
+  rooms: readonly { id: string; width: number; locked: boolean }[]
+  items: readonly { id: string; width: number }[]
+  upgrades: readonly string[]
 }
 
 export interface SaveSignals {
@@ -65,10 +78,10 @@ export interface ProgressSnapshot {
   upgrade: readonly string[]
 }
 
-export function browserSaveStore(): SaveStore | null {
+export function browserSaveStore(): (SaveStore & SaveReader) | null {
   try {
     const storage = window.localStorage
-    if (typeof storage?.setItem !== 'function') {
+    if (typeof storage?.setItem !== 'function' || typeof storage?.getItem !== 'function') {
       return null
     }
     return storage
@@ -114,11 +127,16 @@ export function toSaveRecord(snapshot: ProgressSnapshot): SaveRecord {
  * Writes the record when it changed. A blocked store shows the note once
  * and lets play continue. An unchanged house does not write again.
  */
+/**
+ * `already` is the text already stored, so opening that house does not
+ * count as a new change and does not flash the check.
+ */
 export function createProgressWriter(
   store: SaveStore | null,
   signals: SaveSignals,
+  already?: string,
 ): (snapshot: ProgressSnapshot) => void {
-  let last = ''
+  let last = already ?? ''
   let noted = false
   const block = (): void => {
     if (noted) {
@@ -146,6 +164,155 @@ export function createProgressWriter(
     last = text
     signals.flash()
   }
+}
+
+/** The text DH-028 would write for this record. Used so a reload is not a new save. */
+export function canonicalSaveText(record: SaveRecord): string {
+  return JSON.stringify(
+    toSaveRecord({
+      looks: record.doll.looks,
+      spot: record.doll.spot,
+      pieces: record.pieces,
+      fame: record.fame,
+      upgrade: record.upgrade,
+    }),
+  )
+}
+
+/**
+ * Read one record. Null means there is no save, or it is damaged.
+ * A visitor is not part of the record, so she is never returned.
+ */
+export function readSaveRecord(raw: string | null, world: SaveWorld): SaveRecord | null {
+  if (!raw) {
+    return null
+  }
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return null
+  }
+  if (!isRecord(parsed) || parsed.version !== SAVE_VERSION) {
+    return null
+  }
+
+  const upgrade = readUpgrade(parsed.upgrade, world)
+  const fame = parsed.fame
+  if (!upgrade || typeof fame !== 'number' || !Number.isInteger(fame) || fame < 0) {
+    return null
+  }
+  const doll = isRecord(parsed.doll) ? readDoll(parsed.doll, world, upgrade) : null
+  const pieces = readPieces(parsed.pieces, world, upgrade)
+  if (!doll || !pieces) {
+    return null
+  }
+
+  return {
+    version: SAVE_VERSION,
+    doll,
+    pieces,
+    fame,
+    upgrade,
+  }
+}
+
+/** Read the tablet record. A blocked store, or a damaged record, returns null. */
+export function readStoredProgress(store: SaveReader | null, world: SaveWorld): SaveRecord | null {
+  if (!store) {
+    return null
+  }
+  try {
+    return readSaveRecord(store.getItem(SAVE_STORAGE_KEY), world)
+  } catch {
+    return null
+  }
+}
+
+function readUpgrade(value: unknown, world: SaveWorld): string[] | null {
+  if (!Array.isArray(value)) {
+    return null
+  }
+  const upgrade: string[] = []
+  for (const id of value) {
+    if (typeof id !== 'string' || !world.upgrades.includes(id) || upgrade.includes(id)) {
+      return null
+    }
+    upgrade.push(id)
+  }
+  return upgrade
+}
+
+function readDoll(
+  value: Record<string, unknown>,
+  world: SaveWorld,
+  upgrade: readonly string[],
+): SaveRecord['doll'] | null {
+  const looks = parseSavedLook(value.looks, world.catalog, world.body)
+  const spot = value.spot
+  if (!looks || !isRecord(spot) || typeof spot.room !== 'string') {
+    return null
+  }
+  if (!openRoom(world, spot.room, upgrade)) {
+    return null
+  }
+  if (typeof spot.along !== 'number' || !Number.isFinite(spot.along)) {
+    return null
+  }
+  const along = roundSpot(spot.along)
+  const facing: Facing | null = spot.facing === -1 ? -1 : spot.facing === 1 ? 1 : null
+  if (along < 0 || along > 1 || facing === null) {
+    return null
+  }
+  return {
+    looks,
+    spot: { room: spot.room, along, facing },
+  }
+}
+
+function readPieces(value: unknown, world: SaveWorld, upgrade: readonly string[]): SavedPiece[] | null {
+  if (!Array.isArray(value)) {
+    return null
+  }
+  const pieces: SavedPiece[] = []
+  for (const entry of value) {
+    if (!isRecord(entry) || typeof entry.type !== 'string' || typeof entry.room !== 'string') {
+      return null
+    }
+    if (typeof entry.colour !== 'string' || !HEX.test(entry.colour)) {
+      return null
+    }
+    if (typeof entry.spot !== 'number' || !Number.isFinite(entry.spot)) {
+      return null
+    }
+    const item = world.items.find((candidate) => candidate.id === entry.type)
+    const room = openRoom(world, entry.room, upgrade)
+    if (!item || !room) {
+      return null
+    }
+    const spot = roundSpot(entry.spot)
+    if (spot < -0.0001 || spot + item.width > room.width + 0.0001) {
+      return null
+    }
+    pieces.push({ type: entry.type, room: entry.room, spot, colour: entry.colour.toLowerCase() })
+  }
+  return pieces
+}
+
+function openRoom(
+  world: SaveWorld,
+  id: string,
+  upgrade: readonly string[],
+): { id: string; width: number } | null {
+  const room = world.rooms.find((candidate) => candidate.id === id)
+  if (!room || (room.locked && !upgrade.includes(room.id))) {
+    return null
+  }
+  return room
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function roundSpot(value: number): number {

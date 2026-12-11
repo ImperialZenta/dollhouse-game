@@ -221,6 +221,62 @@ test('a change writes one save and flashes a check, with no network request', as
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([SAVE_STORAGE_KEY])
   expect(requests).toEqual([])
   await expect(check).toBeHidden()
+
+  await page.evaluate(() => {
+    const stage = (window as unknown as { __stage?: { presentVisitor?: (id: string) => void } }).__stage
+    stage?.presentVisitor?.('lila')
+  })
+  await expect.poll(async () => {
+    return page.evaluate(() => {
+      const stage = (window as unknown as { __stage?: { readVisitor?: () => { id: string } | null } }).__stage
+      return stage?.readVisitor?.()?.id ?? null
+    })
+  }).toBe('lila')
+
+  const beforeReload = await readSave(page)
+  await page.reload()
+  await expect(page.locator('#doll-maker')).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeHidden()
+  await expect.poll(async () => {
+    const pieces = await readPieces(page)
+    const doll = await page.evaluate(() => {
+      const stage = (window as unknown as {
+        __stage?: { readDoll?: () => { doll: { roomId: string; colours: { skin: string }; pieces: { dress: string } } | null } | null }
+      }).__stage
+      return stage?.readDoll?.()?.doll ?? null
+    })
+    const nook = (await readRooms(page)).find((room) => room.id === 'reading-nook')
+    return pieces.length === 1 && doll !== null && doll.roomId === 'living-room' && nook !== undefined && nook.locked === false
+  }).toBe(true)
+
+  const restored = await readSave(page)
+  expect(restored).toEqual(beforeReload)
+  const chairBack = (await readPieces(page))[0]
+  expect(chairBack?.itemId).toBe('chair')
+  expect(chairBack?.roomId).toBe('bedroom')
+  expect(chairBack?.colour).toBe(blue.colour)
+  const dollBack = await page.evaluate(() => {
+    const stage = (window as unknown as {
+      __stage?: {
+        readDoll?: () => { doll: { roomId: string; colours: { skin: string }; pieces: { dress: string } } | null } | null
+        readWallet?: () => number
+        readVisitor?: () => { id: string } | null
+        readVisitClock?: () => { phase: string; presentId: string | null; nextArrivesAtMs: number | null } | null
+      }
+    }).__stage
+    return {
+      doll: stage?.readDoll?.()?.doll ?? null,
+      fame: stage?.readWallet?.(),
+      visitor: stage?.readVisitor?.() ?? null,
+      clock: stage?.readVisitClock?.() ?? null,
+    }
+  })
+  expect(dollBack.doll?.colours.skin).toBe(beforeReload.doll.looks.colours.skin)
+  expect(dollBack.doll?.pieces.dress).toBe(beforeReload.doll.looks.pieces.dress)
+  expect(dollBack.fame).toBe(beforeReload.fame)
+  expect(dollBack.visitor).toBeNull()
+  expect(dollBack.clock).toMatchObject({ phase: 'first', presentId: null, nextArrivesAtMs: 30000 })
+  await expect(page.locator('#save-check')).toBeHidden()
 })
 
 test('a blocked store keeps the game playing and shows the note once', async ({ page }) => {
@@ -254,4 +310,19 @@ test('a blocked store keeps the game playing and shows the note once', async ({ 
   await expect(page.locator('#save-note')).toHaveCount(1)
   await expect(note).toBeVisible()
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0)
+})
+
+test('a damaged save starts fresh without crashing', async ({ page }) => {
+  await page.addInitScript((key) => {
+    localStorage.setItem(key, '{"version":1,"doll":')
+  }, SAVE_STORAGE_KEY)
+  const errors: string[] = []
+  page.on('pageerror', (error) => {
+    errors.push(error.message)
+  })
+  await page.goto('/?stageHook=1')
+  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
+  await finishDollMaker(page)
+  await expect(page.getByRole('button', { name: 'Furniture' })).toBeVisible()
+  expect(errors).toEqual([])
 })

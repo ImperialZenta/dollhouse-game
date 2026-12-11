@@ -5,7 +5,7 @@ import itemsJson from '../data/items.json'
 import visitorsJson from '../data/visitors.json'
 import { placeDoll, type DollSnapshot } from '../doll/doll'
 import { copyLook, type DollLook } from '../doll/looks'
-import type { ProgressSnapshot, SavedPiece } from '../save/progress'
+import type { ProgressSnapshot, SaveRecord, SavedPiece } from '../save/progress'
 import type { LayerPoint } from '../doll/layers'
 import { createPlayerDoll, type DollPose, type PlayerDollView } from '../doll/PlayerDoll'
 import { figureLayout } from '../doll/figure'
@@ -292,7 +292,7 @@ export class StageScene extends Phaser.Scene {
   private fameView: ((fame: number) => void) | null = null
   private walletView: ((fame: number) => void) | null = null
   private ownedView: ((ids: readonly string[]) => void) | null = null
-  /** Room ids bought this visit. DH-028 records them. A reload still forgets them until DH-029. */
+  /** Room ids bought. DH-028 records them. DH-029 puts them back. */
   private ownedRoomIds: string[] = []
   private sparkle: { graphics: Phaser.GameObjects.Graphics; startedAt: number } | null = null
   /** True after a buy has drawn the sparkle, until the page reloads. */
@@ -786,7 +786,7 @@ export class StageScene extends Phaser.Scene {
   /**
    * The maker calls this when the child taps Done.
    * The house stays hidden until then. DH-028 writes the doll into the tablet save.
-   * A reload still shows the maker until DH-029 reads that save.
+   * DH-029 opens a saved house with restoreProgress instead.
    */
   showHouse(look: DollLook): void {
     this.dollLook = copyLook(look)
@@ -794,6 +794,38 @@ export class StageScene extends Phaser.Scene {
       return
     }
     this.drawHouse()
+  }
+
+  /**
+   * Put a saved house back. Furniture, colours, fame, the bought room and the
+   * doll's looks and spot return. A visitor is not in the record, so the
+   * arrival countdown starts again.
+   */
+  restoreProgress(record: SaveRecord): void {
+    this.ownedRoomIds = [...record.upgrade]
+    this.wallet = { fame: record.fame }
+    this.fameCount = null
+    this.dollPlace = {
+      roomId: record.doll.spot.room,
+      along: record.doll.spot.along,
+      facing: record.doll.spot.facing,
+    }
+    this.standing = record.pieces.map((piece, index) => ({
+      id: `standing-${index + 1}`,
+      itemId: piece.type,
+      roomId: piece.room,
+      leftUnits: piece.spot,
+      tint: piece.colour,
+    }))
+    this.nextStanding = this.standing.length + 1
+    this.selectedId = null
+    this.carry = null
+    this.visitClock = startVisits()
+    this.visitFollowsRealTime = true
+    this.visitOffsetMs = 0
+    this.houseShownAt = null
+    this.sparkleShown = false
+    this.showHouse(record.doll.looks)
   }
 
   /** The page calls this before the house is shown, so the first draw is saved. */
@@ -881,6 +913,7 @@ export class StageScene extends Phaser.Scene {
       }
       this.drawLockButton()
       this.publishFame()
+      this.publishWallet()
       this.publishOwned()
       this.routeCameras()
       this.remember()
@@ -1118,9 +1151,11 @@ export class StageScene extends Phaser.Scene {
 
   private standDoll(placement: HousePlacement, fresh: { roomId: string; feetX: number; feetY: number; floorY: number; height: number; roomHeight: number }) {
     const homeFor = (roomId: string) => placement.rooms.find((placed) => placed.room.id === roomId)
-    if (!this.dollPlace || this.dollHeightOfRoom <= 0) {
-      const home = homeFor(fresh.roomId)
+    if (this.dollHeightOfRoom <= 0) {
       this.dollHeightOfRoom = fresh.roomHeight > 0 ? fresh.height / fresh.roomHeight : fresh.height
+    }
+    if (!this.dollPlace) {
+      const home = homeFor(fresh.roomId)
       this.dollPlace = {
         roomId: fresh.roomId,
         along: home && home.rect.width > 0 ? (fresh.feetX - home.rect.x) / home.rect.width : 0.5,

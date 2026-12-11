@@ -53,9 +53,11 @@ Feature: DH-028 Progress saves on this tablet
 | **I want** | to come back to my house just as I left it |
 | **So that** | I can keep playing tomorrow |
 
-**Parent:** F-06.01 · **Priority:** Must · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-028
+**Parent:** F-06.01 · **Priority:** Must · **State:** Testing · **Estimate:** 2 · **Depends on:** DH-028
 
 **Estimate reason:** Low ambiguity, the reverse of DH-028, low novelty, no feel, unit-testable.
+
+**Note:** Moved to Testing on 10 December 2026 (America/Vancouver). A reload reads the one browser-storage record from DH-028. The house shows the same furniture in the same places and colours, the same fame, and the bought Reading Nook. The doll is in the same room wearing the same looks, and Make your doll is not shown. A damaged record starts fresh without crashing. A visitor who was in the house is not restored, and the arrival countdown starts again. The frozen estimate stays 2.
 
 ```gherkin
 Feature: DH-029 Pick up where I left off

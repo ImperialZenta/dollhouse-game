@@ -84,7 +84,7 @@ const SHAPES = {
 
 /**
  * Skin colours, the dye row and wardrobe pieces live in looks.json.
- * DH-028 writes the choice into the tablet save. The maker still runs on every start until DH-029.
+ * DH-028 writes the choice into the tablet save. DH-029 reads it back.
  */
 export function parseLooks(data: unknown): LookCatalog {
   if (!isRecord(data)) {
@@ -219,6 +219,82 @@ export function lookFromChoices(choices: LookChoices, catalog: LookCatalog, body
       accessory: accessory.id,
     },
   }
+}
+
+/**
+ * A saved look, or null when it does not match the wardrobe.
+ * A null means the record is damaged and the game starts fresh.
+ */
+export function parseSavedLook(value: unknown, catalog: LookCatalog, body: string): DollLook | null {
+  if (!isRecord(value)) {
+    return null
+  }
+  const colours = value.colours
+  const dyes = value.dyes
+  const shapes = value.shapes
+  const pieces = value.pieces
+  if (!isRecord(colours) || !isRecord(dyes) || !isRecord(shapes) || !isRecord(pieces)) {
+    return null
+  }
+  if (colours.body !== body || typeof colours.skin !== 'string' || !catalog.skin.includes(colours.skin)) {
+    return null
+  }
+
+  const lookPieces = {} as Record<ClothingSlot, string>
+  const lookShapes = {} as PieceShapes
+  const lookDyes = {} as SlotDyes
+  const lookColours: DollColours = {
+    skin: colours.skin,
+    body,
+    hair: '',
+    top: '',
+    dress: '',
+    shoes: '',
+    accessory: '',
+  }
+
+  for (const slot of CLOTHING_SLOTS) {
+    const pieceId = pieces[slot]
+    if (typeof pieceId !== 'string') {
+      return null
+    }
+    const piece = catalog.slots[slot].find((entry) => entry.id === pieceId)
+    const shape = shapes[slot]
+    const worn = dyes[slot]
+    if (!piece || shape !== piece.shape || !Array.isArray(worn) || worn.length !== piece.areas.length) {
+      return null
+    }
+    const canonical: string[] = []
+    for (let index = 0; index < piece.areas.length; index += 1) {
+      const area = piece.areas[index]
+      const colour = worn[index]
+      if (!area || typeof colour !== 'string') {
+        return null
+      }
+      const match = acceptedColour(colour, area.colour, catalog.dyeColours)
+      if (!match) {
+        return null
+      }
+      canonical.push(match)
+    }
+    const first = canonical[0]
+    if (!first || colours[slot] !== first) {
+      return null
+    }
+    lookPieces[slot] = piece.id
+    ;(lookShapes as Record<ClothingSlot, string>)[slot] = piece.shape
+    lookDyes[slot] = canonical
+    lookColours[slot] = first
+  }
+
+  return { colours: lookColours, dyes: lookDyes, shapes: lookShapes, pieces: lookPieces }
+}
+
+function acceptedColour(colour: string, fallback: string, dyes: readonly string[]): string | null {
+  if (colour.toLowerCase() === fallback.toLowerCase()) {
+    return fallback
+  }
+  return dyes.find((entry) => entry.toLowerCase() === colour.toLowerCase()) ?? null
 }
 
 export function copyLook(look: DollLook): DollLook {
