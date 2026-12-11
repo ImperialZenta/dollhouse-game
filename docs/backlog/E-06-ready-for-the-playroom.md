@@ -127,7 +127,7 @@ Finger-friendly, private, and rebuildable from a clean install.
 
 **Parent:** F-06.02 · **Priority:** Should · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-027, DH-030
 
-**Note:** Deferred: waiting for more UI ideas from playtesting. It waits until Andrew has more UI ideas from playtesting. This is not the gray-box art deferral used for DH-016 and the others (Deferred: after Gray box prototype done). State stays Ready. The frozen estimate stays 2. DH-033 depends on DH-031, so Rebuild from a clean install stays blocked while this is deferred. The Gray box prototype done milestone still lists DH-031. That milestone cannot finish until this deferral is lifted. Decided by Andrew Rose on 11 December 2026 (America/Vancouver). Recorded by bc-6011ae36-d08c-548d-9d18-70a87090c825 (https://cursor.com/agents/bc-6011ae36-d08c-548d-9d18-70a87090c825).
+**Note:** Deferred: waiting for more UI ideas from playtesting. It waits until Andrew has more UI ideas from playtesting. This is not the gray-box art deferral used for DH-016 and the others (Deferred: after Gray box prototype done). State stays Ready. The frozen estimate stays 2. The Gray box prototype done milestone still lists DH-031. That milestone cannot finish until this deferral is lifted. Decided by Andrew Rose on 11 December 2026 (America/Vancouver). Recorded by bc-6011ae36-d08c-548d-9d18-70a87090c825 (https://cursor.com/agents/bc-6011ae36-d08c-548d-9d18-70a87090c825).
 
 **Estimate reason:** Medium ambiguity (what counts as comfortable), touches every screen, low novelty, no new feel, a size check script is automatic.
 
@@ -189,8 +189,6 @@ Feature: DH-032 Private by design
 | **So that** | the alpha can be tried on any computer |
 
 **Parent:** F-06.02 · **Priority:** Must · **State:** Done · **Estimate:** 1 · **Depends on:** DH-031, DH-032
-
-**Note:** Blocked while DH-031 is deferred. DH-031 is Deferred: waiting for more UI ideas from playtesting, so Rebuild from a clean install stays blocked until that deferral is lifted. DH-032 is Done.
 
 **Estimate reason:** Low ambiguity, documentation checked by following it, no novelty, no feel, scriptable.
 
