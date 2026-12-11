@@ -4,7 +4,7 @@ The registry agents traverse to find epics, features and stories. One row per it
 
 Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, that is not blocked by a pending Foundational decision (FD-05 does not block), that is not marked Deferred: after Gray box prototype done while that milestone is still open, and that is not marked Deferred: waiting for more UI ideas from playtesting (DH-031) until that deferral is lifted. A story marked Deferred: after Gray box prototype done keeps its Draft or Ready state and is not taken until the milestone is reached. DH-031 keeps State Ready and is not taken while it is marked Deferred: waiting for more UI ideas from playtesting. That deferral is separate from the gray-box art deferral. The Gray box prototype done milestone still lists DH-031, and that milestone cannot finish until the DH-031 deferral is lifted. DH-033 depends on DH-031, so Rebuild from a clean install stays blocked while DH-031 is deferred.
 
-Draft: 8 · Ready: 3 · In Progress: 0 · Testing: 0 · Done: 34 · Estimated runs: 96
+Draft: 8 · Ready: 2 · In Progress: 0 · Testing: 1 · Done: 34 · Estimated runs: 96
 
 Change-controlled additions (not in the 96-run baseline): Tranche 1 adds 13 funded runs (DH-035, DH-036, DH-037) and is complete (4 runs used, 9 returned). Tranche 2 (DH-038, DH-039, DH-040) is 9 runs, not funded at the value review, and stays Draft. DH-041 adds 1 funded run, taking spendable banked runs from 11 to 10; reserve stays 8. DH-042 is unestimated and not counted. DH-044 and DH-045 are unestimated, unfunded Drafts and are not counted. DH-043 adds 2 runs and is Done (1 actual against that estimate of 2). That estimate is new (6 December 2026, America/Vancouver) and is not frozen from the 96-run baseline. It was not funded from the bank, so its returned 1 run does not increase spendable. TRACKING.md has spendable 36 and reserve 8 after the DH-033 close-out (13 after the DH-012 close-out, plus 6 runs returned by DH-013, DH-014, DH-015 and DH-020, plus 4 runs returned by DH-021, plus 2 runs returned by DH-022, which is 23 plus 2; DH-023 returns 0 runs (estimate 2, actual 2) so spendable stays 25; DH-024 returns 2 runs (estimate 3, actual 1) so spendable goes from 25 to 27; DH-041 was funded from banked runs and returns 0 runs (estimate 1, actual 1) so spendable stays 27; DH-026 returns 1 run (estimate 2, actual 1) so spendable goes from 27 to 28; DH-027 returns 4 runs (estimate 5, actual 1) so spendable goes from 28 to 32; DH-028 returns 2 runs (estimate 3, actual 1) so spendable goes from 32 to 34; DH-029 returns 1 run (estimate 2, actual 1) so spendable goes from 34 to 35; DH-030 returns 1 run (estimate 2, actual 1) so spendable goes from 35 to 36; DH-032 returns 0 runs (estimate 1, actual 1) so spendable stays 36; DH-033 returns 0 runs (estimate 1, actual 1) so spendable stays 36). The baseline stays 96. Story estimates in the tables sum to 121, plus DH-042, DH-044 and DH-045 unestimated: 96 locked baseline, 22 wardrobe, 1 for DH-041, 2 for DH-043.
 
@@ -51,7 +51,6 @@ DH-031 stays in the 20 stories above. It is separately deferred: waiting for mor
 
 Deferred until after this milestone. Each story keeps its current state. The deferral note on every one is: Deferred: after Gray box prototype done. DH-031 is not in this list.
 
-- DH-016 My doll sits on furniture (Ready). Sit poses are better redone with hi-fi doll art.
 - DH-025 A quiet visit is still a kind visit (Ready). Emotional polish, better with hi-fi visitor art.
 - DH-017 Take the bed apart (Draft). Could-have, not in the gray box.
 - DH-018 Put the bed back together (Draft). Could-have, not in the gray box.
@@ -59,6 +58,8 @@ Deferred until after this milestone. Each story keeps its current state. The def
 - DH-039 Outfit tabs and randomize (Draft). Randomize is not a must-have.
 - DH-040 Real doll and clothing art after layers are frozen (Draft). Split: this half is doll and clothing art only.
 - DH-042 Swap room background art (Draft, unestimated, not counted). The other half of the DH-040 split: high-fidelity wall and background art per room.
+
+DH-016 My doll sits on furniture was on this list (Ready). Sit poses are better redone with hi-fi doll art. Andrew asked to build it on 11 December 2026 (America/Vancouver), so that deferral is lifted for DH-016 only. It is in Testing. The stories still in this list stay deferred.
 
 Wardrobe tranche 2 (DH-038 to DH-040) value review result: not funded, all deferred.
 
@@ -122,7 +123,9 @@ Touches: TRACKING.md and every story that is Ready at commit
 
 Stories deferred until after that milestone stay in Draft or Ready, and they are not taken. The milestone section records the reason for each one. Resolve this when every in-scope story is Done, then plan the deferred work, including high-fidelity art. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
-Touches: DH-016, DH-017, DH-018, DH-025, DH-038, DH-039, DH-040, DH-042
+Touches: DH-017, DH-018, DH-025, DH-038, DH-039, DH-040, DH-042
+
+DH-016 was in this list. Andrew asked to build it on 11 December 2026 (America/Vancouver), so the gray-box deferral is lifted for DH-016 only. The stories still listed here stay deferred.
 
 ## E-01 — The Dollhouse Stage ([file](E-01-dollhouse-stage.md))
 
@@ -184,7 +187,7 @@ Let the child arrange and recolour furniture so the house feels like theirs.
 | **F-03.02** | **Colour tint** | E-03 | | | 2 | |
 | DH-015 | Change a piece’s colour | F-03.02 | Must | Done | 2 | DH-014 |
 | **F-03.03** | **Free role-play** | E-03 | | | 3 | |
-| DH-016 | My doll sits on furniture. Deferred: after Gray box prototype done | F-03.03 | Should | Ready | 3 | DH-008, DH-014 |
+| DH-016 | My doll sits on furniture | F-03.03 | Should | Testing | 3 | DH-008, DH-014 |
 | **F-03.04** | **Take a bed apart (stretch)** | E-03 | | | 8 | |
 | DH-017 | Take the bed apart. Deferred: after Gray box prototype done | F-03.04 | Could | Draft | 5 | DH-012 |
 | DH-018 | Put the bed back together. Deferred: after Gray box prototype done | F-03.04 | Could | Draft | 3 | DH-013, DH-017 |
@@ -194,6 +197,8 @@ DH-013 close-out 9 December 2026 (America/Vancouver): Done. Playtest result (pas
 DH-014 close-out 9 December 2026 (America/Vancouver): Done. Playtest result (pass) on the Android tablet: a quick tap shows Put away, and he put a piece away. His 20 minutes was that playtest. Reported in the Grok Build client, Dec 6, 2026, about 11:12 PM PT. Actual runs 1, rework 0, gap -1. Estimate 2 vs actual 1 returns 1 run. The frozen estimate stays 2. It is the fifth Done story in the Gray box prototype done milestone (5 of 20). Merged Dec 8, 4:48 PM PT (PR #31). DH-014 waited while DH-013 was merged and its branch was rebased, so the elapsed cycle of about 5.6 hours includes that wait.
 
 DH-043's 2 runs are a change-controlled addition on F-03.01. The estimate is new and is not part of the locked 96-run baseline. It is not funded from banked runs, and it is not part of the 20-story Gray box prototype done list. It is not deferred: gray-box behaviour, not high-fidelity art. Close-out 9 December 2026 (America/Vancouver): Done. Playtest result (pass): snap pieces flush beside each other works. His 5 minutes was that playtest. Reported in the Grok Build client, Dec 8, 2026, about 6:14 PM PT. Actual runs 1, rework 0, gap -1. Estimate 2 vs actual 1 returns 1 run. That returned run was never taken from the bank, so spendable does not rise for it. DH-013 and DH-014 are Done. Their frozen estimates stay 3 and 2.
+
+DH-016 moved to Testing on 11 December 2026 (America/Vancouver). Andrew asked to build it while it was still deferred after the gray-box milestone, so that deferral is lifted for this story only. Tap a chair, sofa or bed, then Sit. She walks to it and sits, facing the front of the room. A floor tap stands her and she walks there. Putting that piece away stands her on the floor beside it. Sit is not on other pieces. The save record still stores her room, along and facing, with no new sitting field, so a reload stands her on the floor at that spot. The frozen estimate stays 3. Recorded by bc-9fd7400e-e279-5c06-a44a-4c0a438de6a0 (https://cursor.com/agents/bc-9fd7400e-e279-5c06-a44a-4c0a438de6a0).
 
 DH-015 close-out 9 December 2026 (America/Vancouver): Done. It was built while DH-014 was still Testing, because Andrew asked for it on 8 December 2026. Playtest result (pass) on the Android tablet: he tapped placed pieces and changed their colour with the colour swatch. His 5 minutes was that playtest. Reported in the Grok Build client, Dec 8, 2026, about 9:03 PM PT. Actual runs 1, rework 0, gap -1. Estimate 2 vs actual 1 returns 1 run. The frozen estimate stays 2. It is the sixth Done story in the Gray box prototype done milestone (6 of 20). Merged Dec 8, 10:32 PM PT (PR #34).
 

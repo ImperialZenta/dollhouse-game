@@ -675,7 +675,8 @@
         display: none;
       }
 
-      #furniture-put-away {
+      #furniture-put-away,
+      #furniture-sit {
         box-sizing: border-box;
         min-width: 64px;
         min-height: 64px;
@@ -686,6 +687,10 @@
         color: #3f3a34;
         font: 600 22px Georgia, "Palatino Linotype", serif;
         touch-action: manipulation;
+      }
+
+      #furniture-sit[hidden] {
+        display: none;
       }
 
       #fame-editor {

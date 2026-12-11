@@ -9,6 +9,7 @@ import type { ProgressSnapshot, SaveRecord, SavedPiece } from '../save/progress'
 import type { LayerPoint } from '../doll/layers'
 import { createPlayerDoll, type DollPose, type PlayerDollView } from '../doll/PlayerDoll'
 import { figureLayout } from '../doll/figure'
+import { approachOn, canSit, seatOn, SIT_FACING, standBeside, type SeatPiece } from '../doll/sit'
 import { floorSpotAt, sampleWalk, walkPath, walkSpeed, type Facing, type WalkPoint, type WalkSample } from '../doll/walk'
 import {
   colourToNumber,
@@ -284,6 +285,12 @@ export class StageScene extends Phaser.Scene {
   private dollPlace: DollPlace | null = null
   private dollHeightOfRoom = 0
   private walkPlan: WalkPlan | null = null
+  /** The placed piece she is sitting on, once she has arrived. */
+  private seatedOn: string | null = null
+  /** The placed piece she is walking to so she can sit. */
+  private seatTarget: string | null = null
+  /** Floor box of the piece she sat on, so she can stand beside it if it goes. */
+  private seatHome: (SeatPiece & { roomId: string }) | null = null
   private stairs: Stairway[] = []
   private dragPress: ScreenPress | null = null
   private dollLook: DollLook | null = null
@@ -362,6 +369,7 @@ export class StageScene extends Phaser.Scene {
     this.updateCarrySlide(time)
     this.updateHighlight(time)
     this.updateWalk(delta)
+    this.syncSeat()
     this.syncVisits(time)
     this.stepFameReward(time)
     this.playerDoll?.applyIdle(time)
@@ -820,6 +828,9 @@ export class StageScene extends Phaser.Scene {
     this.nextStanding = this.standing.length + 1
     this.selectedId = null
     this.carry = null
+    this.seatedOn = null
+    this.seatTarget = null
+    this.seatHome = null
     this.visitClock = startVisits()
     this.visitFollowsRealTime = true
     this.visitOffsetMs = 0
@@ -842,6 +853,9 @@ export class StageScene extends Phaser.Scene {
     this.nextStanding = 1
     this.selectedId = null
     this.carry = null
+    this.seatedOn = null
+    this.seatTarget = null
+    this.seatHome = null
     this.dollPlace = null
     this.dollLook = null
     this.heldRoomId = null
@@ -950,6 +964,7 @@ export class StageScene extends Phaser.Scene {
         this.drawStair(stair)
       }
       this.walkPlan = null
+      this.seatTarget = null
       this.paintAllStanding()
       const stand = this.standDoll(placement, doll.stand)
       this.playerDoll = createPlayerDoll(this, stand, worn, this.dollPlace?.facing ?? 1)
@@ -1240,10 +1255,14 @@ export class StageScene extends Phaser.Scene {
 
     this.walkPlan.elapsedMs += Math.max(0, delta)
     const sample = sampleWalk(this.walkPlan.points, this.walkPlan.elapsedMs, this.walkPlan.speed, this.walkPlan.facing)
-    this.applySample(sample)
     if (!sample.walking) {
       this.walkPlan = null
+      if (this.seatTarget) {
+        this.finishSit(sample)
+        return
+      }
     }
+    this.applySample(sample)
   }
 
   private tryWalk(pointer: Phaser.Input.Pointer): void {
@@ -1264,13 +1283,20 @@ export class StageScene extends Phaser.Scene {
     if (!spot) {
       return
     }
-    this.beginWalk(spot)
+    this.beginWalk(spot, null)
   }
 
-  private beginWalk(spot: WalkPoint): void {
+  private beginWalk(spot: WalkPoint, sitOn: string | null): void {
     if (!this.placement || !this.dollPlace) {
       return
     }
+
+    if (this.seatedOn) {
+      this.dropToFloor()
+      this.seatedOn = null
+      this.seatHome = null
+    }
+    this.seatTarget = sitOn
 
     const from = this.sampleFeet()
     const under = this.placement.rooms.find(
@@ -1283,6 +1309,10 @@ export class StageScene extends Phaser.Scene {
     const turned = sampleWalk(points, 0, speed, this.dollPlace.facing)
     if (!turned.walking) {
       this.walkPlan = null
+      if (this.seatTarget) {
+        this.finishSit(turned)
+        return
+      }
       this.applySample({ ...turned, walking: false })
       return
     }
@@ -1342,11 +1372,154 @@ export class StageScene extends Phaser.Scene {
       roomHeight: room.rect.height,
       facing: sample.facing,
       walking: sample.walking,
+      sitting: false,
     }
     doll.setPose(pose)
     if (!sample.walking) {
       this.remember()
     }
+  }
+
+  /** Feet back on the floor under the seat, standing, before a new walk. */
+  private dropToFloor(): void {
+    const feet = this.sampleFeet()
+    this.applySample({
+      x: feet.x,
+      y: feet.y,
+      roomId: feet.roomId,
+      facing: this.dollPlace?.facing ?? SIT_FACING,
+      walking: false,
+    })
+  }
+
+  /** She has reached the piece. Sit on it if it is still there. */
+  private finishSit(sample: WalkSample): void {
+    const id = this.seatTarget
+    this.seatTarget = null
+    const piece = id ? this.standing.find((item) => item.id === id) : undefined
+    const home = piece ? this.floorSeat(piece) : null
+    const approach = home ? approachOn(home) : null
+    const arrived = approach !== null && Math.hypot(sample.x - approach.x, sample.y - approach.y) < 2
+    if (!piece || !home || !canSit(piece.itemId) || !arrived) {
+      this.applySample({ ...sample, walking: false })
+      return
+    }
+    this.seatedOn = piece.id
+    this.seatHome = home
+    this.applySit(home, true)
+  }
+
+  /** Keep her on the piece, including while it is carried. A missing piece stands her beside it. */
+  private syncSeat(): void {
+    if (this.walkPlan || !this.seatedOn || !this.playerDoll) {
+      return
+    }
+    const piece = this.standing.find((item) => item.id === this.seatedOn)
+    const home = piece ? this.floorSeat(piece) : null
+    if (!piece || !home) {
+      const gone = this.seatHome
+      this.seatedOn = null
+      this.seatHome = null
+      if (gone) {
+        this.standUpBeside(gone)
+      }
+      return
+    }
+    this.seatHome = home
+    this.applySit(this.drawnSeat(piece, home), false)
+  }
+
+  private floorSeat(piece: StandingPiece): (SeatPiece & { roomId: string }) | null {
+    const placement = this.placement
+    if (!placement) {
+      return null
+    }
+    const rect = this.pieceRect(piece, placement)
+    if (!rect) {
+      return null
+    }
+    return {
+      left: rect.left,
+      width: rect.width,
+      height: rect.height,
+      floorY: rect.floorY,
+      roomId: piece.roomId,
+    }
+  }
+
+  /** The block as drawn. A carried piece is lifted, and she stays on that block. */
+  private drawnSeat(piece: StandingPiece, home: SeatPiece & { roomId: string }): SeatPiece & { roomId: string } {
+    const carry = this.carry
+    if (!carry || carry.pieceId !== piece.id) {
+      return home
+    }
+    return {
+      left: carry.frame.left,
+      width: carry.width,
+      height: carry.height,
+      floorY: carry.frame.top + carry.height,
+      roomId: home.roomId,
+    }
+  }
+
+  private applySit(box: SeatPiece & { roomId: string }, save: boolean): void {
+    const placement = this.placement
+    const doll = this.playerDoll
+    if (!placement || !doll) {
+      return
+    }
+    const room = placement.rooms.find((placed) => placed.room.id === box.roomId)
+    if (!room || !(room.rect.width > 0)) {
+      return
+    }
+    const seat = seatOn(box)
+    this.dollPlace = {
+      roomId: room.room.id,
+      along: (seat.x - room.rect.x) / room.rect.width,
+      facing: SIT_FACING,
+    }
+    doll.setPose({
+      feetX: seat.x,
+      feetY: seat.y,
+      floorY: roomFloorLine(room.rect),
+      roomId: room.room.id,
+      height: room.rect.height * this.dollHeightOfRoom,
+      roomHeight: room.rect.height,
+      facing: SIT_FACING,
+      walking: false,
+      sitting: true,
+    })
+    if (save) {
+      this.remember()
+    }
+  }
+
+  /** On the room floor beside the piece. Y is the floor, so she does not float. */
+  private standUpBeside(box: SeatPiece & { roomId: string }): void {
+    const placement = this.placement
+    if (!placement || !this.playerDoll) {
+      return
+    }
+    const room = placement.rooms.find((placed) => placed.room.id === box.roomId)
+    if (!room || !(room.rect.width > 0)) {
+      this.dropToFloor()
+      return
+    }
+    const floorY = roomFloorLine(room.rect)
+    const side = roomSideWidth(room.rect.width)
+    const hem = figureLayout(Math.max(0, room.rect.height * this.dollHeightOfRoom)).dress.hemWidth
+    const beside = standBeside(
+      { left: box.left, width: box.width, height: box.height, floorY },
+      { left: room.rect.x + side, right: room.rect.x + room.rect.width - side },
+      hem / 2,
+    )
+    this.applySample({
+      x: beside.x,
+      y: beside.y,
+      roomId: room.room.id,
+      facing: SIT_FACING,
+      walking: false,
+    })
   }
 
   private drawStair(stair: Stairway): void {
@@ -1778,15 +1951,47 @@ export class StageScene extends Phaser.Scene {
 
   /** The put-away pop-up calls this. The piece leaves the room and can be placed again. */
   putSelectedAway(): void {
-    if (!this.selectedId) {
+    const id = this.selectedId
+    if (!id) {
       return
     }
-    this.standing = withoutStanding(this.standing, this.selectedId)
+    const piece = this.standing.find((item) => item.id === id)
+    const home = piece ? this.floorSeat(piece) : null
+    const wasSeated = this.seatedOn === id
+    if (this.seatTarget === id) {
+      this.seatTarget = null
+    }
+    this.standing = withoutStanding(this.standing, id)
     this.selectedId = null
+    if (wasSeated) {
+      this.seatedOn = null
+      this.seatHome = null
+      if (home) {
+        this.standUpBeside(home)
+      } else {
+        this.dropToFloor()
+      }
+    }
     this.paintAllStanding()
     this.syncPutAway()
     this.routeCameras()
     this.remember()
+  }
+
+  /** The pop-up calls this for a chair, sofa or bed. She walks there and sits. */
+  sitSelected(): void {
+    const piece = this.standing.find((item) => item.id === this.selectedId)
+    if (!piece || !canSit(piece.itemId)) {
+      return
+    }
+    const home = this.floorSeat(piece)
+    if (!home) {
+      return
+    }
+    const spot = approachOn(home)
+    this.selectedId = null
+    this.syncPutAway()
+    this.beginWalk({ x: spot.x, y: spot.y, roomId: piece.roomId }, piece.id)
   }
 
   /** The page installs the ring and the Put away pop-up. */
@@ -1913,11 +2118,16 @@ export class StageScene extends Phaser.Scene {
       if (this.selectedId) {
         this.selectedId = null
       }
-      view.sync(null, null, null)
+      view.sync(null, null, null, false)
       return
     }
     const rect = this.pieceRect(selected, placement)
-    view.sync(rect ? this.worldBoxToScreen(rect) : null, selected.id, rect?.colour ?? null)
+    view.sync(
+      rect ? this.worldBoxToScreen(rect) : null,
+      selected.id,
+      rect?.colour ?? null,
+      canSit(selected.itemId),
+    )
   }
 
   private worldBoxToScreen(rect: { left: number; top: number; width: number; height: number }): AxisBox | null {

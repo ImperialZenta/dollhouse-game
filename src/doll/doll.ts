@@ -42,9 +42,11 @@ export interface DollSnapshot {
   height: number
   roomHeight: number
   sway: number
-  /** 1 faces right, -1 faces left. */
+  /** 1 faces right, -1 faces left. While sitting, 1 is the open front. */
   facing: 1 | -1
   walking: boolean
+  /** True while she sits on a chair, sofa or bed. */
+  sitting: boolean
   colours: DollColours
   pieces: Record<ClothingSlot, string>
   /** Dye colours in area order for the piece worn in each slot. */

@@ -291,9 +291,11 @@ The doll can sit down and just play.
 | **I want** | my doll to sit on a chair, sofa or bed |
 | **So that** | I can act out a quiet moment in the house |
 
-**Parent:** F-03.03 · **Priority:** Should · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-008, DH-014
+**Parent:** F-03.03 · **Priority:** Should · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-008, DH-014
 
-Deferred: after Gray box prototype done. Sit poses are better redone with hi-fi doll art. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+Andrew asked to build this on 11 December 2026 (America/Vancouver), so the deferral after Gray box prototype done is lifted for this story only. DH-017, DH-018, DH-025, DH-038, DH-039, DH-040 and DH-042 stay deferred. The frozen estimate stays 3.
+
+**Note:** Moved to Testing on 11 December 2026 (America/Vancouver). Tap a chair, sofa or bed, then Sit. She walks to it and sits, facing the front of the room. Tap a floor spot and she stands and walks there. Put that piece away while she sits and she stands on the floor beside where it was. Sit is not shown on other pieces. The save record still stores her room, along and facing, and does not add a sitting field, so a reload stands her on the floor at that spot. Recorded by bc-9fd7400e-e279-5c06-a44a-4c0a438de6a0 (https://cursor.com/agents/bc-9fd7400e-e279-5c06-a44a-4c0a438de6a0).
 
 **Estimate reason:** Medium ambiguity (what counts as sittable), doll plus furniture plus state, low novelty, medium feel, hard to check automatically.
 
