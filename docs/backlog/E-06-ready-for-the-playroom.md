@@ -155,11 +155,11 @@ Feature: DH-031 Comfortable for small fingers
 | **I want** | the game to collect nothing about my child |
 | **So that** | I can trust it |
 
-**Parent:** F-06.02 · **Priority:** Must · **State:** Testing · **Estimate:** 1 · **Depends on:** DH-001
+**Parent:** F-06.02 · **Priority:** Must · **State:** Done · **Estimate:** 1 · **Depends on:** DH-001
 
 **Estimate reason:** Low ambiguity, a check rather than new behaviour, no novelty, no feel, fully automatic.
 
-**Note:** Moved to Testing on 11 December 2026 (America/Vancouver). A check of the source and of the built game: the only network requests are for the game's own files, there is no account, sign-in, analytics, advertising or third-party script, and the only data stored in the browser is the save record. The frozen estimate stays 1.
+**Note:** Moved to Testing on 11 December 2026 (America/Vancouver). A check of the source and of the built game: the only network requests are for the game's own files, there is no account, sign-in, analytics, advertising or third-party script, and the only data stored in the browser is the save record. The frozen estimate stays 1. Close-out 11 December 2026 (America/Vancouver): Done. Andrew signed off without a tablet playtest: "I'm not going to test. There are no play changes. Let's close it out." His hands-on time was 0 minutes. Reported by Andrew Rose in Grok Bot chat, Dec 11, 2026, 10:49 AM PT. Actual runs 1, rework 0, gap 0. Estimate 1 vs actual 1 returns 0 runs. It is the eighteenth Done story in the Gray box prototype done milestone (18 of 20).
 
 ```gherkin
 Feature: DH-032 Private by design
