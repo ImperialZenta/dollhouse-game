@@ -76,7 +76,7 @@ npm test
 npm run smoke
 ```
 
-`npm test` runs the Vitest unit tests. `npm run smoke` installs Playwright's Chromium browser if it is missing, builds the production site, and runs the touch tests (camera, sideways play, the doll maker, clothing layers, dyeing a piece, the standing doll, walking, stairs, the furniture tray, placing furniture, fame, the dev fame editor, the fame shop, and buying the Reading Nook).
+`npm test` runs the Vitest unit tests. `npm run smoke` installs Playwright's Chromium browser if it is missing, builds the production site, and runs the touch tests (camera, sideways play, the doll maker, clothing layers, dyeing a piece, the standing doll, walking, stairs, the furniture tray, placing furniture, fame, the dev fame editor, the fame shop, buying the Reading Nook, and a privacy check that play only loads this game's files and that the browser keeps only the save record).
 
 ## What's next
 
