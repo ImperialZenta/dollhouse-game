@@ -2,7 +2,7 @@
  * Fame totals and the tunable economy.
  *
  * The numbers live in src/data/fame.json (FD-03). The wallet starts at 0.
- * DH-028 writes the total into the tablet save. A reload still starts at 0 until DH-029 reads it.
+ * DH-028 writes the total into the tablet save. DH-029 reads it back.
  */
 import fameJson from '../data/fame.json'
 
@@ -30,7 +30,7 @@ export function addFame(wallet: FameWallet, amount: number): FameWallet {
   return { fame: wallet.fame + amount }
 }
 
-/** Replace the wallet total. The dev editor uses this. A reload still starts at 0 until DH-029. */
+/** Replace the wallet total. The dev editor uses this. DH-029 reads a saved total back. */
 export function setFame(wallet: FameWallet, amount: number): FameWallet {
   if (!Number.isInteger(amount) || amount < 0) {
     throw new Error('fame must be a whole number of 0 or more')

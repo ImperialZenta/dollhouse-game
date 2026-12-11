@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import itemsJson from './data/items.json';
-import { installDollMaker } from './doll/maker';
+import { closeDollMaker, installDollMaker } from './doll/maker';
 import { attachFameHold } from './fame/devHold';
 import { fameEditorRequested, TOP_UP_FAME } from './fame/editor';
 import { createFameEditor, type FameEditor } from './fame/editorView';
@@ -12,7 +12,15 @@ import { fameConfig } from './fame/fame';
 import { createFameReadout, createSideMenu } from './hud/sideMenu';
 import { installShop } from './house/shopView';
 import { StageScene } from './scenes/StageScene';
-import { browserSaveStore, createProgressWriter } from './save/progress';
+import {
+  browserSaveStore,
+  canonicalSaveText,
+  createProgressWriter,
+  readStoredProgress,
+  type SaveRecord,
+} from './save/progress';
+import { gameSaveWorld } from './save/world';
+import type { DollLook } from './doll/looks';
 import { mountSaveSignals } from './save/saveView';
 import { installSidewaysPlay, startSidewaysPlay } from './stage/sidewaysPlay';
 
@@ -107,28 +115,73 @@ const shop = installShop(upgradesJson, fameConfig.readingNookCost, houseMenu, {
   },
 });
 
-const saveProgress = createProgressWriter(browserSaveStore(), mountSaveSignals());
+const saveStore = browserSaveStore();
+const savedProgress = readStoredProgress(saveStore, gameSaveWorld());
+const saveProgress = createProgressWriter(
+  saveStore,
+  mountSaveSignals(),
+  savedProgress ? canonicalSaveText(savedProgress) : undefined,
+);
 
-installDollMaker((look) => {
+function bindHouse(scene: StageScene, look: DollLook, restored: SaveRecord | null): void {
   startSidewaysPlay();
+  scene.watchProgress(saveProgress);
+  scene.attachPutAway(putAway);
+  if (onArmedPiece) {
+    scene.watchPiece(onArmedPiece);
+  }
+  scene.setFameView((fame) => {
+    fameReadout.setFame(fame);
+    shop.setFame(fame);
+  });
+  scene.setOwnedView((ids) => shop.setOwned(ids));
+  if (fameEditor) {
+    scene.setWalletView((fame) => fameEditor.setFame(fame));
+  }
+  if (restored) {
+    scene.restoreProgress(restored);
+    return;
+  }
+  scene.showHouse(look);
+}
+
+function whenStageReady(run: (scene: StageScene) => void): void {
+  const attach = (scene: StageScene): void => {
+    if (scene.sys.isActive()) {
+      run(scene);
+      return;
+    }
+    scene.events.once(Phaser.Scenes.Events.CREATE, () => {
+      run(scene);
+    });
+  };
   const scene = stageScene();
   if (scene) {
-    scene.watchProgress(saveProgress);
-    scene.attachPutAway(putAway);
-    if (onArmedPiece) {
-      scene.watchPiece(onArmedPiece);
+    attach(scene);
+    return;
+  }
+  game.events.once(Phaser.Core.Events.READY, () => {
+    const ready = stageScene();
+    if (ready) {
+      attach(ready);
     }
-    scene.setFameView((fame) => {
-      fameReadout.setFame(fame);
-      shop.setFame(fame);
-    });
-    scene.setOwnedView((ids) => shop.setOwned(ids));
-    if (fameEditor) {
-      scene.setWalletView((fame) => fameEditor.setFame(fame));
-    }
-    scene.showHouse(look);
+  });
+}
+
+installDollMaker((look) => {
+  const scene = stageScene();
+  if (scene) {
+    bindHouse(scene, look, null);
   }
 });
+
+if (savedProgress) {
+  closeDollMaker();
+  startSidewaysPlay();
+  whenStageReady((scene) => {
+    bindHouse(scene, savedProgress.doll.looks, savedProgress);
+  });
+}
 
 if (import.meta.env.DEV) {
   attachFameHold(fameReadout.element, (amount) => {

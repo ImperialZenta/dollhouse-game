@@ -178,9 +178,10 @@ test('pick a piece from each slot, then see her in the living room', async ({ pa
   expect(stored.session).toBe(0)
   expect(stored.keys).toEqual([SAVE_STORAGE_KEY])
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
-  await expect(page.locator('#look-rows .look-swatch')).toHaveCount(3)
-  const reopened = await page.locator('#piece-grid .piece-tile').count()
-  expect(reopened).toBeGreaterThanOrEqual(2)
-  expect(reopened).toBeLessThanOrEqual(3)
+  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeHidden()
+  await expect.poll(async () => readWorn(page)).toMatchObject({
+    roomId: 'living-room',
+    colours: { skin: skinColour, dress: dressColour, shoes: shoesColour, hair: before.hair },
+    pieces: { dress: dressId, shoes: shoesId, hair: 'hair-bob' },
+  })
 })

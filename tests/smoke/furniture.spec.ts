@@ -167,6 +167,23 @@ async function readPieces(page: Page): Promise<StandingPiece[]> {
   })
 }
 
+async function reloadKeepsPieces(page: Page): Promise<void> {
+  const kept = (await readPieces(page)).map((item) => ({
+    itemId: item.itemId,
+    roomId: item.roomId,
+    colour: item.colour,
+  }))
+  await page.reload()
+  await expect(page.locator('#doll-maker')).toBeHidden()
+  await expect.poll(async () => {
+    return (await readPieces(page)).map((item) => ({
+      itemId: item.itemId,
+      roomId: item.roomId,
+      colour: item.colour,
+    }))
+  }).toEqual(kept)
+}
+
 async function project(page: Page, worldX: number, worldY: number): Promise<{ x: number; y: number }> {
   const point = await page.evaluate(
     ({ worldX, worldY }) => {
@@ -298,14 +315,7 @@ test('tap a piece, then tap a free floor spot, and ignore a bad spot', async ({ 
   await tap(page, cdp, await project(page, chairSpot.x, chairSpot.y))
   expect(await readPieces(page)).toHaveLength(2)
 
-  await page.reload()
-  await finishDollMaker(page)
-  await page.waitForFunction(() => {
-    const stage = (window as unknown as { __stage?: { read: () => { zoom: number } | null; readPieces?: () => StandingPiece[] } }).__stage
-    const camera = stage?.read()
-    return camera !== null && camera !== undefined && camera.zoom > 0 && (stage?.readPieces?.().length ?? 0) === 0
-  })
-  expect(await readPieces(page)).toEqual([])
+  await reloadKeepsPieces(page)
 })
 
 interface CarryPose {
@@ -511,14 +521,7 @@ test('drag a placed piece to another spot, and slide it back from a bad one', as
     expect(after?.x).toBeCloseTo(item.x, 0)
   }
 
-  await page.reload()
-  await finishDollMaker(page)
-  await expect.poll(async () => {
-    const camera = await readCamera(page).catch(() => null)
-    const pieces = await readPieces(page)
-    return camera !== null && camera.zoom > 0 && pieces.length === 0
-  }).toBe(true)
-  expect(await readPieces(page)).toEqual([])
+  await reloadKeepsPieces(page)
 })
 
 test('a weak snap lets pieces sit flush, and a small pull lets go', async ({ page }) => {
@@ -680,12 +683,7 @@ test('a weak snap lets pieces sit flush, and a small pull lets go', async ({ pag
   expect(tableBefore.x - (dropped.x + dropped.width)).toBeGreaterThan(reach)
   expect(dropped.y + dropped.height).toBeCloseTo(dropped.floorY, 0)
 
-  await page.reload()
-  await finishDollMaker(page)
-  await expect.poll(async () => {
-    const camera = await readCamera(page).catch(() => null)
-    return camera !== null && camera.zoom > 0 && (await readPieces(page)).length === 0
-  }).toBe(true)
+  await reloadKeepsPieces(page)
 })
 
 async function unproject(page: Page, clientX: number, clientY: number): Promise<{ x: number; y: number }> {
@@ -832,15 +830,8 @@ test('tap a placed piece, put it away, and place it again', async ({ page }) => 
   await tap(page, cdp, await project(page, chairSpot.x, chairSpot.y))
   await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId).sort()).toEqual(['chair', 'lamp'])
 
-  await page.reload()
-  await finishDollMaker(page)
-  await page.waitForFunction(() => {
-    const stage = (window as unknown as { __stage?: { read: () => { zoom: number } | null; readPieces?: () => StandingPiece[] } }).__stage
-    const camera = stage?.read()
-    return camera !== null && camera !== undefined && camera.zoom > 0 && (stage?.readPieces?.().length ?? 0) === 0
-  })
+  await reloadKeepsPieces(page)
   await expect(popup).toBeHidden()
-  expect(await readPieces(page)).toEqual([])
 })
 
 test('tint a placed piece from eight swatches and keep that colour', async ({ page }) => {
@@ -954,13 +945,6 @@ test('tint a placed piece from eight swatches and keep that colour', async ({ pa
   expect(tintSaved).toContain(blue.colour)
   expect(await page.evaluate(() => window.localStorage.length)).toBe(1)
 
-  await page.reload()
-  await finishDollMaker(page)
-  await page.waitForFunction(() => {
-    const stage = (window as unknown as { __stage?: { read: () => { zoom: number } | null; readPieces?: () => unknown[] } }).__stage
-    const camera = stage?.read()
-    return camera !== null && camera !== undefined && camera.zoom > 0 && (stage?.readPieces?.().length ?? 0) === 0
-  })
-  expect(await readPieces(page)).toEqual([])
+  await reloadKeepsPieces(page)
   expect(await page.evaluate(() => window.localStorage.length)).toBe(1)
 })

@@ -27,7 +27,10 @@ async function boxOf(locator: Locator): Promise<Box> {
 }
 
 async function houseReady(page: Page): Promise<void> {
-  await finishDollMaker(page)
+  const maker = page.locator('#doll-maker')
+  if (await maker.isVisible()) {
+    await finishDollMaker(page)
+  }
   await page.waitForFunction(() => {
     const stage = (window as unknown as { __stage?: { readWallet?: () => number } }).__stage
     return typeof stage?.readWallet === 'function'
@@ -233,4 +236,8 @@ test('Grow my house shows the Reading Nook cost and how much fame is still neede
   await expect(page.getByRole('region', { name: 'Grow my house' })).toBeHidden()
   await expect(page.locator('#fame-readout')).toHaveAttribute('aria-label', 'Fame 0')
   expect(await readWallet(page)).toBe(0)
+  expect(await nookLocked(page)).toBe(false)
+  await grow.tap()
+  await expect(card).toContainText('You have it')
+  await expect(card).toHaveAttribute('data-owned', 'true')
 })

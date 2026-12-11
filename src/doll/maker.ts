@@ -31,8 +31,17 @@ const TILE_CSS_PX = 96
  * Skin stays a colour row. Each clothing slot shows one grid of pieces.
  * The open piece shows one dye row per named area. Dye choices stay on that piece.
  * Done writes the choice into the tablet save (DH-028).
- * The next load still shows this screen until DH-029 reads that save. Done is the tap that enters the house.
+ * DH-029 hides this screen when that save is already on the tablet. Done is the tap that enters a new house.
  */
+/** Hide Make your doll. DH-029 calls this when a save is opened. */
+export function closeDollMaker(): void {
+  const root = document.querySelector<HTMLElement>('#doll-maker')
+  if (root) {
+    root.hidden = true
+  }
+  document.documentElement.classList.remove('making-doll')
+}
+
 export function installDollMaker(onDone: (look: DollLook) => void): void {
   const root = document.querySelector<HTMLElement>('#doll-maker')
   const rows = document.querySelector<HTMLElement>('#look-rows')

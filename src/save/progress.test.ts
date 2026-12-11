@@ -4,12 +4,16 @@ import {
   SAVE_BLOCKED_NOTE,
   SAVE_STORAGE_KEY,
   SAVE_VERSION,
+  canonicalSaveText,
   createProgressWriter,
+  readSaveRecord,
+  readStoredProgress,
   toSaveRecord,
   type ProgressSnapshot,
   type SaveSignals,
   type SaveStore,
 } from './progress'
+import { gameSaveWorld } from './world'
 
 const look: DollLook = {
   colours: {
@@ -42,6 +46,13 @@ const look: DollLook = {
     shoes: 'shoes-flats',
     accessory: 'accessory-bow',
   },
+}
+
+function savedLook(): DollLook {
+  return {
+    ...look,
+    dyes: { ...look.dyes, dress: ['#c45c78', '#e0a33a'] },
+  }
 }
 
 function snapshot(patch: Partial<ProgressSnapshot> = {}): ProgressSnapshot {
@@ -140,6 +151,54 @@ describe('progress save', () => {
     expect(seen.notes).toBe(1)
     expect(seen.flashes).toBe(0)
     expect(SAVE_BLOCKED_NOTE).toBe('Progress cannot be saved here')
+  })
+
+  it('reads a saved house back, and ignores a visitor who is not in the record', () => {
+    const world = gameSaveWorld()
+    const text = JSON.stringify(toSaveRecord(snapshot({ looks: savedLook() })))
+    const withVisitor = text.replace('"version":1', '"version":1,"visitor":{"id":"lila"}')
+    const record = readSaveRecord(withVisitor, world)
+    expect(record).not.toBeNull()
+    expect(record && 'visitor' in record).toBe(false)
+    expect(canonicalSaveText(record!)).toBe(text)
+    expect(record?.doll.spot).toEqual({ room: 'living-room', along: 0.36, facing: 1 })
+    expect(record?.pieces.map((piece) => piece.type)).toEqual(['chair', 'lamp'])
+    expect(record?.fame).toBe(15)
+    expect(record?.upgrade).toEqual(['reading-nook'])
+  })
+
+  it('opens the Reading Nook when the save bought it, including a doll standing there', () => {
+    const world = gameSaveWorld()
+    const text = JSON.stringify(
+      toSaveRecord(
+        snapshot({
+          looks: savedLook(),
+          spot: { room: 'reading-nook', along: 0.4, facing: -1 },
+          pieces: [{ type: 'bookshelf', room: 'reading-nook', spot: 1.4, colour: '#7d5a40' }],
+        }),
+      ),
+    )
+    const record = readSaveRecord(text, world)
+    expect(record?.doll.spot.room).toBe('reading-nook')
+    expect(record?.pieces).toEqual([{ type: 'bookshelf', room: 'reading-nook', spot: 1.4, colour: '#7d5a40' }])
+    expect(readSaveRecord(text.replace('"reading-nook"', '"reading-nook-missing"'), world)).toBeNull()
+  })
+
+  it('starts fresh when the record is damaged or storage will not give it back', () => {
+    const world = gameSaveWorld()
+    expect(readSaveRecord(null, world)).toBeNull()
+    expect(readSaveRecord('{', world)).toBeNull()
+    expect(readSaveRecord('{"version":2}', world)).toBeNull()
+    expect(readSaveRecord('{"version":1,"fame":-1}', world)).toBeNull()
+    const brokenPiece = JSON.stringify(toSaveRecord(snapshot({ looks: savedLook() }))).replace('"chair"', '"not-a-piece"')
+    expect(readSaveRecord(brokenPiece, world)).toBeNull()
+    const reader = {
+      getItem() {
+        throw new DOMException('denied', 'SecurityError')
+      },
+    }
+    expect(readStoredProgress(reader, world)).toBeNull()
+    expect(readStoredProgress(null, world)).toBeNull()
   })
 
   it('keeps playing when storage throws and shows the note once', () => {

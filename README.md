@@ -14,7 +14,7 @@ This repository is the grey-box alpha: coloured rectangles and simple shapes, pl
 
 ## What's in the build today
 
-Play starts on a **Make your doll** screen. Choose a skin colour, then pick pieces for hair, top, dress, shoes, and an accessory from a grid, and dye named areas on the open piece. Tap **Done** to enter the house. That choice is saved on this tablet. A reload still brings you back to this screen until the save is read back.
+Play starts on a **Make your doll** screen. Choose a skin colour, then pick pieces for hair, top, dress, shoes, and an accessory from a grid, and dye named areas on the open piece. Tap **Done** to enter the house. That choice is saved on this tablet. A reload opens the saved house and skips Make your doll. A damaged save starts fresh.
 
 The house is a two-level cutaway: Living room and Kitchen downstairs, Bedroom upstairs, and a dimmed, locked Reading Nook beside the Bedroom. Room names, colours, sizes, the locked slot, and the stairway come from `src/data/rooms.json`. The house is wider than the screen.
 
@@ -22,9 +22,9 @@ The house is a two-level cutaway: Living room and Kitchen downstairs, Bedroom up
 - Pinch two fingers to zoom from the whole house down to one room.
 - The lock button in the bottom-right holds the room nearest the middle of the screen until you tap it again.
 - Tap a floor spot and the doll walks there. Tap the other level and she walks to the stairs in the Living room, climbs or descends, then walks to the spot.
-- A slim menu on the left shows fame (a star and 0), a Furniture button, and Grow my house. Fame stays put when the house scrolls or zooms. A change writes the total into the save on this tablet. The number on screen still starts over on every reload until that save is read back. On a dev build, holding the fame display for three seconds adds 10 fame. A production build does not. With `?debug=1` in the address, a developer panel can set or top up fame. A child never sees that panel.
+- A slim menu on the left shows fame (a star and 0), a Furniture button, and Grow my house. Fame stays put when the house scrolls or zooms. A change writes the total into the save on this tablet. A reload shows that same total. On a dev build, holding the fame display for three seconds adds 10 fame. A production build does not. With `?debug=1` in the address, a developer panel can set or top up fame. A child never sees that panel.
 - Grow my house opens one card, Add the Reading Nook. The picture is a grey box in the nook's colour. The cost is `readingNookCost` in `src/data/fame.json` (30). The card also shows the fame you have. With less than the cost it says how many more, such as "30 more fame" at the start, and Buy is grey. Close hides the card. Buy spends the cost and opens the Reading Nook. The card then says you have it.
-- Furniture opens a tray of grey-box pieces from `src/data/items.json` (bed, table, chair, sofa, lamp, bookshelf, stove, fridge, rug, plant, wardrobe, and desk). Swipe along the tray to see every piece. Tap a piece and the tray closes; tap a free floor spot and it stands there. A bad spot places nothing. Close, or tapping the same piece again, cancels. Placing, moving, colouring, or putting a piece away writes the save on this tablet. A reload still clears what you placed until that save is read back. A small check mark flashes when a save lands. If the tablet will not store it, a note says progress cannot be saved here, once, and play continues.
+- Furniture opens a tray of grey-box pieces from `src/data/items.json` (bed, table, chair, sofa, lamp, bookshelf, stove, fridge, rug, plant, wardrobe, and desk). Swipe along the tray to see every piece. Tap a piece and the tray closes; tap a free floor spot and it stands there. A bad spot places nothing. Close, or tapping the same piece again, cancels. Placing, moving, colouring, or putting a piece away writes the save on this tablet. A reload puts each piece back in the same place and colour, and opens a bought Reading Nook. A visitor who was in the house is not put back, and her arrival countdown starts again. A small check mark flashes when a save lands. If the tablet will not store it, a note says progress cannot be saved here, once, and play continues.
 
 The game is landscape only. On Android Chrome, **Done** can fill the screen and ask the browser to lock landscape, and that tap hides **Tap to play**. Turn the tablet upright and a "Please turn your tablet sideways" message covers the house; turn it sideways again and play continues from where it was. iPad Safari cannot lock orientation, so that message is what keeps play sideways. The house is never rearranged into a portrait layout.
 
@@ -80,7 +80,7 @@ npm run smoke
 
 ## What's next
 
-The current milestone is a complete grey-box prototype (see the backlog). Saving progress on this tablet is in for a playtest. Next is picking that save back up after a reload.
+The current milestone is a complete grey-box prototype (see the backlog). A reload picks up the saved house on this tablet. Wiping that save to start a new house is not in the build yet.
 
 Work planned for after that prototype - high-fidelity art, a deeper wardrobe, and later systems from the concept doc - waits until the grey-box loops feel right.
 

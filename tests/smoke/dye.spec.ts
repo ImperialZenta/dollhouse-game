@@ -153,5 +153,17 @@ test('dye one area of a dress, keep it on that piece, and wear it in the house',
   expect(stored.session).toBe(0)
   expect(stored.keys).toEqual([SAVE_STORAGE_KEY])
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeHidden()
+  await expect.poll(async () => {
+    return page.evaluate(() => {
+      const stage = (
+        window as unknown as { __stage?: { readDoll: () => { doll: DollSnapshot | null } | null } }
+      ).__stage
+      return stage?.readDoll()?.doll ?? null
+    })
+  }).toMatchObject({
+    pieces: { dress: 'dress-flare' },
+    colours: { dress: before.dress, skin: before.skin, hair: before.hair },
+    dyes: { dress: [before.dress, hemColour] },
+  })
 })
