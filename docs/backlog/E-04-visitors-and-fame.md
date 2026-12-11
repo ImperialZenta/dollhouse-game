@@ -306,13 +306,13 @@ Feature: DH-024 A happy visit earns fame
 | **I want** | a visit where nobody found anything to do to end warmly |
 | **So that** | I never feel I did something wrong |
 
-**Parent:** F-04.03 · **Priority:** Should · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-024
+**Parent:** F-04.03 · **Priority:** Should · **State:** Done · **Estimate:** 2 · **Depends on:** DH-024
 
-Deferred: after Gray box prototype done. Emotional polish, better with hi-fi visitor art. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+Andrew asked to build this on 11 December 2026 (America/Vancouver), so the deferral after Gray box prototype done is lifted for this story only. DH-017, DH-018, DH-038, DH-039, DH-040 and DH-042 stay deferred. DH-031 stays Deferred: waiting for more UI ideas from playtesting. The frozen estimate stays 2.
 
 **Estimate reason:** Low ambiguity, a small variation on DH-024, low novelty, low feel, checkable by unit test.
 
-**Note:** Quiet-visit fame comes from src/data/fame.json (default 1, set up in DH-019). See FD-03.
+**Note:** Moved to Testing on 11 December 2026 (America/Vancouver), PR #53. When she leaves after finding nothing she likes, she says "Goodbye, and thank you!" and fame rises by quietVisitFame from src/data/fame.json (default 1). A gold floating +1 star rises from her to the fame bar and the number counts up over about one second, the same style as a happy visit. No red colour, sad picture or failure message appears. A happy visit still pays the count of liked pieces times likedPieceFame. Changing quietVisitFame and reloading pays the new amount with no code edit. The frozen estimate stays 2. Recorded by bc-df909670-5bf4-55ef-b761-25f8f1aa29a4 (https://cursor.com/agents/bc-df909670-5bf4-55ef-b761-25f8f1aa29a4). Quiet-visit fame comes from src/data/fame.json (default 1, set up in DH-019). See FD-03. Close-out 11 December 2026 (America/Vancouver): Done. Playtest result (pass) on the tablet: as expected, when there was nothing in the house, when the other doll came to visit they left and just gave one star for fame. Then if a doll comes in and there's something that the doll likes to interact with, it will leave five fame per item. So all that's as expected. His 10 minutes was that playtest. Reported by Andrew Rose in Grok Bot chat, Dec 11, 2026, 2:52 PM PT. Actual runs 1, rework 0, gap -1. Estimate 2 vs actual 1 returns 1 run. It is a baseline story outside the Gray box prototype done milestone, which stays 19 of 20.
 
 ```gherkin
 Feature: DH-025 A quiet visit is still a kind visit

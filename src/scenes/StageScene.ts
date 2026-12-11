@@ -63,7 +63,7 @@ import { sparkleAlpha, sparkleMarks } from '../house/sparkle'
 import { isUpright } from '../stage/sideways'
 import { createFameFloat, type FameFloat } from '../fame/floatStar'
 import { addFame, createWallet, fameConfig, setFame, type FameWallet } from '../fame/fame'
-import { COUNT_UP_MS, displayedFame, fameStarLabel, likedVisitFame } from '../fame/reward'
+import { COUNT_UP_MS, displayedFame, fameStarLabel, leavingVisitFame } from '../fame/reward'
 import { parseItems, type FurnitureItem } from '../furniture/items'
 import {
   CARRY_SLIDE_MS,
@@ -1856,16 +1856,17 @@ export class StageScene extends Phaser.Scene {
   }
 
   /**
-   * A happy visit pays when she has left.
-   * The star rises from her, and the bar counts the new total over about one second.
+   * Fame pays when she has left.
+   * Liked pieces pay the happy amount. A visit that used none pays the quiet amount.
+   * The gold star rises from her, and the bar counts the new total over about one second.
    */
-  private payHappyVisit(): void {
+  private payLeavingVisit(): void {
     const activity = this.visitorActivity
     const doll = this.visitorDoll?.read()
     if (!activity || !doll) {
       return
     }
-    const gain = likedVisitFame(activity.usedIds.length, fameConfig.likedPieceFame)
+    const gain = leavingVisitFame(activity.usedIds.length, fameConfig.likedPieceFame, fameConfig.quietVisitFame)
     if (gain <= 0) {
       return
     }
@@ -2796,7 +2797,7 @@ export class StageScene extends Phaser.Scene {
       if (leftAt === null) {
         return
       }
-      this.payHappyVisit()
+      this.payLeavingVisit()
       this.visitClock = visitorLeft(this.visitClock, leftAt)
       this.clearVisitorViews()
     }

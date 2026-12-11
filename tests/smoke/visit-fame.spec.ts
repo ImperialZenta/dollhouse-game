@@ -216,3 +216,139 @@ test('a happy visit pays two liked pieces with a rising star', async ({ page }) 
   await expect(page.locator('#fame-readout')).toHaveAttribute('aria-label', 'Fame 10')
   await page.screenshot({ path: 'artifacts/smoke/26-visit-fame-counted.png' })
 })
+
+const SCOLD = /\b(fail|failed|failure|wrong|bad|sad|disappointed|scold|empty|none|nothing|oh no|try again|hate|ugly|sorry)\b/i
+
+test('a quiet visit pays the config amount with a warm goodbye', async ({ page }) => {
+  await mkdir('artifacts/smoke', { recursive: true })
+  await openHouse(page)
+
+  const left = await page.evaluate(() => {
+    const stage = (
+      window as unknown as {
+        __stage?: {
+          readVisitor: () => (VisitorSnap & {
+            usedIds: string[]
+            bubble: { text: string; mood: string } | null
+          }) | null
+          readFame: () => FameDisplay | null
+          setVisitElapsed: (ms: number) => void
+          project: (x: number, y: number) => { x: number; y: number } | null
+          readVisitClock: () => { elapsedMs: number; nextArrivesAtMs: number | null }
+        }
+      }
+    ).__stage
+    if (!stage?.readVisitClock || !stage.readVisitor || !stage.setVisitElapsed || !stage.project || !stage.readFame) {
+      return null
+    }
+    const nextVisitMs = (visitor: VisitorSnap, elapsedMs: number): number => {
+      if ((visitor.phase === 'walking' || visitor.phase === 'leaving') && visitor.walkEndsAtMs !== null) {
+        return visitor.walkEndsAtMs + 40
+      }
+      if (visitor.phase === 'using') {
+        return elapsedMs + visitor.useMs + 40
+      }
+      if (visitor.phase === 'looking') {
+        return elapsedMs + visitor.lookAroundMs + 40
+      }
+      if (visitor.phase === 'settled') {
+        return elapsedMs + visitor.speechMs + 40
+      }
+      if (visitor.phase === 'fading') {
+        return elapsedMs + visitor.fadeMs + 40
+      }
+      if (visitor.phase === 'door') {
+        return elapsedMs + 1100
+      }
+      return elapsedMs + 400
+    }
+    const clock = stage.readVisitClock()
+    let elapsed = clock.elapsedMs
+    if (!stage.readVisitor() && clock.nextArrivesAtMs !== null) {
+      elapsed = clock.nextArrivesAtMs
+      stage.setVisitElapsed(elapsed)
+    }
+    let body: { x: number; y: number } | null = null
+    let goodbye: { text: string; mood: string } | null = null
+    const lines: string[] = []
+    let used = 0
+    for (let guard = 0; guard < 80; guard += 1) {
+      const visitor = stage.readVisitor()
+      if (!visitor) {
+        break
+      }
+      used = Math.max(used, visitor.usedIds.length)
+      if (visitor.bubble) {
+        lines.push(visitor.bubble.text)
+        if (visitor.phase === 'settled') {
+          goodbye = { text: visitor.bubble.text, mood: visitor.bubble.mood }
+        }
+      }
+      const feet = stage.project(visitor.feetX, visitor.feetY)
+      if (feet) {
+        body = feet
+      }
+      const next = nextVisitMs(visitor, elapsed)
+      elapsed = next > elapsed ? next : elapsed + 200
+      stage.setVisitElapsed(elapsed)
+    }
+    const fame = stage.readFame()
+    const star = document.getElementById('fame-float')
+    const bar = document.getElementById('fame-readout')
+    if (!fame || !bar) {
+      return null
+    }
+    const box = bar.getBoundingClientRect()
+    const starBox = star?.getBoundingClientRect()
+    const starColor = star ? getComputedStyle(star).color : ''
+    return {
+      fame: fame.fame,
+      used,
+      goodbye,
+      lines,
+      pageText: document.body.innerText,
+      star:
+        star && starBox
+          ? {
+              text: star.textContent ?? '',
+              x: starBox.left + starBox.width / 2,
+              y: starBox.top + starBox.height / 2,
+              color: starColor,
+            }
+          : null,
+      bar: { x: box.left, y: box.top, width: box.width, height: box.height },
+      body,
+    }
+  })
+
+  if (!left) {
+    throw new Error('the quiet visit did not finish')
+  }
+  if (!left.star || !left.body || !left.goodbye) {
+    throw new Error('the quiet visit should say goodbye and show the rising star')
+  }
+  expect(left.used).toBe(0)
+  expect(left.goodbye.text).toBe('Goodbye, and thank you!')
+  expect(left.goodbye.mood).toBe('happy')
+  expect(left.lines.join(' ')).not.toMatch(SCOLD)
+  expect(left.pageText).not.toMatch(SCOLD)
+  expect(left.fame).toBe(0)
+  expect(left.star.text).toBe('+1 ★')
+  expect(left.star.color).toBe('rgb(226, 179, 64)')
+  expect(Math.abs(left.star.x - left.body.x)).toBeLessThan(48)
+  expect(left.star.y).toBeLessThan(left.body.y)
+  expect(left.star.y).toBeGreaterThan(left.bar.y + left.bar.height)
+  await page.screenshot({ path: 'artifacts/smoke/31-quiet-visit-star.png' })
+
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const stage = (window as unknown as { __stage?: { readFame: () => FameDisplay | null } }).__stage
+        return stage?.readFame()?.fame ?? -1
+      }),
+    )
+    .toBe(1)
+  await expect.poll(async () => page.locator('#fame-float').count()).toBe(0)
+  await expect(page.locator('#fame-readout')).toHaveAttribute('aria-label', 'Fame 1')
+  await page.screenshot({ path: 'artifacts/smoke/32-quiet-visit-counted.png' })
+})
