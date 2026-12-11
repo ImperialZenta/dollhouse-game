@@ -1,9 +1,10 @@
 /**
- * Fame a happy visit pays, and how the bar counts it up.
+ * Fame a visit pays when she leaves, and how the bar counts it up.
  *
- * The amount per liked piece lives in src/data/fame.json (likedPieceFame).
- * A visit that used none pays nothing here. A quiet visit is DH-025.
+ * Liked pieces pay likedPieceFame each, from src/data/fame.json.
+ * A visit that used none pays quietVisitFame from that same file.
  * The count takes about one second, which is the feel DH-024 asks for.
+ * A quiet visit uses that same count and the same gold star (DH-025).
  */
 
 /** How long the fame number counts up, and how long the star flies. */
@@ -17,6 +18,7 @@ export interface ScreenPoint {
 /**
  * Fame earned when she leaves after using liked pieces.
  * Zero pieces, or a zero rate, pays nothing.
+ * A quiet visit is not paid here. leavingVisitFame adds that amount.
  */
 export function likedVisitFame(usedPieces: number, likedPieceFame: number): number {
   if (!Number.isInteger(usedPieces) || usedPieces <= 0) {
@@ -26,6 +28,21 @@ export function likedVisitFame(usedPieces: number, likedPieceFame: number): numb
     return 0
   }
   return usedPieces * likedPieceFame
+}
+
+/**
+ * Fame she leaves with.
+ * Liked pieces pay the happy-visit amount. A visit that used none pays quietVisitFame.
+ * A zero quiet rate pays nothing. A happy visit is unchanged.
+ */
+export function leavingVisitFame(usedPieces: number, likedPieceFame: number, quietVisitFame: number): number {
+  if (usedPieces === 0) {
+    if (!Number.isInteger(quietVisitFame) || quietVisitFame <= 0) {
+      return 0
+    }
+    return quietVisitFame
+  }
+  return likedVisitFame(usedPieces, likedPieceFame)
 }
 
 /**

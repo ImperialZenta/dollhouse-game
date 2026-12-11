@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import fameJson from '../data/fame.json'
 import { fameConfig } from './fame'
-import { COUNT_UP_MS, displayedFame, fameStarLabel, likedVisitFame, starSpot } from './reward'
+import { COUNT_UP_MS, displayedFame, fameStarLabel, leavingVisitFame, likedVisitFame, starSpot } from './reward'
 
 describe('happy visit fame', () => {
   it('pays liked pieces times the config amount', () => {
@@ -22,6 +22,23 @@ describe('happy visit fame', () => {
     expect(likedVisitFame(0, fameConfig.likedPieceFame)).toBe(0)
     expect(likedVisitFame(2, 0)).toBe(0)
     expect(likedVisitFame(-1, 5)).toBe(0)
+  })
+
+  it('pays the quiet-visit amount from the config when she liked nothing', () => {
+    expect(fameConfig.quietVisitFame).toBe(1)
+    expect(fameJson.quietVisitFame).toBe(1)
+    expect(leavingVisitFame(0, fameConfig.likedPieceFame, fameConfig.quietVisitFame)).toBe(1)
+    expect(fameStarLabel(1)).toBe('+1 \u2605')
+    expect(leavingVisitFame(0, 5, 3)).toBe(3)
+    expect(leavingVisitFame(0, 5, 0)).toBe(0)
+    expect(leavingVisitFame(-1, 5, 1)).toBe(0)
+  })
+
+  it('keeps the happy-visit payout when she used liked pieces', () => {
+    expect(leavingVisitFame(2, 5, 1)).toBe(10)
+    expect(leavingVisitFame(1, 5, 1)).toBe(5)
+    expect(leavingVisitFame(2, 7, 1)).toBe(14)
+    expect(leavingVisitFame(2, 0, 1)).toBe(0)
   })
 
   it('counts the number up over about one second', () => {
