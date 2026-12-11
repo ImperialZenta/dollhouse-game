@@ -90,9 +90,11 @@ Feature: DH-029 Pick up where I left off
 | **I want** | to wipe the game and start again |
 | **So that** | I can playtest from the beginning |
 
-**Parent:** F-06.01 · **Priority:** Should · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-028
+**Parent:** F-06.01 · **Priority:** Should · **State:** Done · **Estimate:** 2 · **Depends on:** DH-028
 
 **Estimate reason:** Low ambiguity, a menu plus a hold-to-confirm button, low novelty, small feel, the reset is checkable.
+
+**Note:** Moved to Testing on 11 December 2026 (America/Vancouver). A gear button on the side menu (at least 48 CSS px) opens a menu. Pressing and holding Start a new house for three seconds clears the one browser-storage save. Make your doll appears, fame is 0, and the house is empty, with the Reading Nook locked again. Lifting the finger before three seconds leaves the save as it was. The frozen estimate stays 2. Close-out 11 December 2026 (America/Vancouver): Done. Playtest result (pass) on the tablet: he was able to use the cogwheel gear on the menu, hold for three seconds on start a new house, and it erased the previous house that he had with stuff in it as expected, and cleaned it out and brought him a new house. His 5 minutes was that playtest. Reported by Andrew Rose in Grok Bot chat, Dec 11, 2026, 10:03 AM PT. Actual runs 1, rework 0, gap -1. Estimate 2 vs actual 1 returns 1 run. It is the seventeenth Done story in the Gray box prototype done milestone (17 of 20).
 
 ```gherkin
 Feature: DH-030 Start a new house

@@ -5,6 +5,7 @@ import {
   SAVE_STORAGE_KEY,
   SAVE_VERSION,
   canonicalSaveText,
+  clearSavedProgress,
   createProgressWriter,
   readSaveRecord,
   readStoredProgress,
@@ -199,6 +200,38 @@ describe('progress save', () => {
     }
     expect(readStoredProgress(reader, world)).toBeNull()
     expect(readStoredProgress(null, world)).toBeNull()
+  })
+
+  it('clears the one record, and the next house can be saved again', () => {
+    const records = new Map<string, string>()
+    const store = {
+      records,
+      setItem(key: string, value: string) {
+        records.set(key, value)
+      },
+      removeItem(key: string) {
+        records.delete(key)
+      },
+    }
+    const seen = signals()
+    const write = createProgressWriter(store, seen)
+    write(snapshot())
+    expect(clearSavedProgress(store)).toBe(true)
+    expect(records.has(SAVE_STORAGE_KEY)).toBe(false)
+    expect(seen.flashes).toBe(1)
+    write.forget()
+    write(snapshot())
+    expect(records.has(SAVE_STORAGE_KEY)).toBe(true)
+    expect(seen.flashes).toBe(2)
+    expect(seen.notes).toBe(0)
+
+    const blocked = {
+      removeItem() {
+        throw new DOMException('denied', 'SecurityError')
+      },
+    }
+    expect(clearSavedProgress(blocked)).toBe(false)
+    expect(clearSavedProgress(null)).toBe(false)
   })
 
   it('keeps playing when storage throws and shows the note once', () => {

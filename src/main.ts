@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import itemsJson from './data/items.json';
-import { closeDollMaker, installDollMaker } from './doll/maker';
+import { closeDollMaker, installDollMaker, openDollMaker } from './doll/maker';
 import { attachFameHold } from './fame/devHold';
 import { fameEditorRequested, TOP_UP_FAME } from './fame/editor';
 import { createFameEditor, type FameEditor } from './fame/editorView';
@@ -10,11 +10,13 @@ import { installFurnitureTray } from './furniture/trayView';
 import upgradesJson from './data/upgrades.json';
 import { fameConfig } from './fame/fame';
 import { createFameReadout, createSideMenu } from './hud/sideMenu';
+import { installNewHouse } from './house/newHouseView';
 import { installShop } from './house/shopView';
 import { StageScene } from './scenes/StageScene';
 import {
   browserSaveStore,
   canonicalSaveText,
+  clearSavedProgress,
   createProgressWriter,
   readStoredProgress,
   type SaveRecord,
@@ -117,11 +119,25 @@ const shop = installShop(upgradesJson, fameConfig.readingNookCost, houseMenu, {
 
 const saveStore = browserSaveStore();
 const savedProgress = readStoredProgress(saveStore, gameSaveWorld());
+const saveSignals = mountSaveSignals();
 const saveProgress = createProgressWriter(
   saveStore,
-  mountSaveSignals(),
+  saveSignals,
   savedProgress ? canonicalSaveText(savedProgress) : undefined,
 );
+
+installNewHouse(houseMenu, () => {
+  const scene = stageScene();
+  if (!scene) {
+    return;
+  }
+  scene.startFreshHouse();
+  if (!clearSavedProgress(saveStore)) {
+    saveSignals.showBlockedNote();
+  }
+  saveProgress.forget();
+  openDollMaker();
+});
 
 function bindHouse(scene: StageScene, look: DollLook, restored: SaveRecord | null): void {
   startSidewaysPlay();

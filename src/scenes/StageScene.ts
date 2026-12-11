@@ -828,6 +828,59 @@ export class StageScene extends Phaser.Scene {
     this.showHouse(record.doll.looks)
   }
 
+  /**
+   * Wipe the house on this tablet's screen.
+   * Furniture, fame, the bought room and the visitor go. The doll maker
+   * covers the page until Done, and this does not write a save.
+   */
+  startFreshHouse(): void {
+    this.stopGestures()
+    this.ownedRoomIds = []
+    this.wallet = createWallet()
+    this.fameCount = null
+    this.standing = []
+    this.nextStanding = 1
+    this.selectedId = null
+    this.carry = null
+    this.dollPlace = null
+    this.dollLook = null
+    this.heldRoomId = null
+    this.heldView = null
+    this.walkPlan = null
+    this.glide = null
+    this.sparkle = null
+    this.sparkleShown = false
+    this.visitClock = startVisits()
+    this.visitFollowsRealTime = true
+    this.visitOffsetMs = 0
+    this.houseShownAt = null
+    this.visitorActivity = null
+    this.visitorDoor = null
+    this.visitorBubble = null
+    this.placement = null
+    this.boundsX = null
+    this.boundsY = null
+    this.stairs = []
+    this.frontDoor = null
+    this.armedItemId = null
+    this.placeOnRelease = false
+    this.armWatcher?.(null)
+    this.children.removeAll(true)
+    this.playerDoll = null
+    this.visitorDoll = null
+    this.visitorName = null
+    this.doorbell = null
+    this.lockButton = null
+    this.tapHighlight = null
+    this.carryBlock = null
+    this.carryShadow = null
+    this.fameFloat.clear()
+    this.publishFame()
+    this.publishWallet()
+    this.publishOwned()
+    this.syncPutAway()
+  }
+
   /** The page calls this before the house is shown, so the first draw is saved. */
   watchProgress(listener: (snapshot: ProgressSnapshot) => void): void {
     this.onProgress = listener

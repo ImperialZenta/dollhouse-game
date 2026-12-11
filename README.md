@@ -80,7 +80,7 @@ npm run smoke
 
 ## What's next
 
-The current milestone is a complete grey-box prototype (see the backlog). A reload picks up the saved house on this tablet. Wiping that save to start a new house is not in the build yet.
+The current milestone is a complete grey-box prototype (see the backlog). A reload picks up the saved house on this tablet. The gear at the bottom of the left menu opens a panel; holding Start a new house for three seconds clears that save and opens Make your doll. Letting go early leaves the house as it was.
 
 Work planned for after that prototype - high-fidelity art, a deeper wardrobe, and later systems from the concept doc - waits until the grey-box loops feel right.
 
