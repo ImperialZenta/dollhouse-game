@@ -291,11 +291,11 @@ The doll can sit down and just play.
 | **I want** | my doll to sit on a chair, sofa or bed |
 | **So that** | I can act out a quiet moment in the house |
 
-**Parent:** F-03.03 · **Priority:** Should · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-008, DH-014
+**Parent:** F-03.03 · **Priority:** Should · **State:** Done · **Estimate:** 3 · **Depends on:** DH-008, DH-014
 
 Andrew asked to build this on 11 December 2026 (America/Vancouver), so the deferral after Gray box prototype done is lifted for this story only. DH-017, DH-018, DH-025, DH-038, DH-039, DH-040 and DH-042 stay deferred. The frozen estimate stays 3.
 
-**Note:** Moved to Testing on 11 December 2026 (America/Vancouver). Tap a chair, sofa or bed, then Sit. She walks to it and sits, facing the front of the room. Tap a floor spot and she stands and walks there. Put that piece away while she sits and she stands on the floor beside where it was. Sit is not shown on other pieces. The save record still stores her room, along and facing, and does not add a sitting field, so a reload stands her on the floor at that spot. Recorded by bc-9fd7400e-e279-5c06-a44a-4c0a438de6a0 (https://cursor.com/agents/bc-9fd7400e-e279-5c06-a44a-4c0a438de6a0).
+**Note:** Moved to Testing on 11 December 2026 (America/Vancouver). Tap a chair, sofa or bed, then Sit. She walks to it and sits, facing the front of the room. Tap a floor spot and she stands and walks there. Put that piece away while she sits and she stands on the floor beside where it was. Sit is not shown on other pieces. The save record still stores her room, along and facing, and does not add a sitting field, so a reload stands her on the floor at that spot. Recorded by bc-9fd7400e-e279-5c06-a44a-4c0a438de6a0 (https://cursor.com/agents/bc-9fd7400e-e279-5c06-a44a-4c0a438de6a0). Close-out 11 December 2026 (America/Vancouver): Done. Playtest result (pass) on the tablet: the character is sitting on the furniture that allows the character to sit on the furniture, as expected. Also, putting away furniture underneath the doll when the doll is sitting on it just makes the doll stand up again, as expected. His 10 minutes was that playtest. Reported by Andrew Rose in Grok Bot chat, Dec 11, 2026, 2:01 PM PT. Actual runs 1, rework 0, gap -2. Estimate 3 vs actual 1 returns 2 runs. It is a baseline story outside the Gray box prototype done milestone, which stays 19 of 20.
 
 **Estimate reason:** Medium ambiguity (what counts as sittable), doll plus furniture plus state, low novelty, medium feel, hard to check automatically.
 
