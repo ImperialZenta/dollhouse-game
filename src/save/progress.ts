@@ -24,6 +24,10 @@ export interface SaveStore {
   setItem(key: string, value: string): void
 }
 
+export interface SaveClear {
+  removeItem(key: string): void
+}
+
 export interface SaveReader {
   getItem(key: string): string | null
 }
@@ -78,15 +82,32 @@ export interface ProgressSnapshot {
   upgrade: readonly string[]
 }
 
-export function browserSaveStore(): (SaveStore & SaveReader) | null {
+export function browserSaveStore(): (SaveStore & SaveReader & SaveClear) | null {
   try {
     const storage = window.localStorage
-    if (typeof storage?.setItem !== 'function' || typeof storage?.getItem !== 'function') {
+    if (
+      typeof storage?.setItem !== 'function' ||
+      typeof storage?.getItem !== 'function' ||
+      typeof storage?.removeItem !== 'function'
+    ) {
       return null
     }
     return storage
   } catch {
     return null
+  }
+}
+
+/** Remove the one tablet record. A missing store, or a throw, leaves it uncleared. */
+export function clearSavedProgress(store: SaveClear | null): boolean {
+  if (!store) {
+    return false
+  }
+  try {
+    store.removeItem(SAVE_STORAGE_KEY)
+    return true
+  } catch {
+    return false
   }
 }
 
@@ -126,16 +147,21 @@ export function toSaveRecord(snapshot: ProgressSnapshot): SaveRecord {
 /**
  * Writes the record when it changed. A blocked store shows the note once
  * and lets play continue. An unchanged house does not write again.
- */
-/**
  * `already` is the text already stored, so opening that house does not
  * count as a new change and does not flash the check.
+ * `forget` drops that memory after DH-030 clears the tablet.
  */
+export interface ProgressWriter {
+  (snapshot: ProgressSnapshot): void
+  /** Forget the last write so the next house is stored again after a wipe. */
+  forget(): void
+}
+
 export function createProgressWriter(
   store: SaveStore | null,
   signals: SaveSignals,
   already?: string,
-): (snapshot: ProgressSnapshot) => void {
+): ProgressWriter {
   let last = already ?? ''
   let noted = false
   const block = (): void => {
@@ -146,7 +172,7 @@ export function createProgressWriter(
     signals.showBlockedNote()
   }
 
-  return (snapshot) => {
+  const write: ProgressWriter = (snapshot) => {
     const text = JSON.stringify(toSaveRecord(snapshot))
     if (text === last) {
       return
@@ -164,6 +190,10 @@ export function createProgressWriter(
     last = text
     signals.flash()
   }
+  write.forget = () => {
+    last = ''
+  }
+  return write
 }
 
 /** The text DH-028 would write for this record. Used so a reload is not a new save. */

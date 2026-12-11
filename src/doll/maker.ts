@@ -32,7 +32,10 @@ const TILE_CSS_PX = 96
  * The open piece shows one dye row per named area. Dye choices stay on that piece.
  * Done writes the choice into the tablet save (DH-028).
  * DH-029 hides this screen when that save is already on the tablet. Done is the tap that enters a new house.
+ * DH-030 shows it again, with the starting choices, after the save is wiped.
  */
+let reopenDollMaker: (() => void) | null = null
+
 /** Hide Make your doll. DH-029 calls this when a save is opened. */
 export function closeDollMaker(): void {
   const root = document.querySelector<HTMLElement>('#doll-maker')
@@ -40,6 +43,11 @@ export function closeDollMaker(): void {
     root.hidden = true
   }
   document.documentElement.classList.remove('making-doll')
+}
+
+/** Show Make your doll from the start. DH-030 calls this after the house is wiped. */
+export function openDollMaker(): void {
+  reopenDollMaker?.()
 }
 
 export function installDollMaker(onDone: (look: DollLook) => void): void {
@@ -57,6 +65,7 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
   const catalog = parseLooks(looksJson)
   let choices = startingChoices(catalog, dollJson.colours)
   let openSlot: ClothingSlot = 'dress'
+  let finished = false
   const skinButtons: HTMLButtonElement[] = []
   const slotButtons = new Map<ClothingSlot, HTMLButtonElement>()
   const tiles: HTMLButtonElement[] = []
@@ -185,10 +194,17 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
     }
   }
 
+  const resetChoices = (): void => {
+    choices = startingChoices(catalog, dollJson.colours)
+    openSlot = 'dress'
+    finished = false
+    renderGrid(openSlot)
+    show()
+  }
+
   renderGrid(openSlot)
   show()
 
-  let finished = false
   done.addEventListener('click', () => {
     if (finished) {
       return
@@ -198,6 +214,12 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
     root.hidden = true
     document.documentElement.classList.remove('making-doll')
   })
+
+  reopenDollMaker = () => {
+    resetChoices()
+    root.hidden = false
+    document.documentElement.classList.add('making-doll')
+  }
 }
 
 function areaColours(choices: LookChoices, piece: WardrobePiece): readonly string[] {
