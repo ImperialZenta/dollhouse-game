@@ -190,7 +190,7 @@ Feature: DH-032 Private by design
 
 **Parent:** F-06.02 · **Priority:** Must · **State:** Done · **Estimate:** 1 · **Depends on:** DH-031, DH-032
 
-**Note:** DH-031 stays Deferred: waiting for more UI ideas from playtesting, and its State stays Ready. This story was built on its own while that deferral stands. DH-032 is Done.
+**Note:** Blocked while DH-031 is deferred. DH-031 is Deferred: waiting for more UI ideas from playtesting, so Rebuild from a clean install stays blocked until that deferral is lifted. DH-032 is Done.
 
 **Estimate reason:** Low ambiguity, documentation checked by following it, no novelty, no feel, scriptable.
 

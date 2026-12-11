@@ -285,7 +285,7 @@ Save progress and make the alpha safe and simple to hand to a child.
 | DH-032 | Private by design | F-06.02 | Must | Done | 1 | DH-001 |
 | DH-033 | Rebuild from a clean install | F-06.02 | Must | Done | 1 | DH-031, DH-032 |
 
-DH-031 keeps State Ready. Deferred: waiting for more UI ideas from playtesting. It waits until Andrew has more UI ideas from playtesting. This is not the gray-box art deferral (Deferred: after Gray box prototype done). The frozen estimate stays 2. DH-033 depends on DH-031, so Rebuild from a clean install stays blocked while this is deferred. The Gray box prototype done milestone still lists DH-031, and that milestone cannot finish until this deferral is lifted. Decided by Andrew Rose on 11 December 2026 (America/Vancouver). Recorded by bc-6011ae36-d08c-548d-9d18-70a87090c825 (https://cursor.com/agents/bc-6011ae36-d08c-548d-9d18-70a87090c825). Andrew's review close-out set the DH-033 row to Done on its own. The DH-031 deferral note stays.
+DH-031 keeps State Ready. Deferred: waiting for more UI ideas from playtesting. It waits until Andrew has more UI ideas from playtesting. This is not the gray-box art deferral (Deferred: after Gray box prototype done). The frozen estimate stays 2. DH-033 depends on DH-031, so Rebuild from a clean install stays blocked while this is deferred. The Gray box prototype done milestone still lists DH-031, and that milestone cannot finish until this deferral is lifted. Decided by Andrew Rose on 11 December 2026 (America/Vancouver). Recorded by bc-6011ae36-d08c-548d-9d18-70a87090c825 (https://cursor.com/agents/bc-6011ae36-d08c-548d-9d18-70a87090c825).
 
 ## Later (names only, not in the alpha)
 
