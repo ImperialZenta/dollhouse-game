@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import type { DollSnapshot, DollStand } from './doll'
 import { figureLayout } from './figure'
 import { idlePose, usingPose } from './idle'
+import { SIT_FACING, SIT_HEIGHT_SCALE } from './sit'
 import { DOLL_LAYERS, layerMarks, layerParent, type DollLayerId, type LayerPoint } from './layers'
 import { copyLook, type DollLook } from './looks'
 import { paintLayer, type Pen } from './paint'
@@ -20,6 +21,8 @@ export interface DollPose {
   using?: boolean
   /** Looking left and right when nothing matches her tastes. */
   looking?: boolean
+  /** Seated on a piece, facing the open front of the room. */
+  sitting?: boolean
 }
 
 export interface PlayerDollView {
@@ -71,6 +74,7 @@ export function createPlayerDoll(
   container.add(head)
 
   const headRestY = layout.head.cy
+  const shoes = nodes.get('shoes') ?? null
   let sway = 0
   let walking = false
   let roomId = stand.roomId
@@ -80,11 +84,16 @@ export function createPlayerDoll(
   let facingNow: Facing = facing
   let using = false
   let looking = false
+  let sitting = false
 
   return {
     setPose(pose: DollPose): void {
+      sitting = pose.sitting === true
       container.setPosition(pose.feetX, pose.feetY)
-      container.setScale(pose.facing, 1)
+      const scaleY = sitting ? SIT_HEIGHT_SCALE : 1
+      container.setScale(sitting ? SIT_FACING : pose.facing, scaleY)
+      const drop = sitting ? Math.max(0, pose.floorY - pose.feetY) : 0
+      shoes?.setY(scaleY > 0 ? drop / scaleY : 0)
       walking = pose.walking
       using = pose.using === true
       looking = pose.looking === true
@@ -92,7 +101,7 @@ export function createPlayerDoll(
       floorY = pose.floorY
       height = pose.height
       roomHeight = pose.roomHeight
-      facingNow = pose.facing
+      facingNow = sitting ? SIT_FACING : pose.facing
     },
     setAlpha(alpha: number): void {
       container.setAlpha(alpha)
@@ -127,6 +136,7 @@ export function createPlayerDoll(
         sway,
         facing: facingNow,
         walking,
+        sitting,
         colours: { ...worn.colours },
         pieces: { ...worn.pieces },
         dyes: {

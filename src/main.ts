@@ -96,6 +96,9 @@ const putAway = installPutAway(
       stageScene()?.tintSelected(colour);
     },
   },
+  () => {
+    stageScene()?.sitSelected();
+  },
 );
 
 installFurnitureTray(itemsJson, houseMenu, {

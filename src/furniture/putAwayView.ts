@@ -6,6 +6,7 @@
  * passes the piece's screen box and its fill each frame. A missing box hides
  * them. Nothing is saved.
  */
+import { SIT_BUTTON_CSS_PX, SIT_LABEL } from '../doll/sit'
 import {
   PUT_AWAY_BUTTON_CSS_PX,
   PUT_AWAY_LABEL,
@@ -16,8 +17,11 @@ import {
 import { SWATCH_CSS_PX, type Tint } from './tint'
 
 export interface PutAwayView {
-  /** Show the ring and pop-up for this screen box, or hide both when null. */
-  sync(piece: AxisBox | null, pieceId: string | null, colour: string | null): void
+  /**
+   * Show the ring and pop-up for this screen box, or hide both when null.
+   * Sit is shown only when the piece is a chair, sofa or bed.
+   */
+  sync(piece: AxisBox | null, pieceId: string | null, colour: string | null, sittable: boolean): void
 }
 
 export interface TintHandlers {
@@ -25,7 +29,7 @@ export interface TintHandlers {
   onTint: (colour: string) => void
 }
 
-export function installPutAway(onPutAway: () => void, tinting: TintHandlers): PutAwayView {
+export function installPutAway(onPutAway: () => void, tinting: TintHandlers, onSit: () => void): PutAwayView {
   const ring = document.createElement('div')
   ring.id = 'furniture-ring'
   ring.hidden = true
@@ -59,13 +63,24 @@ export function installPutAway(onPutAway: () => void, tinting: TintHandlers): Pu
     swatches.append(swatch)
   }
 
+  const sit = document.createElement('button')
+  sit.type = 'button'
+  sit.id = 'furniture-sit'
+  sit.textContent = SIT_LABEL
+  sit.hidden = true
+  sit.style.minWidth = `${SIT_BUTTON_CSS_PX}px`
+  sit.style.minHeight = `${SIT_BUTTON_CSS_PX}px`
+  sit.addEventListener('click', () => {
+    onSit()
+  })
+
   const button = document.createElement('button')
   button.type = 'button'
   button.id = 'furniture-put-away'
   button.textContent = PUT_AWAY_LABEL
   button.style.minWidth = `${PUT_AWAY_BUTTON_CSS_PX}px`
   button.style.minHeight = `${PUT_AWAY_BUTTON_CSS_PX}px`
-  popup.append(swatches, button)
+  popup.append(swatches, sit, button)
 
   document.body.append(ring, popup)
   button.addEventListener('click', () => {
@@ -73,10 +88,12 @@ export function installPutAway(onPutAway: () => void, tinting: TintHandlers): Pu
   })
 
   return {
-    sync(piece, pieceId, colour) {
+    sync(piece, pieceId, colour, sittable) {
+      sit.hidden = !sittable
       if (!piece || !(piece.width > 0) || !(piece.height > 0)) {
         ring.hidden = true
         popup.hidden = true
+        sit.hidden = true
         delete ring.dataset.piece
         delete popup.dataset.piece
         markSwatch(popup, null)
