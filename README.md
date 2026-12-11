@@ -45,31 +45,66 @@ The working agreement is in [`AGENTS.md`](AGENTS.md). Agents take one backlog st
 
 ## Getting started
 
-Use **Node 24** (`node -v` should report 24 or newer).
+Start from a fresh clone of this repository on a computer that has **Node 24** installed and nothing else. `node -v` should report v24 or newer (the project asks for Node 24 or newer in `package.json`). npm comes with that Node. Node 24, including npm, is the only install this path needs.
+
+Run every command below from the folder that contains this README. Leave each server running while you open it on a tablet. Stop a server with Ctrl+C in that terminal when you are finished with it.
 
 ```bash
 npm install
 npm run dev -- --host
 ```
 
-The dev server prints a **Network** address, such as `http://192.168.1.20:5173`, as well as localhost. On the Android tablet, join the same Wi-Fi, open that network address in Chrome, and hold the tablet sideways. Design your doll and tap **Done**. Dragging one finger slides the house. Pinch two fingers to zoom. The web page itself should not scroll, bounce, or zoom.
+`npm install` reads `package-lock.json` and installs the dependencies. The dev server stays on port **5173**. It prints a Local address and one or more Network addresses, for example:
 
-For a production-style check:
+```text
+Local:   http://localhost:5173/
+Network: http://192.168.1.20:5173/
+```
+
+On the tablet, open a **Network** address Vite printed. The Local address reaches the game only on the computer that is running the server. When Vite prints more than one Network address, use the address of the Wi-Fi network the tablet joined.
+
+Vite stays on port 5173. If that port is already in use, the dev server exits. Stop the program that is using 5173, then run `npm run dev -- --host` again.
+
+Dragging one finger slides the house. Pinch two fingers to zoom. The web page itself should not scroll, bounce, or zoom.
+
+### Android over Wi-Fi
+
+1. Join the tablet to the same Wi-Fi as the computer.
+2. In Chrome, open the Network address the dev server printed (port 5173).
+3. Hold the tablet sideways.
+4. Design your doll and tap **Done**. That tap can fill the screen and ask Chrome to lock landscape.
+
+If the tablet cannot open the page, allow Node through the computer's firewall for a private network, then try that same Network address again.
+
+### iPad Safari and the Home Screen
+
+1. Join the iPad to the same Wi-Fi as the computer.
+2. In Safari, open the same Network address (port 5173).
+3. Hold the iPad sideways. iPad Safari cannot lock orientation. If the iPad is upright, the game covers the house and asks you to turn it sideways.
+4. To try the Home Screen: in Safari, tap Share, tap Add to Home Screen, then tap Add. Open the Dollhouse icon on the Home Screen. The Safari toolbar is hidden. Orientation still does not lock, so keep the iPad sideways.
+
+### Build and preview
+
+For a production-style check, the preview uses port 4173, so the dev server can stay up on port 5173:
 
 ```bash
 npm run build
 npm run preview -- --host
 ```
 
-`npm run lint` is a strict TypeScript check. `npm run build` runs that check, then writes the static site to `dist/`.
+`npm run build` typechecks, then writes the static site to `dist/`. `npm run preview -- --host` serves that `dist/` folder on port **4173** and prints its own Local and Network addresses. On the tablet, open the preview **Network** address the same way: Android Chrome, then iPad Safari, then Add to Home Screen. If port 4173 is already in use, stop the program using it and run the preview command again.
 
-If the tablet shows an older house, pull the latest code, run `npm install` again, and restart the dev server. If port 5173 is already in use, the Vite config sets `strictPort`, so Vite will not switch ports on its own. Stop the process holding that port, or start on another one:
+`npm run lint` is the same TypeScript check the build runs first.
 
-```bash
-npm run dev -- --host --port 5174
-```
+If the tablet shows an older house, pull the latest code, run `npm install` again, and restart the dev server.
+
+### Start fresh
+
+The house is saved in the browser on that tablet. To start fresh, tap the gear at the bottom of the left menu, then press and hold **Start a new house** for three seconds. Make your doll appears, the house is empty, and fame is 0. Lift your finger before three seconds and the saved house stays.
 
 ### Tests
+
+These checks are for someone changing the game. A playtester opening the game on a tablet can skip them.
 
 ```bash
 npm test
@@ -80,10 +115,27 @@ npm run smoke
 
 ## What's next
 
-The current milestone is a complete grey-box prototype (see the backlog). A reload picks up the saved house on this tablet. The gear at the bottom of the left menu opens a panel; holding Start a new house for three seconds clears that save and opens Make your doll. Letting go early leaves the house as it was.
+The current milestone is a complete grey-box prototype (see the backlog). A reload picks up the saved house on this tablet. To clear that save, follow Start fresh above.
 
 Work planned for after that prototype - high-fidelity art, a deeper wardrobe, and later systems from the concept doc - waits until the grey-box loops feel right.
 
 ## Follow along
 
 I'm posting about the build at [@ATAMOPodcast](https://x.com/ATAMOPodcast).
+
+## Out of scope checklist
+
+Confirm none of these, from [docs/02-alpha-scope.md](docs/02-alpha-scope.md), have landed in the build:
+
+- [ ] Real illustration, animation polish, music, and sound design
+- [ ] A deep crafting and repair loop (dirty or broken furniture, brush, glue, scissors, raw materials, buying a whole secondhand house)
+- [ ] Outfit synergy, a growing wardrobe shop, and paper-doll dressing beyond the simple starting clothes
+- [ ] A doll party of several player characters, the doll shelf, skills, and learning by shadowing
+- [ ] Adventures / a mission table, crystals, and rehoming
+- [ ] Narrative notes and found dolls who teach systems
+- [ ] Optional errands (such as making breakfast)
+- [ ] A market for selling crafted items, and a second currency
+- [ ] Monetization (the fame cap, the full-game unlock, packs, a parent gate, a shop UI)
+- [ ] Accounts, sign-in, online features, analytics, and anything that talks to a server
+- [ ] Steam, app-store packaging, and native iOS or Android wrappers
+
