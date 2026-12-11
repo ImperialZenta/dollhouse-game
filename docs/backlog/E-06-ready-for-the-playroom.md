@@ -188,11 +188,13 @@ Feature: DH-032 Private by design
 | **I want** | to rebuild the game from nothing using only the README |
 | **So that** | the alpha can be tried on any computer |
 
-**Parent:** F-06.02 · **Priority:** Must · **State:** Ready · **Estimate:** 1 · **Depends on:** DH-031, DH-032
+**Parent:** F-06.02 · **Priority:** Must · **State:** Testing · **Estimate:** 1 · **Depends on:** DH-031, DH-032
 
 **Note:** Blocked while DH-031 is deferred. DH-031 is Deferred: waiting for more UI ideas from playtesting, so Rebuild from a clean install stays blocked until that deferral is lifted. DH-032 is Done.
 
 **Estimate reason:** Low ambiguity, documentation checked by following it, no novelty, no feel, scriptable.
+
+**Note:** Moved to Testing on 11 December 2026 (America/Vancouver). The README is the only setup a fresh clone needs: Node 24, `npm install`, the dev server, `npm run build`, the preview, and the Network address on a tablet. It names Node 24, Android Chrome on the same Wi-Fi, iPad Safari and Add to Home Screen, and holding Start a new house to start fresh. It ends with the out-of-scope checklist from docs/02-alpha-scope.md. Andrew asked for this story while DH-031 is still Ready. The frozen estimate stays 1.
 
 ```gherkin
 Feature: DH-033 Rebuild from a clean install
