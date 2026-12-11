@@ -155,9 +155,11 @@ Feature: DH-031 Comfortable for small fingers
 | **I want** | the game to collect nothing about my child |
 | **So that** | I can trust it |
 
-**Parent:** F-06.02 · **Priority:** Must · **State:** Ready · **Estimate:** 1 · **Depends on:** DH-001
+**Parent:** F-06.02 · **Priority:** Must · **State:** Testing · **Estimate:** 1 · **Depends on:** DH-001
 
 **Estimate reason:** Low ambiguity, a check rather than new behaviour, no novelty, no feel, fully automatic.
+
+**Note:** Moved to Testing on 11 December 2026 (America/Vancouver). A check of the source and of the built game: the only network requests are for the game's own files, there is no account, sign-in, analytics, advertising or third-party script, and the only data stored in the browser is the save record. The frozen estimate stays 1.
 
 ```gherkin
 Feature: DH-032 Private by design
