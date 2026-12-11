@@ -306,13 +306,13 @@ Feature: DH-024 A happy visit earns fame
 | **I want** | a visit where nobody found anything to do to end warmly |
 | **So that** | I never feel I did something wrong |
 
-**Parent:** F-04.03 · **Priority:** Should · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-024
+**Parent:** F-04.03 · **Priority:** Should · **State:** In Progress · **Estimate:** 2 · **Depends on:** DH-024
 
-Deferred: after Gray box prototype done. Emotional polish, better with hi-fi visitor art. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+Andrew asked to build this on 11 December 2026 (America/Vancouver), so the deferral after Gray box prototype done is lifted for this story only. DH-017, DH-018, DH-038, DH-039, DH-040 and DH-042 stay deferred. DH-031 stays Deferred: waiting for more UI ideas from playtesting. The frozen estimate stays 2.
 
 **Estimate reason:** Low ambiguity, a small variation on DH-024, low novelty, low feel, checkable by unit test.
 
-**Note:** Quiet-visit fame comes from src/data/fame.json (default 1, set up in DH-019). See FD-03.
+**Note:** Moved to In Progress on 11 December 2026 (America/Vancouver). Quiet-visit fame comes from src/data/fame.json (default 1, set up in DH-019). See FD-03. Recorded by bc-df909670-5bf4-55ef-b761-25f8f1aa29a4 (https://cursor.com/agents/bc-df909670-5bf4-55ef-b761-25f8f1aa29a4).
 
 ```gherkin
 Feature: DH-025 A quiet visit is still a kind visit
