@@ -53,11 +53,11 @@ Feature: DH-028 Progress saves on this tablet
 | **I want** | to come back to my house just as I left it |
 | **So that** | I can keep playing tomorrow |
 
-**Parent:** F-06.01 · **Priority:** Must · **State:** Testing · **Estimate:** 2 · **Depends on:** DH-028
+**Parent:** F-06.01 · **Priority:** Must · **State:** Done · **Estimate:** 2 · **Depends on:** DH-028
 
 **Estimate reason:** Low ambiguity, the reverse of DH-028, low novelty, no feel, unit-testable.
 
-**Note:** Moved to Testing on 10 December 2026 (America/Vancouver). A reload reads the one browser-storage record from DH-028. The house shows the same furniture in the same places and colours, the same fame, and the bought Reading Nook. The doll is in the same room wearing the same looks, and Make your doll is not shown. A damaged record starts fresh without crashing. A visitor who was in the house is not restored, and the arrival countdown starts again. The frozen estimate stays 2.
+**Note:** Moved to Testing on 10 December 2026 (America/Vancouver). A reload reads the one browser-storage record from DH-028. The house shows the same furniture in the same places and colours, the same fame, and the bought Reading Nook. The doll is in the same room wearing the same looks, and Make your doll is not shown. A damaged record starts fresh without crashing. A visitor who was in the house is not restored, and the arrival countdown starts again. The frozen estimate stays 2. Close-out 11 December 2026 (America/Vancouver): Done. Playtest result (pass) on the tablet: he was able to close the browser after setting up the doll, placing furniture, buying the new room then closing the browser. Opening the browser again picks up where he left off. His 10 minutes was that playtest. Reported by Andrew Rose in Grok Bot chat, Dec 11, 2026, 9:13 AM PT. Actual runs 1, rework 0, gap -1. Estimate 2 vs actual 1 returns 1 run. It is the sixteenth Done story in the Gray box prototype done milestone (16 of 20).
 
 ```gherkin
 Feature: DH-029 Pick up where I left off
