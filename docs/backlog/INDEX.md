@@ -2,7 +2,7 @@
 
 The registry agents traverse to find epics, features and stories. One row per item. Any status change updates the story in its epic file and this table in the same PR.
 
-Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, that is not blocked by a pending Foundational decision (FD-05 does not block), and that is not marked Deferred: after Gray box prototype done while that milestone is still open. A deferred story keeps its Draft or Ready state and is not taken until the milestone is reached.
+Limits: In Progress 1 · Testing 2. Pull rule: take the first Ready story in table order whose Depends on stories are all Done, that is not blocked by a pending Foundational decision (FD-05 does not block), that is not marked Deferred: after Gray box prototype done while that milestone is still open, and that is not marked Deferred: waiting for more UI ideas from playtesting (DH-031) until that deferral is lifted. A story marked Deferred: after Gray box prototype done keeps its Draft or Ready state and is not taken until the milestone is reached. DH-031 keeps State Ready and is not taken while it is marked Deferred: waiting for more UI ideas from playtesting. That deferral is separate from the gray-box art deferral. The Gray box prototype done milestone still lists DH-031, and that milestone cannot finish until the DH-031 deferral is lifted. DH-033 depends on DH-031, so Rebuild from a clean install stays blocked while DH-031 is deferred.
 
 Draft: 8 · Ready: 4 · In Progress: 0 · Testing: 0 · Done: 33 · Estimated runs: 96
 
@@ -18,7 +18,7 @@ Combined (baseline plus added stories): 96 runs estimated, 37 actual, $201.50 li
 
 Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
-The milestone is reached when all 20 stories below are Done. Progress: 18 of 20 Done. DH-011 is the first, DH-019 is the second, DH-012 is the third, DH-013 is the fourth, DH-014 is the fifth, DH-015 is the sixth, DH-020 is the seventh, DH-021 is the eighth, DH-022 is the ninth, DH-023 is the tenth, DH-024 is the eleventh, DH-041 is the twelfth, DH-026 is the thirteenth, DH-027 is the fourteenth, DH-028 is the fifteenth, DH-029 is the sixteenth, DH-030 is the seventeenth and DH-032 is the eighteenth. DH-043 is Done and is not one of these 20. Placement is tap to place, not drag from the tray. DH-013 drags a placed piece to move it. DH-014 puts a piece away with a tap and a Put away button. DH-017's drag line assumes pieces move by drag. Those estimates were not changed. All high-fidelity art and look-and-feel work waits until after this milestone, then gets planned as its own phase.
+The milestone is reached when all 20 stories below are Done. It cannot finish while DH-031 is deferred. Progress: 18 of 20 Done. DH-011 is the first, DH-019 is the second, DH-012 is the third, DH-013 is the fourth, DH-014 is the fifth, DH-015 is the sixth, DH-020 is the seventh, DH-021 is the eighth, DH-022 is the ninth, DH-023 is the tenth, DH-024 is the eleventh, DH-041 is the twelfth, DH-026 is the thirteenth, DH-027 is the fourteenth, DH-028 is the fifteenth, DH-029 is the sixteenth, DH-030 is the seventeenth and DH-032 is the eighteenth. DH-043 is Done and is not one of these 20. Placement is tap to place, not drag from the tray. DH-013 drags a placed piece to move it. DH-014 puts a piece away with a tap and a Put away button. DH-017's drag line assumes pieces move by drag. Those estimates were not changed. All high-fidelity art and look-and-feel work waits until after this milestone, then gets planned as its own phase.
 
 In scope (20 stories, 50 estimated runs):
 
@@ -47,7 +47,9 @@ In scope (20 stories, 50 estimated runs):
 
 The 50 estimated runs are 49 already inside the locked 96-run baseline, plus DH-041's 1 run funded from banked runs. DH-012 (3) and DH-020 (3) were already inside that 96 while they were Draft. Moving them to Ready does not add runs and does not change the locked 96.
 
-Deferred until after this milestone. Each story keeps its current state. The deferral note on every one is: Deferred: after Gray box prototype done.
+DH-031 stays in the 20 stories above. It is separately deferred: waiting for more UI ideas from playtesting. It waits until Andrew has more UI ideas from playtesting. State stays Ready. The frozen estimate stays 2. This is not the gray-box art deferral in the list below. The milestone cannot finish until this deferral is lifted. DH-033 depends on DH-031, so Rebuild from a clean install stays blocked while DH-031 is deferred. Decided by Andrew Rose on 11 December 2026 (America/Vancouver). Recorded by bc-6011ae36-d08c-548d-9d18-70a87090c825 (https://cursor.com/agents/bc-6011ae36-d08c-548d-9d18-70a87090c825).
+
+Deferred until after this milestone. Each story keeps its current state. The deferral note on every one is: Deferred: after Gray box prototype done. DH-031 is not in this list.
 
 - DH-016 My doll sits on furniture (Ready). Sit poses are better redone with hi-fi doll art.
 - DH-025 A quiet visit is still a kind visit (Ready). Emotional polish, better with hi-fi visitor art.
@@ -275,9 +277,11 @@ Save progress and make the alpha safe and simple to hand to a child.
 | DH-029 | Pick up where I left off | F-06.01 | Must | Done | 2 | DH-028 |
 | DH-030 | Start a new house | F-06.01 | Should | Done | 2 | DH-028 |
 | **F-06.02** | **Playtest readiness** | E-06 | | | 4 | |
-| DH-031 | Comfortable for small fingers | F-06.02 | Should | Ready | 2 | DH-027, DH-030 |
+| DH-031 | Comfortable for small fingers. Deferred: waiting for more UI ideas from playtesting | F-06.02 | Should | Ready | 2 | DH-027, DH-030 |
 | DH-032 | Private by design | F-06.02 | Must | Done | 1 | DH-001 |
 | DH-033 | Rebuild from a clean install | F-06.02 | Must | Ready | 1 | DH-031, DH-032 |
+
+DH-031 keeps State Ready. Deferred: waiting for more UI ideas from playtesting. It waits until Andrew has more UI ideas from playtesting. This is not the gray-box art deferral (Deferred: after Gray box prototype done). The frozen estimate stays 2. DH-033 depends on DH-031, so Rebuild from a clean install stays blocked while this is deferred. The Gray box prototype done milestone still lists DH-031, and that milestone cannot finish until this deferral is lifted. Decided by Andrew Rose on 11 December 2026 (America/Vancouver). Recorded by bc-6011ae36-d08c-548d-9d18-70a87090c825 (https://cursor.com/agents/bc-6011ae36-d08c-548d-9d18-70a87090c825).
 
 ## Later (names only, not in the alpha)
 
