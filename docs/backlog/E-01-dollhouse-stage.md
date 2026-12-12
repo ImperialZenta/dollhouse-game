@@ -345,11 +345,11 @@ High-fidelity wall and background art for each room. This is house look-and-feel
 
 **Parent:** F-01.05 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-002
 
-Deferred: after Gray box prototype done. This is the other half of the DH-040 split: high-fidelity wall and background art only. Doll and clothing art stays on DH-040. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Unestimated and unfunded until Andrew decides. This is the other half of the DH-040 split: high-fidelity wall and background art only. Doll and clothing art stays on DH-040. The split was decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
 **Estimate reason:** Unestimated. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone.
 
-**Note:** Each room can have 3 or 4 styles. The Living room is the example. The child chooses one style for that room. Grey-box furniture stays on top of the new background. All high-fidelity art and look-and-feel work waits until after the Gray box prototype done milestone, then gets planned as its own phase.
+**Note:** Each room can have 3 or 4 styles. The Living room is the example. The child chooses one style for that room. Grey-box furniture stays on top of the new background. The Gray box prototype done milestone is complete. This story stays Draft and unfunded until Andrew decides.
 
 #### Open questions
 

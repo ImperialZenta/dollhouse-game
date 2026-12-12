@@ -27,14 +27,15 @@ Before starting a story:
 
 1. Open docs/backlog/INDEX.md. It is the registry of epics, features and stories.
 2. Check the limits: In Progress must be 0 and Testing must hold fewer than 2 stories. If not, stop and say which limit stopped you.
-3. Skip stories marked Deferred: after Gray box prototype done (DH-016, DH-017, DH-018, DH-038, DH-039, DH-040, DH-042) until that milestone is reached. Also skip DH-031 while INDEX.md marks it Deferred: waiting for more UI ideas from playtesting. That deferral is separate from the gray-box art deferral, and the Gray box prototype done milestone cannot finish until it is lifted. Then take the first Ready story in INDEX.md order whose Depends on stories are all Done, and that is not blocked by a pending Foundational decision in INDEX.md (FD-05 does not block). Pull order is otherwise unchanged. Testing is not Done. Take exactly one story.
+3. Take the first Ready story in INDEX.md order whose Depends on stories are all Done, and that is not blocked by a pending Foundational decision in INDEX.md (FD-05 does not block). The Gray box prototype done milestone is complete, so the post-milestone deferral gate is lifted. Stories that were waiting on that milestone stay Draft until Andrew funds them or moves them to Ready. Skip a story whose State is Cut (DH-031). Pull order is otherwise unchanged. Testing is not Done. Take exactly one story.
 4. Read the story, its open questions and its acceptance criteria in its epic file under docs/backlog/. If a minor open question has a stated default, use that default. Do not invent answers to foundational decisions or to questions without a default. Do not invent new features.
 
 ## State rules
 
-Draft, Ready, In Progress, Testing, Done.
+Draft, Ready, In Progress, Testing, Done, Cut.
 
 - Never build a Draft story.
+- Never build a Cut story. Andrew marks Cut. An agent does not move a story to Cut.
 - You may move Ready to In Progress when you start, and In Progress to Testing when the PR is open and your own checks pass.
 - Do not move a story to In Progress if it is touched by a pending Foundational decision in INDEX.md, except FD-05.
 - NEVER mark a story Done. Only Andrew does that, after playing it on the Android tablet.
