@@ -26,13 +26,14 @@ How work is written, ordered and tracked in this repo. Read before adding or cha
 | In Progress | One agent has claimed it | The agent, at the start |
 | Testing | PR open and the agent’s own checks pass; waiting for Andrew to playtest | The agent |
 | Done | Accepted after a playtest on the Android tablet | Andrew only |
+| Cut | Andrew decided not to build it. The frozen estimate stays. It is not taken | Andrew only |
 
 Sent back after testing: Testing returns to In Progress.
 
 ## WIP limits and the pull rule
 
 - In Progress: 1. Testing: 2. Testing is part of development, not a parking lot.
-- An agent takes the first Ready story in INDEX.md order, only when In Progress is empty, Testing has room, and every Depends on story is Done (Testing is not Done).
+- An agent takes the first Ready story in INDEX.md order, only when In Progress is empty, Testing has room, and every Depends on story is Done (Testing is not Done). A Cut story is not taken. The Gray box prototype done milestone is complete, so stories no longer wait on that gate. A Draft story stays Draft until Andrew moves it to Ready.
 - One story at a time for now. Parallel work comes later for independent stories that touch separate modules.
 
 ## Same-PR rule

@@ -308,7 +308,7 @@ Feature: DH-024 A happy visit earns fame
 
 **Parent:** F-04.03 · **Priority:** Should · **State:** Done · **Estimate:** 2 · **Depends on:** DH-024
 
-Andrew asked to build this on 11 December 2026 (America/Vancouver), so the deferral after Gray box prototype done is lifted for this story only. DH-017, DH-018, DH-038, DH-039, DH-040 and DH-042 stay deferred. DH-031 stays Deferred: waiting for more UI ideas from playtesting. The frozen estimate stays 2.
+Andrew asked to build this on 11 December 2026 (America/Vancouver), so the deferral after Gray box prototype done was lifted for this story only. At that moment DH-017, DH-018, DH-038, DH-039, DH-040 and DH-042 were still waiting on that gate, and DH-031 was still Deferred: waiting for more UI ideas from playtesting. The gate was lifted and DH-031 was Cut later the same day. Those stories stay Draft. DH-031 is Cut. The frozen estimate stays 2.
 
 **Estimate reason:** Low ambiguity, a small variation on DH-024, low novelty, low feel, checkable by unit test.
 

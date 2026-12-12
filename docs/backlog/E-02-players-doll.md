@@ -187,7 +187,7 @@ Feature: DH-010 Design my doll
 
 A kid-scaled wardrobe: separate slots, a collection grid, dyes, a saved look, and later real doll and clothing art. Room wall and background art is DH-042, not this feature.
 
-Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) was funded from banked runs and is complete (30 November 2026): 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) was approved and not funded. Value review result, decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT: not funded, all deferred. Deferred: after Gray box prototype done.
+Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) was funded from banked runs and is complete (30 November 2026): 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) was approved and not funded. Value review result, decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT: not funded. The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Tranche 2 stays Draft and unfunded until Andrew decides.
 
 ### DH-035 - Layered doll slots
 
@@ -340,7 +340,7 @@ Feature: DH-037 Dye channels per piece
 
 **Funding:** Tranche 2 - approved, not funded. Value review result: not funded.
 
-Deferred: after Gray box prototype done. Wait for hi-fi doll, clothing and house. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Tranche 2, not funded until Andrew decides. It waits for hi-fi doll, clothing and house. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
 **Estimate reason:** Low ambiguity if it only extends DH-028, but the payload grows and an upgrade from the DH-010 colour save is needed, low feel, the record is unit-testable.
 
@@ -394,7 +394,7 @@ Feature: DH-038 Save my look
 
 **Funding:** Tranche 2 - approved, not funded. Value review result: not funded.
 
-Deferred: after Gray box prototype done. Randomize is not a must-have. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Tranche 2, not funded until Andrew decides. Randomize is not a must-have. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
 **Estimate reason:** Medium ambiguity (how many tabs, and what randomize covers), new maker controls plus a save field, medium feel, hard to check automatically.
 
@@ -440,11 +440,11 @@ Feature: DH-039 Outfit tabs and randomize
 
 **Funding:** Tranche 2 - approved, not funded. Value review result: not funded.
 
-Deferred: after Gray box prototype done. Split decision: this half is doll and clothing art only. Room wall and background art is DH-042. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Tranche 2, not funded until Andrew decides. Split decision: this half is doll and clothing art only. Room wall and background art is DH-042. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
 
 **Estimate reason:** Medium ambiguity on the spec, mostly a folder convention and a drop-in proof, low code novelty once layers are frozen, feel comes later when art is reviewed, the pipeline is checkable with one swapped piece.
 
-**Note:** Do not commission a full wardrobe in this story. Art starts only after layers, walk and climb (already Done), dye channels and save are settled, so drawings are made once. This story writes the slot, layer and dye spec, a folder convention beside the data files, and swaps one piece as a proof. It covers doll and clothing art only. High-fidelity room backgrounds are DH-042. A wider art pass stays in Later (Art direction, animation, music and sound) and waits until after the Gray box prototype done milestone.
+**Note:** Do not commission a full wardrobe in this story. Art starts only after layers, walk and climb (already Done), dye channels and save are settled, so drawings are made once. This story writes the slot, layer and dye spec, a folder convention beside the data files, and swaps one piece as a proof. It covers doll and clothing art only. High-fidelity room backgrounds are DH-042. A wider art pass stays in Later (Art direction, animation, music and sound). The Gray box prototype done milestone is complete, and this story stays Draft and unfunded until Andrew decides.
 
 ```gherkin
 Feature: DH-040 Real doll and clothing art after layers are frozen
