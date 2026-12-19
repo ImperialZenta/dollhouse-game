@@ -13,25 +13,22 @@ describe('doll.json', () => {
     expect(doll.roomId).toBe('living-room')
     expect(doll.heightOfRoom).toBeCloseTo(1 / 3, 2)
 
-    for (const view of [
-      { width: 1280, height: 800 },
-      { width: 1920, height: 1080 },
-    ]) {
-      const placement = placeHouse(layoutHouse(rooms), view.width, view.height)
-      const living = placement.rooms.find((placed) => placed.room.id === 'living-room')
-      if (!living) {
-        throw new Error('missing living room')
-      }
-
-      const { stand } = placeDoll(placement, dollJson)
-      expect(stand.roomId).toBe('living-room')
-      expect(stand.feetY).toBeCloseTo(roomFloorLine(living.rect))
-      expect(stand.floorY).toBe(stand.feetY)
-      expect(stand.feetX).toBeGreaterThan(living.rect.x)
-      expect(stand.feetX).toBeLessThan(living.rect.x + living.rect.width)
-      expect(stand.height / stand.roomHeight).toBeCloseTo(1 / 3, 2)
-      expect(stand.roomHeight).toBe(living.rect.height)
+    const placement = placeHouse(layoutHouse(rooms))
+    const living = placement.rooms.find((placed) => placed.room.id === 'living-room')
+    if (!living) {
+      throw new Error('missing living room')
     }
+
+    const { stand } = placeDoll(placement, dollJson)
+    expect(stand.roomId).toBe('living-room')
+    expect(stand.feetY).toBeCloseTo(roomFloorLine(living.rect))
+    expect(stand.floorY).toBe(stand.feetY)
+    expect(stand.feetX).toBeGreaterThan(living.rect.x)
+    expect(stand.feetX).toBeLessThan(living.rect.x + living.rect.width)
+    expect(stand.height / stand.roomHeight).toBeCloseTo(1 / 3, 2)
+    expect(stand.roomHeight).toBe(living.rect.height)
+    expect(stand.height).toBe(49)
+    expect(stand.roomHeight).toBe(148)
   })
 
   it('uses the same floor line the room paints', () => {
@@ -48,7 +45,7 @@ describe('doll.json', () => {
   })
 
   it('names a missing room instead of standing nowhere', () => {
-    const placement = placeHouse(layoutHouse(rooms), 1280, 800)
+    const placement = placeHouse(layoutHouse(rooms))
     expect(() => placeDoll(placement, { ...dollJson, roomId: 'garden' })).toThrow(/garden/)
   })
 })

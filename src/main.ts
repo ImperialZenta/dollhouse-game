@@ -52,6 +52,8 @@ const game = new Phaser.Game({
   parent: 'game',
   backgroundColor: '#d9d3c7',
   banner: false,
+  pixelArt: true,
+  roundPixels: true,
   disableContextMenu: true,
   input: {
     activePointers: 2,

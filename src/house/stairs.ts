@@ -45,7 +45,7 @@ function placeStair(rooms: readonly PlacedPixelRoom[], connector: StairConnector
   const minX = Math.max(lower.rect.x, upper.rect.x)
   const maxX = Math.min(lower.rect.x + lower.rect.width, upper.rect.x + upper.rect.width)
   const span = maxX - minX
-  const width = Math.min(Math.max(stairWidthPx, 8), Math.max(8, span - 8))
+  const width = Math.round(Math.min(Math.max(stairWidthPx, 8), Math.max(8, span - 8)))
   let left = lower.rect.x + lower.rect.width * connector.along - width / 2
   left = Math.min(maxX - width, Math.max(minX, left))
 

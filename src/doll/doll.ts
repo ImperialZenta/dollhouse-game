@@ -90,7 +90,7 @@ export function standInRoom(room: PixelRect, doll: DollRecord): DollStand {
     feetX: room.x + room.width * doll.standAt,
     feetY: floorY,
     floorY,
-    height: room.height * doll.heightOfRoom,
+    height: Math.round(room.height * doll.heightOfRoom),
     roomHeight: room.height,
   }
 }

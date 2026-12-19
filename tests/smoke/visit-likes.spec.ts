@@ -335,6 +335,6 @@ test('she visits the nearer piece first, and follows a piece when it is moved', 
   expect(followed.phase).toBe('using')
   expect(followed.targetId).toBe(moved.id)
   expect(followed.roomId).toBe('living-room')
-  expect(Math.abs(followed.feetX - (moved.x + moved.width / 2))).toBeLessThan(moved.width + 80)
-  expect(Math.abs(followed.feetX - (alone.x + alone.width / 2))).toBeGreaterThan(40)
+  expect(Math.abs(followed.feetX - (moved.x + moved.width / 2))).toBeLessThan(moved.width + 40)
+  expect(Math.abs(followed.feetX - (alone.x + alone.width / 2))).toBeGreaterThan(18)
 })

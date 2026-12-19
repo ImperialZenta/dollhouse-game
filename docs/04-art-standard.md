@@ -27,18 +27,18 @@ Author every asset at 32 px per unit. Place it in the world at that size. The ca
 - Draw the doll on the master canvas below. Place that canvas at doll size.
 - Keep one pixel size across rooms, furniture, the doll, and wardrobe layers.
 
-Today `placeHouse` in `src/house/layout.ts` fits the grey-box house to the tablet view, so on-screen pixels-per-unit changes with the screen. Authored art still uses 32. When sprites land, Phaser scales that 32 px world uniformly. A sprite never gets its own extra scale to "fit" a room.
+`placeHouse` in `src/house/layout.ts` places the grey-box house at 32 px per unit. The Phaser camera fits that world to the tablet, zooms and pans. Authored art uses 32. A sprite never gets its own extra scale to "fit" a room.
 
-### Phaser rendering, when art stories wire sprites
+### Phaser rendering
 
-`src/main.ts` does not set these flags yet. The grey-box build does not need them. When DH-040, DH-042, or a later furniture-art story loads PNGs, set:
+`src/main.ts` sets:
 
 ```ts
 pixelArt: true,
 roundPixels: true,
 ```
 
-`pixelArt: true` turns on nearest-neighbor sampling. `roundPixels: true` keeps sprite edges on whole pixels while the camera scrolls and zooms. Load art at native size. Let the camera do the zoom.
+`pixelArt: true` turns on nearest-neighbor sampling. `roundPixels: true` keeps sprite edges on whole pixels while the camera scrolls and zooms. Load art at native size. Let the camera do the zoom. DH-046 turned these flags on as prep for later sprite stories.
 
 ### Rounding rule
 

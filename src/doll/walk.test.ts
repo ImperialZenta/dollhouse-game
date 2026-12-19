@@ -18,7 +18,7 @@ import { STAIR_WIDTH_OF_DOLL, stairwaysFor, type Stairway } from '../house/stair
 import { ROOM_CROSSING_MS, floorSpotAt, sampleWalk, walkPath, walkSpeed, type WalkPoint } from './walk'
 
 const house = parseHouse(roomsJson)
-const placement = placeHouse(layoutHouse(house.rooms), 1280, 800)
+const placement = placeHouse(layoutHouse(house.rooms))
 const doll = parseDoll(dollJson)
 
 function room(id: string): PlacedPixelRoom {
@@ -67,7 +67,7 @@ describe('floor taps', () => {
     const locked = floorSpotAt(placement.rooms, nook.rect.x + nook.rect.width / 2, roomFloorLine(nook.rect) - 20, 'upper')
     expect(locked).toBeNull()
 
-    const openRooms = placeHouse(layoutHouse(unlockOwnedRooms(house.rooms, ['reading-nook'])), 1280, 800).rooms
+    const openRooms = placeHouse(layoutHouse(unlockOwnedRooms(house.rooms, ['reading-nook']))).rooms
     const openNook = openRooms.find((placed) => placed.room.id === 'reading-nook')
     if (!openNook) {
       throw new Error('the Reading Nook is missing')
@@ -152,7 +152,7 @@ describe('walking', () => {
   })
 
   it('walks upstairs into the Reading Nook once that room is open', () => {
-    const open = placeHouse(layoutHouse(unlockOwnedRooms(house.rooms, ['reading-nook'])), 1280, 800)
+    const open = placeHouse(layoutHouse(unlockOwnedRooms(house.rooms, ['reading-nook'])))
     const nook = open.rooms.find((placed) => placed.room.id === 'reading-nook')
     const livingRoom = open.rooms.find((placed) => placed.room.id === 'living-room')
     if (!nook || !livingRoom) {

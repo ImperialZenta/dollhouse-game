@@ -1,6 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import roomsJson from '../data/rooms.json'
-import { colourToNumber, doorwaysFor, layoutHouse, parseHouse, parseRooms, placeHouse, unlockOwnedRooms, type RoomRecord } from './layout'
+import {
+  artPixels,
+  colourToNumber,
+  doorwaysFor,
+  doorwayAboveFloor,
+  furniturePixelSize,
+  layoutHouse,
+  parseHouse,
+  parseRooms,
+  placeHouse,
+  roomBackDepth,
+  roomFloorDepth,
+  roomPixelHeight,
+  roomSideWidth,
+  unlockOwnedRooms,
+  type RoomRecord,
+} from './layout'
+import { houseFitZoom } from './zoom'
 
 const rooms = parseHouse(roomsJson).rooms
 
@@ -47,13 +64,36 @@ describe('rooms.json layout', () => {
     expect(kitchen?.room.colour).toBe('#112233')
   })
 
-  it('places a house wider than the screen so there is somewhere to scroll', () => {
+  it('places the house at 32 pixels per unit, with art-standard room canvases', () => {
+    const placedHouse = placeHouse(layoutHouse(rooms))
+    const living = placedHouse.rooms.find((entry) => entry.room.id === 'living-room')
+    const kitchen = placedHouse.rooms.find((entry) => entry.room.id === 'kitchen')
+    const chair = furniturePixelSize(1, 1.3)
+
+    expect(placedHouse.rooms).toHaveLength(4)
+    expect(living?.rect.width).toBe(320)
+    expect(living?.rect.height).toBe(148)
+    expect(kitchen?.rect.width).toBe(208)
+    expect(kitchen?.rect.height).toBe(148)
+    expect(chair).toEqual({ width: 32, height: 42 })
+    expect(artPixels(10)).toBe(320)
+    expect(roomPixelHeight(4.6)).toBe(148)
+    expect(roomFloorDepth(148)).toBe(15)
+    expect(roomBackDepth(148)).toBe(21)
+    expect(roomSideWidth(320)).toBe(19)
+    expect(roomSideWidth(208)).toBe(12)
+    expect(doorwayAboveFloor(148)).toBe(62)
+  })
+
+  it('lets the camera fit the house so part of it still runs off a landscape tablet', () => {
     const viewWidth = 1280
     const viewHeight = 800
-    const placedHouse = placeHouse(layoutHouse(rooms), viewWidth, viewHeight)
+    const placedHouse = placeHouse(layoutHouse(rooms))
+    const zoom = houseFitZoom(viewWidth, viewHeight, placedHouse.house.width, placedHouse.house.height)
 
-    expect(placedHouse.house.width).toBeGreaterThan(viewWidth)
-    expect(placedHouse.rooms).toHaveLength(4)
+    expect(placedHouse.house.width).toBeLessThan(viewWidth)
+    expect(placedHouse.house.width * zoom).toBeGreaterThan(viewWidth)
+    expect(placedHouse.house.height * zoom).toBeGreaterThan(viewHeight * 0.9)
   })
 
   it('rejects a room list that is not the rooms.json shape', () => {
@@ -62,13 +102,13 @@ describe('rooms.json layout', () => {
   })
 
   it('opens the Reading Nook doorway only after it is bought', () => {
-    const locked = placeHouse(layoutHouse(rooms), 1280, 800)
+    const locked = placeHouse(layoutHouse(rooms))
     const openRooms = unlockOwnedRooms(rooms, ['reading-nook'])
     expect(openRooms.find((room) => room.id === 'reading-nook')?.locked).toBe(false)
     expect(openRooms.find((room) => room.id === 'bedroom')?.locked).toBe(false)
     expect(rooms.find((room) => room.id === 'reading-nook')?.locked).toBe(true)
 
-    const open = placeHouse(layoutHouse(openRooms), 1280, 800)
+    const open = placeHouse(layoutHouse(openRooms))
     const before = doorwaysFor(locked.rooms).map((door) => `${door.leftId}-${door.rightId}`)
     const after = doorwaysFor(open.rooms).map((door) => `${door.leftId}-${door.rightId}`)
     expect(before).toEqual(['living-room-kitchen'])

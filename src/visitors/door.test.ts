@@ -8,7 +8,7 @@ import { STAIR_WIDTH_OF_DOLL, stairwaysFor } from '../house/stairs'
 import { frontDoorFor, standClearOfStairs } from './door'
 
 describe('front door', () => {
-  const placement = placeHouse(layoutHouse(parseHouse(roomsJson).rooms), 1280, 800)
+  const placement = placeHouse(layoutHouse(parseHouse(roomsJson).rooms))
   const door = frontDoorFor(placement.rooms)
   const living = placement.rooms.find((placed) => placed.room.id === 'living-room')
 
@@ -66,7 +66,7 @@ describe('front door', () => {
 
   it('steps the visitor past a stair column so her name is not on the stairs', () => {
     expect(standClearOfStairs(140, 800, null, 50, 70)).toBe(140)
-    expect(standClearOfStairs(140, 800, 180, 50, 80)).toBe(180 + 40 + 4)
-    expect(standClearOfStairs(140, 220, 180, 50, 80)).toBe(220 - 40 - 8)
+    expect(standClearOfStairs(140, 800, 180, 50, 80)).toBe(180 + 40 + 1)
+    expect(standClearOfStairs(140, 220, 180, 50, 80)).toBe(220 - 40 - 4)
   })
 })

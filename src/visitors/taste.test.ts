@@ -23,7 +23,7 @@ import { parseVisitors } from './visitors'
 
 function houseWorld(pieces: readonly VisitPiece[]): { world: VisitWorld; doorX: number } {
   const house = parseHouse(roomsJson)
-  const placement = placeHouse(layoutHouse(house.rooms), 1280, 800)
+  const placement = placeHouse(layoutHouse(house.rooms))
   const living = placement.rooms.find((placed) => placed.room.id === 'living-room')
   if (!living) {
     throw new Error('the living room is missing')
@@ -59,13 +59,13 @@ function houseWorld(pieces: readonly VisitPiece[]): { world: VisitWorld; doorX: 
     goodbyeMs: rules.speech.speechMs,
     fadeMs: rules.fadeMs,
     enterAtMs: rules.doorbellMs,
-    besideGap: 28,
+    besideGap: 13,
   }
   return { world, doorX: feetX }
 }
 
 function piece(id: string, roomId: string, left: number, tags: string[]): VisitPiece {
-  return { id, roomId, left, width: 70, tags }
+  return { id, roomId, left, width: 32, tags }
 }
 
 function at(activity: VisitActivity, elapsed: number, world: VisitWorld): VisitActivity {
@@ -82,7 +82,7 @@ describe('a visitor goes to the things she likes', () => {
   it('walks into the Reading Nook when a liked piece is there', () => {
     const house = parseHouse(roomsJson)
     const openRooms = unlockOwnedRooms(house.rooms, ['reading-nook'])
-    const placement = placeHouse(layoutHouse(openRooms), 1280, 800)
+    const placement = placeHouse(layoutHouse(openRooms))
     const built = houseWorld([])
     const nook = placement.rooms.find((placed) => placed.room.id === 'reading-nook')
     const living = placement.rooms.find((placed) => placed.room.id === 'living-room')
@@ -248,16 +248,16 @@ describe('a visitor goes to the things she likes', () => {
     expect(visit.targetId).toBe('far')
     const oldAim = visit.aimX
 
-    const moved = { ...far, left: far.left + 90 }
+    const moved = { ...far, left: far.left + 40 }
     world = { ...world, pieces: [moved] }
-    visit = at(visit, world.enterAtMs + 200, world)
+    visit = at(visit, world.enterAtMs + 80, world)
     expect(visit.targetId).toBe('far')
     expect(visit.phase).toBe('walking')
     expect(visit.aimX).not.toBe(oldAim)
     expect((visit.aimX ?? 0) > (oldAim ?? 0)).toBe(true)
 
     world = { ...world, pieces: [moved, near] }
-    visit = at(visit, world.enterAtMs + 400, world)
+    visit = at(visit, world.enterAtMs + 160, world)
     expect(visit.targetId).toBe('near')
     expect(visit.phase).toBe('walking')
   })

@@ -69,7 +69,34 @@ const SIDE_WALL = 3.21
 const ROOF = 0.85
 const BASE = 0.5
 
+/** Phaser world pixels for one world unit. Matches docs/04-art-standard.md. */
+export const PIXELS_PER_UNIT = 32
+
+/** Every shipped room is 4.6 units tall. The art canvas is 148 px, with a 1 px ceiling pad. */
+const ART_ROOM_HEIGHT_UNITS = 4.6
+const ART_ROOM_HEIGHT_PX = 148
+
 const LEVEL_ORDER: readonly RoomLevel[] = ['upper', 'lower']
+
+/**
+ * Nearest whole pixel at 32 PPU. A value of n.5 rounds up, matching the art standard.
+ */
+export function artPixels(units: number): number {
+  return Math.round(units * PIXELS_PER_UNIT)
+}
+
+/** Room canvas height at 32 PPU. Widths stay `artPixels`. */
+export function roomPixelHeight(units: number): number {
+  if (Math.abs(units - ART_ROOM_HEIGHT_UNITS) < 1e-9) {
+    return ART_ROOM_HEIGHT_PX
+  }
+  return artPixels(units)
+}
+
+/** Furniture canvas size at 32 PPU, nearest integer. */
+export function furniturePixelSize(widthUnits: number, heightUnits: number): { width: number; height: number } {
+  return { width: artPixels(widthUnits), height: artPixels(heightUnits) }
+}
 
 export function parseRooms(data: unknown): RoomRecord[] {
   if (!Array.isArray(data)) {
@@ -140,33 +167,63 @@ export function layoutHouse(rooms: readonly RoomRecord[]): HouseLayout {
 }
 
 /**
- * Fit both levels on the screen. The side walls stay wider than the view so
- * part of the house runs off the left and right edges.
+ * Place the house in Phaser world pixels at a fixed 32 px per unit.
+ * The camera fits that world to the tablet. Room canvases follow the art standard.
  */
-export function placeHouse(layout: HouseLayout, viewWidth: number, viewHeight: number): HousePlacement {
-  const safeWidth = Math.max(viewWidth, 1)
-  const safeHeight = Math.max(viewHeight, 1)
-  let pixelsPerUnit = (safeHeight * 0.96) / layout.bounds.height
-  if (layout.bounds.width * pixelsPerUnit < safeWidth * 1.1) {
-    const overflow = (safeWidth * 1.14) / layout.bounds.width
-    const maxHeight = (safeHeight * 1.08) / layout.bounds.height
-    pixelsPerUnit = Math.min(overflow, maxHeight)
+export function placeHouse(layout: HouseLayout): HousePlacement {
+  const rows = LEVEL_ORDER.map((level) => {
+    const onLevel = layout.rooms.filter((placed) => placed.room.level === level)
+    const height = onLevel.reduce((tallest, placed) => Math.max(tallest, roomPixelHeight(placed.room.size.height)), 0)
+    const width = onLevel.reduce(
+      (sum, placed, index) => sum + artPixels(placed.room.size.width) + (index > 0 ? artPixels(ROOM_GAP) : 0),
+      0,
+    )
+    return { rooms: onLevel, height, width }
+  }).filter((row) => row.rooms.length > 0)
+
+  const firstRow = rows[0]
+  if (!firstRow) {
+    throw new Error('rooms.json has no rooms to show')
   }
 
-  const houseWidth = layout.bounds.width * pixelsPerUnit
-  const houseHeight = layout.bounds.height * pixelsPerUnit
-  const originX = (safeWidth - houseWidth) / 2
-  const originY = (safeHeight - houseHeight) / 2
-  const toPixel = (rect: UnitRect): PixelRect => ({
-    x: originX + rect.x * pixelsPerUnit,
-    y: originY + rect.y * pixelsPerUnit,
-    width: rect.width * pixelsPerUnit,
-    height: rect.height * pixelsPerUnit,
-  })
+  const contentWidth = rows.reduce((widest, row) => Math.max(widest, row.width), 0)
+  const sideWall = artPixels(SIDE_WALL)
+  const roof = artPixels(ROOF)
+  const base = artPixels(BASE)
+  const roomGap = artPixels(ROOM_GAP)
+  const floorGap = artPixels(FLOOR_GAP)
+  const placed: PlacedPixelRoom[] = []
+  let y = roof
+
+  for (const row of rows) {
+    let x = sideWall + (contentWidth - row.width) / 2
+    for (const entry of row.rooms) {
+      const width = artPixels(entry.room.size.width)
+      const height = roomPixelHeight(entry.room.size.height)
+      placed.push({
+        room: entry.room,
+        rect: {
+          x,
+          y: y + (row.height - height),
+          width,
+          height,
+        },
+      })
+      x += width + roomGap
+    }
+    y += row.height + floorGap
+  }
+
+  y -= floorGap
 
   return {
-    house: toPixel(layout.bounds),
-    rooms: layout.rooms.map((placed) => ({ room: placed.room, rect: toPixel(placed.rect) })),
+    house: {
+      x: 0,
+      y: 0,
+      width: sideWall + contentWidth + sideWall,
+      height: y + base,
+    },
+    rooms: placed,
   }
 }
 
@@ -184,7 +241,7 @@ export function darken(colour: number, amount: number): number {
 
 /** The painted floor band inside a room. The doll stands on its top edge. */
 export function roomFloorDepth(roomHeight: number): number {
-  return Math.max(12, roomHeight * 0.1)
+  return Math.round(Math.max(12, roomHeight * 0.1))
 }
 
 export function roomFloorLine(rect: PixelRect): number {
@@ -193,12 +250,12 @@ export function roomFloorLine(rect: PixelRect): number {
 
 /** The darker band across the top of a room. Taps here are the ceiling. */
 export function roomBackDepth(roomHeight: number): number {
-  return Math.max(14, roomHeight * 0.14)
+  return Math.round(Math.max(14, roomHeight * 0.14))
 }
 
 /** The side wall thickness. Shared sides open below this into a doorway. */
 export function roomSideWidth(roomWidth: number): number {
-  return Math.max(12, Math.min(roomWidth * 0.06, 36))
+  return Math.round(Math.max(12, Math.min(roomWidth * 0.06, 36)))
 }
 
 /**
@@ -206,7 +263,7 @@ export function roomSideWidth(roomWidth: number): number {
  * The doll is about a third of the room, so the opening clears her head.
  */
 export function doorwayAboveFloor(roomHeight: number): number {
-  return Math.max(0, roomHeight) * 0.42
+  return Math.round(Math.max(0, roomHeight) * 0.42)
 }
 
 export interface Doorway {
