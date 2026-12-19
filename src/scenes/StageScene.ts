@@ -3334,8 +3334,8 @@ function paintPadlock(lock: Phaser.GameObjects.Graphics, x: number, y: number, s
   const shackle = size * 0.26
   const bodyTop = y + (closed ? size * 0.02 : size * 0.08)
   lock.fillStyle(0x3f3a34, 1)
-  lock.fillRoundedRect(x - bodyWidth / 2, bodyTop, bodyWidth, bodyHeight, Math.max(worldClamp(4), size * 0.1))
-  lock.lineStyle(Math.max(worldClamp(5), size * 0.12), 0x3f3a34, 1)
+  lock.fillRoundedRect(x - bodyWidth / 2, bodyTop, bodyWidth, bodyHeight, Math.max(4, size * 0.1))
+  lock.lineStyle(Math.max(5, size * 0.12), 0x3f3a34, 1)
   lock.beginPath()
   if (closed) {
     lock.moveTo(x - shackle, bodyTop)
@@ -3350,7 +3350,7 @@ function paintPadlock(lock: Phaser.GameObjects.Graphics, x: number, y: number, s
   }
   lock.strokePath()
   lock.fillStyle(0xf7f1e6, 1)
-  lock.fillCircle(x, bodyTop + bodyHeight * 0.52, Math.max(worldClamp(3), size * 0.07))
+  lock.fillCircle(x, bodyTop + bodyHeight * 0.52, Math.max(3, size * 0.07))
 }
 
 function fingerVelocity(samples: readonly FlickSample[], now: number, axis: 'x' | 'y'): number {
