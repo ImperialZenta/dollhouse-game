@@ -185,7 +185,7 @@ Feature: DH-010 Design my doll
 
 ## F-02.04 - Doll wardrobe
 
-A kid-scaled wardrobe: separate slots, a collection grid, dyes, a saved look, and later real doll and clothing art. Room wall and background art is DH-042, not this feature.
+A kid-scaled wardrobe: separate slots, a collection grid, dyes, a saved look, later real doll and clothing art, and a full-screen dress-up overlay. Room wall and background art is DH-042, not this feature.
 
 Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) was funded from banked runs and is complete (30 November 2026): 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) was approved and not funded. Value review result, decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT: not funded. The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Tranche 2 stays Draft and unfunded until Andrew decides.
 
@@ -428,44 +428,135 @@ Feature: DH-039 Outfit tabs and randomize
 
 ---
 
-### DH-040 - Real doll and clothing art after layers are frozen
+### DH-040 - Real doll and clothing art (512 px/unit)
 
 | | |
 |---|---|
 | **As a** | child |
-| **I want** | my doll to wear real drawings once they are ready |
+| **I want** | my doll and her clothes to look like real drawings |
 | **So that** | she looks like the character I imagined |
 
-**Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-035, DH-037, DH-038
+**Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** 5 · **Depends on:** DH-047, DH-035, DH-037
 
 **Funding:** Tranche 2 - approved, not funded. Value review result: not funded.
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Tranche 2, not funded until Andrew decides. Split decision: this half is doll and clothing art only. Room wall and background art is DH-042. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). The Nov 30 proof-of-one-piece scope is replaced: `docs/04-art-standard.md` already holds the complete brief. This story is doll and clothing art only. Room backgrounds stay on DH-042. The full-screen dress-up overlay is DH-052. DH-038 is not a dependency, so this story does not wait on Save my look. DH-047 switches the world to 256 px per unit, so this story depends on DH-047.
 
-**Estimate reason:** Medium ambiguity on the spec, mostly a folder convention and a drop-in proof, low code novelty once layers are frozen, feel comes later when art is reviewed, the pipeline is checkable with one swapped piece.
+**Estimate reason:** Medium ambiguity on standing and sitting alignment, many layers (15 starter pieces plus body and face, standing and sitting), a new 512 PPU illustrated pipeline, feel-heavy for dyes, flipping and sitting, file presence and fallback are checkable while look-clean needs the Android tablet.
 
-**Note:** Do not commission a full wardrobe in this story. Art starts only after layers, walk and climb (already Done), dye channels and save are settled, so drawings are made once. This story writes the slot, layer and dye spec, a folder convention beside the data files, and swaps one piece as a proof. It covers doll and clothing art only. High-fidelity room backgrounds are DH-042. A wider art pass stays in Later (Art direction, animation, music and sound). The Gray box prototype done milestone is complete, and this story stays Draft and unfunded until Andrew decides.
+**Note:** Full illustrated 512 px/unit starter doll and all 15 starter wardrobe pieces (3 hair, 3 top, 3 dress, 3 shoes, 3 accessory, plus body and face) on the shared `768 x 1024` master canvas under `public/assets/doll/`, including dedicated standing and sitting poses (`public/assets/doll/sit/`). Cloth dyeable areas are authored in neutral greyscale (`#d8d8d8` to `#f5f5f5`) so existing DH-037 single- and two-channel dyes (`bodice` and `hem`) multiply cleanly while preserving shading and outlines. Skin tones tint and apply cleanly to the body. Inside the 256 px/unit house, 512 px/unit layers scale smoothly to half size (`384 x 512` display) with linear filtering (`pixelArt: false`), keeping walking, flipping left and right, climbing stairs, and sitting aligned to the `140 px` (chair and sofa) and `151 px` (bed) seat lines. Graceful fallback to grey-box layers if any PNG is missing. Art authoring: Grok Bot generates and commits the doll and wardrobe PNGs. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
 
 ```gherkin
-Feature: DH-040 Real doll and clothing art after layers are frozen
+Feature: DH-040 Real doll and clothing art (512 px/unit)
 
-  Scenario: A spec for artists
-    Given the layered slots, dye channels and save format are done
-    When I open the art brief in the repo
-    Then it names each slot, layer order, size, anchor and dye area
-    And it says where to drop files so a piece can be added in data without code changes
+  Scenario: Starter doll and all 15 wardrobe pieces
+    Given DH-035 layered slots and DH-037 dye channels are done
+    And DH-047 has switched the world to 256 pixels per unit
+    When I look at my doll and open each wardrobe slot
+    Then I see illustrated body and face layers
+    And I see 3 hair, 3 top, 3 dress, 3 shoes and 3 accessory pieces
+    And every standing layer uses the shared 768 x 1024 canvas under public/assets/doll/
 
-  Scenario: One real piece drops in
-    Given a single drawn piece is added in the agreed folder and listed in data
-    When I open the doll maker and pick that piece
-    Then it appears on the preview and on the doll in the house
-    And its dye areas still recolour
-    And walking and climbing still keep the layers together
+  Scenario: Standing and sitting poses
+    Given my doll is wearing illustrated layers
+    When she stands in a room
+    Then she uses the standing drawings
+    When she sits on a chair, sofa or bed
+    Then she uses the dedicated sitting drawings from public/assets/doll/sit/
+    And she is not a squashed standing PNG
 
-  Scenario: Placeholders remain for the rest
-    Given only one real piece has been added
-    When I look at the other slots
-    Then they still use placeholder shapes and the game still runs
+  Scenario: Dye channels keep shading
+    Given a dyeable cloth piece is authored in greyscale from #d8d8d8 to #f5f5f5
+    When I pick a dye
+    Then a single-channel piece takes that dye
+    And a dress takes bodice and hem dyes
+    And shading and outlines still read
+    And a skin swatch tints the body cleanly
+
+  Scenario: Walk, flip and climb stay aligned
+    Given my doll is wearing illustrated layers in the house
+    When I tap a floor spot, she walks, she flips left or right, and she climbs the stairs
+    Then every layer stays on her body
+    And no layer lags, jumps or comes apart
+
+  Scenario: Half size in the house, sitting on the seat lines
+    Given the house uses 256 pixels per unit
+    When my doll stands in a room
+    Then the 512 px/unit layers display at half size, 384 x 512
+    And pixelArt is false so linear filtering keeps the downscale smooth
+    When she sits on a chair or sofa
+    Then she lands on the 140 px seat line
+    When she sits on a bed
+    Then she lands on the 151 px seat line
+
+  Scenario: Missing art falls back
+    Given a doll or wardrobe PNG is missing from public/assets/doll/
+    When I open the maker or look at the doll in the house
+    Then that missing layer still shows the existing grey-box shape
+    And the rest of the doll still draws
+
+  Scenario: Checks stay green
+    Given the illustrated doll and wardrobe are in the build
+    When I run npm test and npm run smoke
+    Then both commands pass
+```
+
+---
+
+### DH-052 - Full-screen paper-doll dress-up overlay
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | a big dress-up screen for my doll |
+| **So that** | I can see her outfit clearly while I change it |
+
+**Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-040, DH-038
+
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). This overlay uses the 512 px/unit paper-doll masters from DH-040 and the Change my doll button from DH-038.
+
+**Estimate reason:** Medium ambiguity on overlay layout, one new full-screen landscape UI on top of the existing maker, familiar wardrobe slots and dyes, feel-heavy on a tablet, touch size and close-back state are checkable while look-clean needs the Android tablet.
+
+**Note:** Full-screen landscape dress-up overlay, inspired by Guild Wars 2 and Final Fantasy XIV Hero and Glamour panels. The layered doll renders at native 512 px/unit (`768 x 1024`) on one side. Large slot tabs, collection tiles, the skin row and dye swatches sit on the other side, each at least 64 CSS px, so kids can see fine outfit detail clearly on a tablet. Opens from the Change my doll button (DH-038) or from initial doll creation, applies changes live, and closes back to the dollhouse with the house camera and placed furniture untouched. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+
+#### Open questions
+
+- [ ] What control closes the overlay? Default if unanswered: a Done button, at least 64 CSS px, returns to the house.
+
+```gherkin
+Feature: DH-052 Full-screen paper-doll dress-up overlay
+
+  Scenario: Opens at native 512 px/unit
+    Given DH-040 illustrated doll art is in the build
+    And DH-038 has added the Change my doll button
+    When I tap Change my doll, or I start initial doll creation
+    Then a full-screen landscape dress-up overlay opens
+    And the layered doll is drawn at native 512 px/unit on a 768 x 1024 canvas
+
+  Scenario: Live slot and dye preview
+    Given the dress-up overlay is open
+    When I tap a slot tab, a collection tile, a skin swatch or a dye swatch
+    Then the large doll updates at once
+    And I can see the outfit detail clearly
+
+  Scenario: Touch targets are large enough
+    Given the dress-up overlay is open
+    When I look at the slot tabs, collection tiles, skin row and dye swatches
+    Then each of those controls is at least 64 CSS px
+
+  Scenario: Close returns to the house
+    Given I opened the overlay from the house
+    And I changed a piece or a dye
+    When I tap Done (at least 64 CSS px)
+    Then I am back in the dollhouse
+    And my doll wears the new look
+    And the house camera is where I left it
+    And placed furniture is still in the same places
+
+  Scenario: Checks stay green
+    Given the dress-up overlay is in the build
+    When I run npm test and npm run smoke
+    Then both commands pass
 ```
 
 ---
