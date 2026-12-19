@@ -9,7 +9,8 @@ import { parseTints } from './furniture/tint';
 import { installFurnitureTray } from './furniture/trayView';
 import upgradesJson from './data/upgrades.json';
 import { fameConfig } from './fame/fame';
-import { createFameReadout, createSideMenu } from './hud/sideMenu';
+import { createRadialMenu } from './hud/radialMenu';
+import { createFameReadout } from './hud/sideMenu';
 import { installNewHouse } from './house/newHouseView';
 import { installShop } from './house/shopView';
 import { StageScene } from './scenes/StageScene';
@@ -68,8 +69,8 @@ const game = new Phaser.Game({
 });
 
 installSidewaysPlay(game);
-const houseMenu = createSideMenu();
-const fameReadout = createFameReadout(houseMenu);
+const houseMenu = createRadialMenu();
+const fameReadout = createFameReadout();
 const fameEditor: FameEditor | null = fameEditorRequested(window.location.search)
   ? createFameEditor(document.body, {
       setFame(amount) {

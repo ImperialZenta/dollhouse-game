@@ -49,7 +49,7 @@ export function fameEditorHeight(): number {
   return EDITOR_BORDER_CSS_PX + EDITOR_PAD_CSS_PX * 2 + FAME_EDITOR_BUTTON_CSS_PX
 }
 
-/** Top-right grey box, clear of the left menu and the lock in the bottom corner. */
+/** Top-right grey box, clear of the fame pill and the lock in the bottom corner. */
 export function fameEditorRect(viewWidth: number, viewHeight: number): PixelRect {
   const width = Math.min(FAME_EDITOR_WIDTH_CSS_PX, Math.max(0, viewWidth - FAME_EDITOR_MARGIN_CSS_PX))
   const height = Math.min(fameEditorHeight(), Math.max(0, viewHeight - FAME_EDITOR_MARGIN_CSS_PX))

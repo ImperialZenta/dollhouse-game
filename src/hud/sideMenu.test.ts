@@ -1,31 +1,26 @@
 import { describe, expect, it } from 'vitest'
 import { lockButtonRect } from '../house/roomLock'
-import {
-  FAME_READOUT_CSS_PX,
-  rectsOverlap,
-  SIDE_MENU_BUTTON_CSS_PX,
-  SIDE_MENU_WIDTH_CSS_PX,
-  sideMenuRect,
-} from './sideMenu'
+import { FAME_READOUT_CSS_PX, famePillRect, rectsOverlap } from './sideMenu'
+import { plusButtonRect } from './radialMenu'
 
-describe('side menu', () => {
-  it('is a slim left rail with finger-sized controls, clear of the lock', () => {
-    expect(SIDE_MENU_WIDTH_CSS_PX).toBeLessThanOrEqual(140)
+describe('fame pill', () => {
+  it('is a compact top-left pill, clear of the plus and the lock', () => {
     expect(FAME_READOUT_CSS_PX).toBeGreaterThanOrEqual(48)
-    expect(SIDE_MENU_BUTTON_CSS_PX).toBeGreaterThanOrEqual(64)
 
     for (const view of [
       { width: 1280, height: 800 },
       { width: 1024, height: 600 },
       { width: 800, height: 400 },
     ]) {
-      const menu = sideMenuRect(view.width, view.height, 2)
+      const fame = famePillRect(view.width, view.height)
+      const plus = plusButtonRect(view.width, view.height)
       const lock = lockButtonRect(view.width, view.height)
-      expect(menu.x).toBeLessThan(24)
-      expect(menu.y).toBeLessThan(24)
-      expect(menu.width).toBeLessThan(view.width / 4)
-      expect(menu.x + menu.width).toBeLessThan(view.width / 2)
-      expect(rectsOverlap(menu, lock)).toBe(false)
+      expect(fame.x).toBeLessThan(24)
+      expect(fame.y).toBeLessThan(24)
+      expect(fame.height).toBeGreaterThanOrEqual(48)
+      expect(fame.x + fame.width).toBeLessThan(view.width / 2)
+      expect(rectsOverlap(fame, plus)).toBe(false)
+      expect(rectsOverlap(fame, lock)).toBe(false)
     }
   })
 })

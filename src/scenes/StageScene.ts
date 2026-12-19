@@ -1768,7 +1768,7 @@ export class StageScene extends Phaser.Scene {
     return true
   }
 
-  /** The side menu calls this when a dev hold adds fame. The number shows at once. */
+  /** The fame pill calls this when a dev hold adds fame. The number shows at once. */
   grantFame(amount: number): void {
     this.wallet = addFame(this.wallet, amount)
     this.fameCount = null
@@ -1786,7 +1786,7 @@ export class StageScene extends Phaser.Scene {
     this.remember()
   }
 
-  /** Shows the wallet total in the side menu. During a count-up this is the rising number. */
+  /** Shows the wallet total in the fame pill. During a count-up this is the rising number. */
   setFameView(view: (fame: number) => void): void {
     this.fameView = view
     this.publishFame()
@@ -2088,7 +2088,7 @@ export class StageScene extends Phaser.Scene {
     }
     return (
       target.closest(
-        '#side-menu, #furniture-tray, #furniture-popup, #shop-panel, #turn-cover, #doll-maker, #tap-to-play',
+        '#radial-menu, #radial-scrim, #fame-readout, #furniture-tray, #furniture-popup, #shop-panel, #house-menu, #turn-cover, #doll-maker, #tap-to-play',
       ) !== null
     )
   }

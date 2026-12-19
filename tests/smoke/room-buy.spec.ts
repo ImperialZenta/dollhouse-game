@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { finishDollMaker } from './finishDollMaker'
 import { tap } from './touch'
 import { tapToPlay } from './tapToPlay'
+import { tapHouseAction } from './houseActions'
 
 const fameJson = JSON.parse(readFileSync(new URL('../../src/data/fame.json', import.meta.url), 'utf8')) as {
   readingNookCost: number
@@ -57,7 +58,7 @@ async function buyNook(page: Page): Promise<void> {
   const cost = fameJson.readingNookCost
   await page.locator('#fame-editor-amount').fill(String(cost))
   await page.getByRole('button', { name: 'Set', exact: true }).tap()
-  await page.getByRole('button', { name: 'Grow my house' }).tap()
+  await tapHouseAction(page, 'Grow my house')
   await page.getByRole('button', { name: 'Buy' }).tap()
   await expect.poll(async () => {
     const gliding = await page.evaluate(() => {
@@ -125,7 +126,7 @@ test('the doll, a visitor, and furniture can use the Reading Nook after it is bo
   const cdp = await page.context().newCDPSession(page)
   const furniture = page.getByRole('button', { name: 'Furniture' })
   const chairWorld = openFloor(nook, 0.28)
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await page.locator('.furniture-piece[data-item="chair"]').tap()
   await tap(page, cdp, await project(page, chairWorld.x, chairWorld.y))
   await expect.poll(async () => (await readPieces(page)).some((piece) => piece.itemId === 'chair' && piece.roomId === 'reading-nook')).toBe(true)
@@ -163,7 +164,7 @@ test('the doll, a visitor, and furniture can use the Reading Nook after it is bo
   expect(Math.abs(moved.x - before.x)).toBeGreaterThan(160)
 
   const shelfWorld = openFloor(nook, 0.34)
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await page.locator('.furniture-piece[data-item="bookshelf"]').tap()
   await tap(page, cdp, await project(page, shelfWorld.x, shelfWorld.y))
   await expect.poll(async () => (await readPieces(page)).some((piece) => piece.itemId === 'bookshelf' && piece.roomId === 'reading-nook')).toBe(true)

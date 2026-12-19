@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { finishDollMaker } from './finishDollMaker'
+import { openHouseActions, tapHouseAction } from './houseActions'
 
 const fameJson = JSON.parse(readFileSync(new URL('../../src/data/fame.json', import.meta.url), 'utf8')) as {
   readingNookCost: number
@@ -70,7 +71,8 @@ test('Grow my house shows the Reading Nook cost and how much fame is still neede
   await page.goto('/?debug=1&stageHook=1')
   await houseReady(page)
 
-  const grow = page.getByRole('button', { name: 'Grow my house' })
+  await openHouseActions(page)
+  const grow = page.locator('#grow-house-button')
   const panel = page.getByRole('region', { name: 'Grow my house' })
   await expect(panel).toBeHidden()
 
@@ -78,7 +80,7 @@ test('Grow my house shows the Reading Nook cost and how much fame is still neede
   expect(growBox.width).toBeGreaterThanOrEqual(64)
   expect(growBox.height).toBeGreaterThanOrEqual(64)
 
-  await grow.tap()
+  await tapHouseAction(page, 'Grow my house')
   await expect(grow).toHaveAttribute('aria-expanded', 'true')
   await expect(panel).toBeVisible()
 
@@ -119,7 +121,7 @@ test('Grow my house shows the Reading Nook cost and how much fame is still neede
   const clipped = await panel.evaluate((node) => node.scrollHeight - node.clientHeight)
   expect(clipped).toBeLessThanOrEqual(1)
   expect(panelBox.height).toBeLessThanOrEqual(280)
-  const menuBox = await boxOf(page.getByRole('navigation', { name: 'House menu' }))
+  const menuBox = await boxOf(page.locator('#radial-toggle'))
   const lock = { x: view.width - 16 - 72, y: view.height - 16 - 72, width: 72, height: 72 }
   expect(overlaps(panelBox, menuBox)).toBe(false)
   expect(overlaps(panelBox, lock)).toBe(false)
@@ -211,7 +213,7 @@ test('Grow my house shows the Reading Nook cost and how much fame is still neede
   expect(distance(after.camera, after.nook)).toBeLessThan(80)
   await page.screenshot({ path: 'artifacts/smoke/29-reading-nook.png' })
 
-  await grow.tap()
+  await tapHouseAction(page, 'Grow my house')
   await expect(panel).toBeVisible()
   await expect(card).toContainText('You have it')
   await expect(card).toHaveAttribute('data-owned', 'true')
@@ -237,7 +239,7 @@ test('Grow my house shows the Reading Nook cost and how much fame is still neede
   await expect(page.locator('#fame-readout')).toHaveAttribute('aria-label', 'Fame 0')
   expect(await readWallet(page)).toBe(0)
   expect(await nookLocked(page)).toBe(false)
-  await grow.tap()
+  await tapHouseAction(page, 'Grow my house')
   await expect(card).toContainText('You have it')
   await expect(card).toHaveAttribute('data-owned', 'true')
 })

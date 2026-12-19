@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { finishDollMaker } from './finishDollMaker'
 import { tap } from './touch'
 import { tapToPlay } from './tapToPlay'
+import { tapHouseAction } from './houseActions'
 
 interface FameDisplay {
   fame: number
@@ -84,7 +85,7 @@ async function project(page: Page, worldX: number, worldY: number): Promise<{ x:
 }
 
 async function placePiece(page: Page, itemId: string, room: RoomBox, across: number): Promise<void> {
-  await page.getByRole('button', { name: 'Furniture' }).tap()
+  await tapHouseAction(page, 'Furniture')
   await page.locator(`.furniture-piece[data-item="${itemId}"]`).tap()
   const side = Math.max(96, Math.min(room.width * 0.06, 288))
   const back = Math.max(112, room.height * 0.14)

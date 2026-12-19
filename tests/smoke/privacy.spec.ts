@@ -2,6 +2,7 @@ import { expect, test, type Page, type Request } from '@playwright/test'
 import { requestLeavesTheGame } from '../../src/privacy/guard'
 import { SAVE_STORAGE_KEY } from '../../src/save/progress'
 import { finishDollMaker } from './finishDollMaker'
+import { tapHouseAction } from './houseActions'
 
 interface BrowserData {
   local: string[]
@@ -48,7 +49,7 @@ test('the built game only requests its own files and stores the save', async ({ 
   await page.goto('/')
   await finishDollMaker(page)
   await expect(page.locator('#game canvas')).toBeVisible()
-  await page.getByRole('button', { name: 'Furniture' }).tap()
+  await tapHouseAction(page, 'Furniture')
   await expect(page.locator('#furniture-tray')).toBeVisible()
   await page.locator('#furniture-close').tap()
   await expect(page.locator('#furniture-tray')).toBeHidden()
