@@ -392,9 +392,11 @@ Keep the Phaser world at 32 pixels per world unit so later sprite stories can dr
 | **I want** | the house, doll and furniture to share one pixel size |
 | **So that** | later drawings look sharp and stay the same size when I zoom |
 
-**Parent:** F-01.06 · **Priority:** Could · **State:** Testing · **Estimate:** 5 · **Depends on:** DH-002, DH-003, DH-004, DH-005
+**Parent:** F-01.06 · **Priority:** Could · **State:** Done · **Estimate:** 5 · **Depends on:** DH-002, DH-003, DH-004, DH-005
 
 Andrew asked to build this on 18 December 2026 (America/Vancouver). Estimate 5. Unfunded. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone. This is prep for pixel art, not a look-and-feel pass of its own. Rooms, door, stairs, floor and furniture follow `docs/04-art-standard.md` at 32 px per unit. The camera zooms that 32 px world so the house still fills the tablet and still overflows.
+
+Close-out 18 December 2026 (America/Vancouver): Done. Playtest result (pass) on the Android tablet: "Tested DH-046 for 10 min. Everything checks out for me." His 10 minutes was that playtest. Reported by Andrew Rose in Grok Bot chat, Dec 18, 2026, 10:15 PM PT. Tablet checks: (1) open the house sideways - rooms, door, stairs, doll, and names look clean, part of the house sits off screen, drag, pinch, and lock a room; (2) place a chair under finger, drag, snap, sit, tint, walk, and use the stairs; (3) visitor at the front door, change something, reload, and the house comes back. Actual runs 1, rework 0, gap -4. Estimate 5 vs actual 1 returns 4 runs. That returned run count was never taken from the bank, so spendable does not rise. The frozen estimate stays 5. Unfunded. Not counted in the locked 96.
 
 **Estimate reason:** Medium-high ambiguity on the starting camera zoom, many systems (layout, camera, hit tests, doll, furniture, stairs, visitors, tests), a new fixed 32 PPU world, grey-box play and text must stay clean, and 32 PPU is unit-checkable while look-clean needs the Android tablet.
 
