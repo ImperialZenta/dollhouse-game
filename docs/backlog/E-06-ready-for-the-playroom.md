@@ -210,3 +210,123 @@ Feature: DH-033 Rebuild from a clean install
 ```
 
 ---
+
+## F-06.03 - App Store & Monetization
+
+High-level placeholders for wrapping the web build, keeping packs offline, and selling extra houses later. These stories stay Draft until art and core gameplay are straightened out, then they are detailed out when we reach app packaging. They are not in the alpha.
+
+### DH-048 - Native app shell (Capacitor Android & iOS)
+
+| | |
+|---|---|
+| **As a** | parent |
+| **I want** | the dollhouse to install as an offline app on Android and iOS |
+| **So that** | my child can play without a browser address bar or a network |
+
+**Parent:** F-06.03 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** none
+
+High-level placeholder. Detail this story when we reach app packaging, after art and core gameplay are straightened out. State stays Draft. Unestimated and unfunded. Outside the locked 96-run baseline. Decided by Andrew Rose in Grok Bot chat, Dec 18, 2026 (America/Vancouver).
+
+**Estimate reason:** Unestimated high-level placeholder. Not counted in the locked 96-run baseline.
+
+**Note:** Wrap the Vite/Phaser build with Capacitor into offline Android (`.aab`) and iOS (`.ipa`) builds with bundled local assets. No store listing, accounts, or purchases in this placeholder. Unfunded. A change-controlled addition outside the locked 96.
+
+```gherkin
+Feature: DH-048 Native app shell (Capacitor Android & iOS)
+
+  Scenario: Offline native builds
+    Given the Vite/Phaser game builds
+    When the Capacitor wrap is in place
+    Then Android and iOS packages can be produced
+    And the packaged game runs offline with bundled local assets
+```
+
+---
+
+### DH-049 - Pack & entitlement data model
+
+| | |
+|---|---|
+| **As a** | parent |
+| **I want** | the catalog to know which houses, furniture and outfits belong to which pack |
+| **So that** | owned and locked content still works when the tablet is offline |
+
+**Parent:** F-06.03 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** none
+
+High-level placeholder. Detail this story when we reach app packaging, after art and core gameplay are straightened out. State stays Draft. Unestimated and unfunded. Outside the locked 96-run baseline. Decided by Andrew Rose in Grok Bot chat, Dec 18, 2026 (America/Vancouver).
+
+**Estimate reason:** Unestimated high-level placeholder. Not counted in the locked 96-run baseline.
+
+**Note:** Add `packId` (for example `starter` versus paid house, furniture and outfit packs) to catalog JSON so owned versus locked content works cleanly offline. No shop UI and no store billing in this placeholder. Unfunded. A change-controlled addition outside the locked 96.
+
+```gherkin
+Feature: DH-049 Pack & entitlement data model
+
+  Scenario: Catalog packs
+    Given catalog JSON for houses, furniture and outfits
+    When I read an item
+    Then it names a packId such as starter or a paid pack
+    And owned versus locked content can be decided offline
+```
+
+---
+
+### DH-050 - Kids Category Parental Gate
+
+| | |
+|---|---|
+| **As a** | parent |
+| **I want** | a grown-up check before any buy or restore action |
+| **So that** | my child cannot start a purchase by accident |
+
+**Parent:** F-06.03 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-049
+
+High-level placeholder. Detail this story when we reach app packaging, after art and core gameplay are straightened out. State stays Draft. Unestimated and unfunded. Outside the locked 96-run baseline. Decided by Andrew Rose in Grok Bot chat, Dec 18, 2026 (America/Vancouver).
+
+**Estimate reason:** Unestimated high-level placeholder. Not counted in the locked 96-run baseline.
+
+**Note:** Adult-only gate (for example a simple math prompt or hold-to-confirm) before any Buy or Restore Purchases action, complying with Apple Kids Category and Google Families policies. Unfunded. A change-controlled addition outside the locked 96.
+
+```gherkin
+Feature: DH-050 Kids Category Parental Gate
+
+  Scenario: Gate before purchase actions
+    Given a Buy or Restore Purchases action is available
+    When that action is chosen
+    Then an adult-only gate appears first
+    And the purchase flow does not start until the gate is passed
+```
+
+---
+
+### DH-051 - In-App Purchases & Restore Purchases
+
+| | |
+|---|---|
+| **As a** | parent |
+| **I want** | to buy extra houses and packs, and to restore those purchases on another device |
+| **So that** | my child can keep the starter house and unlock more later |
+
+**Parent:** F-06.03 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-048, DH-049, DH-050
+
+High-level placeholder. Detail this story when we reach app packaging, after art and core gameplay are straightened out. State stays Draft. Unestimated and unfunded. Outside the locked 96-run baseline. Decided by Andrew Rose in Grok Bot chat, Dec 18, 2026 (America/Vancouver).
+
+**Estimate reason:** Unestimated high-level placeholder. Not counted in the locked 96-run baseline.
+
+**Note:** Connect Apple StoreKit and Google Play Billing (for example via RevenueCat Capacitor SDK) to unlock extra houses and packs beyond the starter house and restore purchases across devices. The parental gate from DH-050 runs first. Unfunded. A change-controlled addition outside the locked 96.
+
+```gherkin
+Feature: DH-051 In-App Purchases & Restore Purchases
+
+  Scenario: Unlock a pack
+    Given the parental gate has been passed
+    When a parent buys an extra house or pack
+    Then that pack unlocks beyond the starter house
+
+  Scenario: Restore purchases
+    Given a pack was bought on another device
+    When Restore Purchases succeeds after the parental gate
+    Then the owned packs unlock on this device
+```
+
+---
