@@ -223,7 +223,7 @@ Native packaging, packs, a parental gate and purchases. DH-048 is the Android Ca
 | **I want** | the dollhouse to install as an offline Android app |
 | **So that** | my child can play on the tablet without a browser address bar or a network |
 
-**Parent:** F-06.03 · **Priority:** Could · **State:** Ready · **Estimate:** 5 · **Depends on:** DH-006, DH-029, DH-032
+**Parent:** F-06.03 · **Priority:** Could · **State:** In Progress · **Estimate:** 5 · **Depends on:** DH-006, DH-029, DH-032
 
 Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). Detailed and estimated for Ready. Offline Capacitor Android build of the Vite/Phaser game with bundled local assets, and a test APK Andrew can install on his Android tablet. Landscape and fullscreen behave as the current game does. Save data on the tablet still works. iOS moves to a later story. No new story is created for iOS in this change. DH-006, DH-029 and DH-032 are Done, so State is Ready. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
 

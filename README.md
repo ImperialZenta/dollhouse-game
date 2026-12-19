@@ -31,11 +31,12 @@ The game is landscape only. On Android Chrome, **Done** can fill the screen and 
 ## Tech stack
 
 - [Phaser](https://phaser.io) 4.2.1, TypeScript (strict), and Vite 7
-- Web build only, for a tablet browser. Android Chrome is the primary test device; iPad Safari is also checked
+- Tablet browser play stays the everyday path. Android Chrome is the primary test device; iPad Safari is also checked
+- A Capacitor Android wrap of that same production build, for an offline test APK
 - Game content lives in JSON under `src/data/`
 - Vitest for unit tests, Playwright for touch smoke tests
 - GitHub Actions (`.github/workflows/check.yml`) runs lint, build, unit tests, and smoke tests on Node 24
-- No accounts, no analytics, no network calls for gameplay, and no personal data. Progress stays on this tablet, in one browser save. Nothing is sent off the device.
+- No accounts, no analytics, no network calls for gameplay, and no personal data. Progress stays on this tablet, in one save. Nothing is sent off the device.
 
 ## How it's built
 
@@ -97,6 +98,29 @@ npm run preview -- --host
 `npm run lint` is the same TypeScript check the build runs first.
 
 If the tablet shows an older house, pull the latest code, run `npm install` again, and restart the dev server.
+
+### Android app (test APK)
+
+The installed app is the same dollhouse, bundled so it can open with no browser address bar and no network. iOS is later work.
+
+On a computer with Node 24, JDK 21, and the Android SDK (platform 37.0 and build-tools 37):
+
+```bash
+npm install
+npm run android:apk
+```
+
+That writes a debug APK to `android/app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions on this branch also builds that APK and keeps it as the `dollhouse-debug-apk` artifact.
+
+To install it on the Android tablet:
+
+1. Copy `app-debug.apk` onto the tablet, or download the `dollhouse-debug-apk` artifact from the pull request checks and copy that file.
+2. Open the APK. If Android asks, allow installs from that source.
+3. Open **Dollhouse** from the tablet's apps. There is no browser address bar.
+4. Hold the tablet sideways. The house plays fullscreen. Hold it upright and the same "Please turn your tablet sideways" message covers the house.
+5. Place furniture, earn fame, close the app, and open it again. The same house comes back. That save stays on this tablet, separate from a Chrome save of the browser game.
+
+The browser path above still works. Use it when you want a quick refresh from the computer.
 
 ### Start fresh
 

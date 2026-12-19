@@ -30,6 +30,8 @@ it('names Node 24, Android over Wi-Fi, iPad Safari, the Home Screen, and start f
   expect(readme).toContain('Add to Home Screen')
   expect(readme).toContain('### Start fresh')
   expect(readme).toContain('Start a new house')
+  expect(readme).toContain('### Android app (test APK)')
+  expect(readme).toContain('npm run android:apk')
 })
 
 it('ends with every out-of-scope item from the alpha scope', () => {
