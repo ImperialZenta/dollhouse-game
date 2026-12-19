@@ -187,7 +187,7 @@ Feature: DH-010 Design my doll
 
 A kid-scaled wardrobe: separate slots, a collection grid, dyes, a saved look, later real doll and clothing art, and a full-screen dress-up overlay. Room wall and background art is DH-042, not this feature.
 
-Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) was funded from banked runs and is complete (30 November 2026): 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) was approved and not funded. Value review result, decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT: not funded. The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Tranche 2 stays Draft and unfunded until Andrew decides.
+Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) was funded from banked runs and is complete (30 November 2026): 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) was approved and not funded. Value review result, decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT: not funded. The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. DH-038 is Ready. DH-039 and DH-040 stay Draft. Tranche 2 stays unfunded. DH-040 stays Draft until Andrew reviews its generated art. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver).
 
 ### DH-035 - Layered doll slots
 
@@ -328,6 +328,76 @@ Feature: DH-037 Dye channels per piece
 
 ---
 
+## F-02.05 - House action menu
+
+Replace the left-hand menu with a collapsible radial action menu. Furniture, Grow my house and Settings stay reachable. DH-038 later adds Dress up. Fame stays a compact pill at the top left. The room-lock padlock stays in the bottom-right corner.
+
+### DH-053 - Collapsible radial action menu
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | one round plus button that opens the house actions |
+| **So that** | the menu stays small and I can still reach Furniture, Grow my house and Settings |
+
+**Parent:** F-02.05 · **Priority:** Should · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-005, DH-011, DH-019, DH-026, DH-030
+
+Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). The left-hand menu is getting clunky and too large for the screen. State is Ready because DH-005, DH-011, DH-019, DH-026 and DH-030 are Done. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone. DH-038 later adds Dress up to this menu.
+
+**Estimate reason:** Medium ambiguity on arc layout in a landscape corner, one new HUD that replaces the left-hand menu, familiar Furniture, Grow my house and Settings actions, feel-heavy on a tablet, button size and open or close are checkable while look-clean needs the Android tablet.
+
+**Note:** Grey-box only: coloured circles, a plus, an ×, and simple icons with short labels. A single circular button of at least 64 CSS px, showing a plus sign, sits in a corner. Tapping it changes it to × and fans out circular buttons of at least 64 CSS px in an arc: Furniture, Grow my house, and Settings (the gear that holds Start a new house). Each button has a clear icon and a short label. The menu closes when the child picks an action or taps outside it. Fame stays as a compact pill at the top left. The room-lock padlock stays in the bottom-right corner. Dress up is not in this story; DH-038 adds it.
+
+#### Open questions
+
+- [ ] Which corner holds the plus button? Default if unanswered: the bottom-left corner, clear of the fame pill at the top left and the room-lock padlock at the bottom right.
+
+```gherkin
+Feature: DH-053 Collapsible radial action menu
+
+  Scenario: Closed menu is one plus button
+    Given the house is on screen in landscape
+    When I look at the house
+    Then a single circular plus button of at least 64 CSS px sits in a corner
+    And the old left-hand menu is not shown
+    And fame stays as a compact pill at the top left
+    And the room-lock padlock stays in the bottom-right corner
+
+  Scenario: Plus fans out the house actions
+    Given the radial menu is closed
+    When I tap the plus button
+    Then that button changes to ×
+    And circular buttons of at least 64 CSS px fan out in an arc
+    And those buttons are Furniture, Grow my house and Settings
+    And Settings is the gear that holds Start a new house
+    And each button has a clear icon and a short label
+
+  Scenario: Picking an action closes the menu
+    Given the radial menu is open
+    When I tap Furniture
+    Then the furniture tray opens
+    And the radial menu closes back to the plus button
+    When I open the menu again and tap Grow my house
+    Then the Grow my house panel opens
+    And the radial menu closes back to the plus button
+    When I open the menu again and tap Settings
+    Then the gear panel that holds Start a new house opens
+    And the radial menu closes back to the plus button
+
+  Scenario: Tapping outside closes the menu
+    Given the radial menu is open
+    When I tap outside the menu
+    Then the menu closes back to the plus button
+    And no Furniture, Grow my house or Settings panel opens from that tap
+
+  Scenario: Checks stay green
+    Given the radial action menu is in the build
+    When I run npm test and npm run smoke
+    Then both commands pass
+```
+
+---
+
 ### DH-038 - Save my look
 
 | | |
@@ -336,19 +406,21 @@ Feature: DH-037 Dye channels per piece
 | **I want** | my outfit to be there when I come back |
 | **So that** | I do not have to make my doll again |
 
-**Parent:** F-02.04 · **Priority:** Should · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-028, DH-037
+**Parent:** F-02.04 · **Priority:** Should · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-028, DH-037, DH-053
 
 **Funding:** Tranche 2 - approved, not funded. Value review result: not funded.
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Tranche 2, not funded until Andrew decides. It waits for hi-fi doll, clothing and house. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Moved to Ready on 19 December 2026 (America/Vancouver). Estimate stays 3. Tranche 2, not funded. The child reopens the doll maker from a Dress up button in the DH-053 radial menu, at least 64 CSS px. This replaces the earlier left-side-menu wording. Depends on DH-053. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). DH-053 is Ready and not Done, so this story is not taken until DH-053 is Done.
 
 **Estimate reason:** Low ambiguity if it only extends DH-028, but the payload grows and an upgrade from the DH-010 colour save is needed, low feel, the record is unit-testable.
 
-**Note:** Do not add a second store. DH-028 already saves my doll's looks in one browser-storage record, and DH-029 already restores looks and skips the maker. This story only widens that looks field from the DH-010 colours (skin, hair, dress) to slots, pieces and dyes, and upgrades an older colour save so the game does not start fresh or crash. Outfit tabs are saved in DH-039. This story may later move to F-06.01 without changing its ID.
+**Note:** Do not add a second store. DH-028 already saves my doll's looks in one browser-storage record, and DH-029 already restores looks and skips the maker. This story only widens that looks field from the DH-010 colours (skin, hair, dress) to slots, pieces and dyes, and upgrades an older colour save so the game does not start fresh or crash. Outfit tabs are saved in DH-039. This story may later move to F-06.01 without changing its ID. The Dress up button sits in the DH-053 radial menu and is at least 64 CSS px.
 
 #### Open questions
 
-- [ ] How does a child reopen the maker after the house is on screen and a look is saved? Default if unanswered: a single Change my doll button, at least 64 CSS px, opens the maker on the current look.
+Resolved:
+
+- [x] How does a child reopen the maker after the house is on screen and a look is saved? Resolved 19 December 2026 (America/Vancouver): a Dress up button in the DH-053 radial menu, at least 64 CSS px, opens the maker on the current look. Folded into the acceptance criteria.
 
 ```gherkin
 Feature: DH-038 Save my look
@@ -375,7 +447,8 @@ Feature: DH-038 Save my look
 
   Scenario: I can change my look later
     Given my look is saved and I am in the house
-    When I tap the Change my doll button (at least 64 CSS px)
+    And DH-053 has added the radial action menu
+    When I open that menu and tap Dress up (at least 64 CSS px)
     Then the doll maker opens on my current look
     And the house stays as I left it when I tap Done
 ```
@@ -390,39 +463,42 @@ Feature: DH-038 Save my look
 | **I want** | a few saved outfits and a surprise button |
 | **So that** | I can switch looks quickly and try a new mix |
 
-**Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-038
+**Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-052
 
 **Funding:** Tranche 2 - approved, not funded. Value review result: not funded.
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Tranche 2, not funded until Andrew decides. Randomize is not a must-have. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Estimate stays 3. Depends on DH-052, so the tabs are built once inside the full-screen overlay. Three outfit tabs, and Randomize changes every slot. Tranche 2, not funded. Randomize is not a must-have. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver).
 
-**Estimate reason:** Medium ambiguity (how many tabs, and what randomize covers), new maker controls plus a save field, medium feel, hard to check automatically.
+**Estimate reason:** Low ambiguity now that there are three tabs and Randomize changes every slot, new overlay controls plus a save field, medium feel, hard to check automatically.
 
-**Note:** Kid-scaled: two or three outfit tabs, tiles at least 64 CSS px, one Randomize button. Randomize picks from the starter pieces and dyes, not a hidden catalogue.
+**Note:** Kid-scaled: three outfit tabs, tiles at least 64 CSS px, one Randomize button. The tabs and Randomize live inside the DH-052 full-screen overlay. Randomize picks from the starter pieces and dyes, not a hidden catalogue, and changes every slot.
 
 #### Open questions
 
-- [ ] How many outfit tabs in the first pass, and does Randomize change every slot or only the open slot? Default if unanswered: three tabs, and Randomize changes every slot.
+Resolved:
+
+- [x] How many outfit tabs in the first pass, and does Randomize change every slot or only the open slot? Resolved 19 December 2026 (America/Vancouver): three outfit tabs, and Randomize changes every slot. Folded into the acceptance criteria.
 
 ```gherkin
 Feature: DH-039 Outfit tabs and randomize
 
   Scenario: Switch outfit tabs
-    Given I am in the doll maker with three outfit tabs
+    Given DH-052 has opened the full-screen dress-up overlay
+    And I am in that overlay with three outfit tabs
     And I have dressed tab 1
     When I tap tab 2, change a piece, then tap tab 1 again
     Then tab 1 still has the first outfit
     And every tab is at least 64 CSS px
 
   Scenario: Randomize
-    Given the doll maker is showing
+    Given the full-screen dress-up overlay is showing
     When I tap Randomize
     Then each slot receives a starter piece and dye at random
     And I can go back to a tab I already liked, or pick pieces again
 
   Scenario: Tabs survive a reload
     Given I have filled two tabs and tapped Done
-    When I reload and reopen the maker
+    When I reload and reopen the overlay from Dress up
     Then both tabs still have the outfits I saved
 ```
 
@@ -440,7 +516,7 @@ Feature: DH-039 Outfit tabs and randomize
 
 **Funding:** Tranche 2 - approved, not funded. Value review result: not funded.
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). The Nov 30 proof-of-one-piece scope is replaced: `docs/04-art-standard.md` already holds the complete brief. This story is doll and clothing art only. Room backgrounds stay on DH-042. The full-screen dress-up overlay is DH-052. DH-038 is not a dependency, so this story does not wait on Save my look. DH-047 switches the world to 256 px per unit, so this story depends on DH-047.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft until Andrew reviews its generated art. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). The Nov 30 proof-of-one-piece scope is replaced: `docs/04-art-standard.md` already holds the complete brief. This story is doll and clothing art only. Room backgrounds stay on DH-042. The full-screen dress-up overlay is DH-052. DH-038 is not a dependency, so this story does not wait on Save my look. DH-047 switches the world to 256 px per unit, so this story depends on DH-047.
 
 **Estimate reason:** Medium ambiguity on standing and sitting alignment, many layers (15 starter pieces plus body and face, standing and sitting), a new 512 PPU illustrated pipeline, feel-heavy for dyes, flipping and sitting, file presence and fallback are checkable while look-clean needs the Android tablet.
 
@@ -513,23 +589,25 @@ Feature: DH-040 Real doll and clothing art (512 px/unit)
 
 **Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-040, DH-038
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). This overlay uses the 512 px/unit paper-doll masters from DH-040 and the Change my doll button from DH-038.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. It waits for DH-040 art. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). This overlay uses the 512 px/unit paper-doll masters from DH-040. It opens from the Dress up button in the DH-053 radial menu. A Done button of at least 64 CSS px returns to the house.
 
 **Estimate reason:** Medium ambiguity on overlay layout, one new full-screen landscape UI on top of the existing maker, familiar wardrobe slots and dyes, feel-heavy on a tablet, touch size and close-back state are checkable while look-clean needs the Android tablet.
 
-**Note:** Full-screen landscape dress-up overlay, inspired by Guild Wars 2 and Final Fantasy XIV Hero and Glamour panels. The layered doll renders at native 512 px/unit (`768 x 1024`) on one side. Large slot tabs, collection tiles, the skin row and dye swatches sit on the other side, each at least 64 CSS px, so kids can see fine outfit detail clearly on a tablet. Opens from the Change my doll button (DH-038) or from initial doll creation, applies changes live, and closes back to the dollhouse with the house camera and placed furniture untouched. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+**Note:** Full-screen landscape dress-up overlay, inspired by Guild Wars 2 and Final Fantasy XIV Hero and Glamour panels. The layered doll renders at native 512 px/unit (`768 x 1024`) on one side. Large slot tabs, collection tiles, the skin row and dye swatches sit on the other side, each at least 64 CSS px, so kids can see fine outfit detail clearly on a tablet. Opens from the Dress up button in the radial menu (DH-038, DH-053) or from initial doll creation, applies changes live, and a Done button of at least 64 CSS px closes back to the dollhouse with the house camera and placed furniture untouched. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone. Stays Draft until DH-040 art is in.
 
 #### Open questions
 
-- [ ] What control closes the overlay? Default if unanswered: a Done button, at least 64 CSS px, returns to the house.
+Resolved:
+
+- [x] What control closes the overlay? Resolved 19 December 2026 (America/Vancouver): a Done button, at least 64 CSS px, returns to the house. Folded into the acceptance criteria.
 
 ```gherkin
 Feature: DH-052 Full-screen paper-doll dress-up overlay
 
   Scenario: Opens at native 512 px/unit
     Given DH-040 illustrated doll art is in the build
-    And DH-038 has added the Change my doll button
-    When I tap Change my doll, or I start initial doll creation
+    And DH-038 has added the Dress up button in the radial menu
+    When I open the radial menu and tap Dress up, or I start initial doll creation
     Then a full-screen landscape dress-up overlay opens
     And the layered doll is drawn at native 512 px/unit on a 768 x 1024 canvas
 

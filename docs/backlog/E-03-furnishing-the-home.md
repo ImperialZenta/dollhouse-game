@@ -323,7 +323,7 @@ Feature: DH-016 My doll sits on furniture
 
 ## F-03.04 — Take a bed apart (stretch)
 
-Optional stretch: take one bed apart into parts and put it back together.
+Optional stretch: take one bed apart into parts and put it back together. Both stories are Cut from this version.
 
 ### DH-017 — Take the bed apart
 
@@ -333,17 +333,17 @@ Optional stretch: take one bed apart into parts and put it back together.
 | **I want** | to take a bed apart into legs, frame, mattress and covers |
 | **So that** | I can see how furniture is made and move the parts |
 
-**Parent:** F-03.04 · **Priority:** Could · **State:** Draft · **Estimate:** 5 · **Depends on:** DH-012
+**Parent:** F-03.04 · **Priority:** Could · **State:** Cut · **Estimate:** 5 · **Depends on:** DH-012
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft until Andrew moves it to Ready. Could-have, not in the gray box. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+**Note:** Cut, not Done. Andrew decided to cut DH-017 and DH-018 from this version to stay focused on art, dress-up, and shipping. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). Actual runs 0. The estimate stays 5. DH-017 is inside the locked 96-run baseline. Cutting it returns 5 estimated runs to spendable, the same rule used when DH-031 was cut. Together with DH-018, spendable goes from 41 to 49. Reserve stays 8. The baseline stays 96. Banked on Done baseline stories stays 52 (86 - 34).
 
 **Estimate reason:** High ambiguity (how it starts, how the parts look), new behaviour, several systems; Draft until the design is settled.
 
-**Note:** Optional stretch from the alpha scope. Stays Draft.
-
 #### Open questions
 
-- [ ] Keep this optional bed take-apart stretch in the alpha as Draft, or drop it from the alpha? Default if unanswered: keep it as Draft at the end of the list.
+Resolved:
+
+- [x] Keep this optional bed take-apart stretch in the alpha as Draft, or drop it from the alpha? Resolved 19 December 2026 (America/Vancouver): cut it from this version to stay focused on art, dress-up, and shipping.
 - [ ] How is disassembly started, and does the doll do it? Default if unanswered: the child taps Take apart in the piece pop-up; the doll does not perform the action.
 
 ```gherkin
@@ -371,17 +371,17 @@ Feature: DH-017 Take the bed apart
 | **I want** | to put the bed parts back together in another room |
 | **So that** | I can move a whole bed by taking it apart |
 
-**Parent:** F-03.04 · **Priority:** Could · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-013, DH-017
+**Parent:** F-03.04 · **Priority:** Could · **State:** Cut · **Estimate:** 3 · **Depends on:** DH-013, DH-017
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft until Andrew moves it to Ready. Could-have, not in the gray box. Decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+**Note:** Cut, not Done. Andrew decided to cut DH-017 and DH-018 from this version to stay focused on art, dress-up, and shipping. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). Actual runs 0. The estimate stays 3. DH-018 is inside the locked 96-run baseline. Cutting it returns 3 estimated runs to spendable, the same rule used when DH-031 was cut. Together with DH-017, spendable goes from 41 to 49. Reserve stays 8. The baseline stays 96. Banked on Done baseline stories stays 52 (86 - 34).
 
 **Estimate reason:** High ambiguity (how parts join), builds on DH-017, one new interaction; Draft until DH-017 is designed.
 
-**Note:** Optional stretch from the alpha scope. Stays Draft until DH-017 is designed.
-
 #### Open questions
 
-- [ ] Keep this optional bed reassembly stretch in the alpha as Draft, or drop it together with DH-017? Default if unanswered: keep it as Draft if DH-017 is kept, otherwise drop it.
+Resolved:
+
+- [x] Keep this optional bed reassembly stretch in the alpha as Draft, or drop it together with DH-017? Resolved 19 December 2026 (America/Vancouver): cut it from this version together with DH-017.
 
 ```gherkin
 Feature: DH-018 Put the bed back together

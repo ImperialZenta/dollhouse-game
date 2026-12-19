@@ -345,7 +345,7 @@ Illustrated interiors and house trim for each room at 256 px/unit. This is house
 
 **Parent:** F-01.05 · **Priority:** Could · **State:** Draft · **Estimate:** 5 · **Depends on:** DH-047
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). This is illustrated room and house-trim art only. Doll and clothing art stays on DH-040. Furniture art stays on DH-047. DH-047 switches the world from 32 to 256 px per unit, so this story depends on DH-047.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft until Andrew reviews its generated art. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). This is illustrated room and house-trim art only. Doll and clothing art stays on DH-040. Furniture art stays on DH-047. DH-047 switches the world from 32 to 256 px per unit, so this story depends on DH-047.
 
 **Estimate reason:** Medium ambiguity on painted floor alignment with 2.5D furniture, several systems (four rooms, stairs, front door, shell trim, locked overlay, fallback), new illustrated interiors, feel-heavy on a tablet, canvas sizes and fallback are checkable while look-clean needs the Android tablet.
 
