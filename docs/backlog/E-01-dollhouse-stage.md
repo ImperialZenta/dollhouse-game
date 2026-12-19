@@ -379,3 +379,67 @@ Feature: DH-042 Swap room background art
 ```
 
 ---
+
+## F-01.06 - Fixed pixel-art world scale
+
+Keep the Phaser world at 32 pixels per world unit so later sprite stories can drop art in at native size. This is stage prep for pixel art, separate from room background art (DH-042).
+
+### DH-046 - Fixed 32 px/unit world scale (prep for pixel art)
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | the house, doll and furniture to share one pixel size |
+| **So that** | later drawings look sharp and stay the same size when I zoom |
+
+**Parent:** F-01.06 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-002, DH-003, DH-004, DH-005
+
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Unestimated and unfunded until Andrew decides. This is prep for pixel art, not a look-and-feel pass of its own. Decided by Andrew Rose in Grok Bot chat, Dec 18, 2026 (America/Vancouver).
+
+**Estimate reason:** Unestimated. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone.
+
+**Note:** Today `placeHouse` in `src/house/layout.ts` fits the grey-box house to the tablet view, so on-screen pixels-per-unit changes with the screen. `docs/04-art-standard.md` sets PPU = 32. This story refactors `placeHouse` and `StageScene` camera fitting (`unitScale`, zoom, scroll, room lock, placement and drag hit tests) so the Phaser world coordinate space is always fixed at 32 pixels per world unit, and the Phaser camera handles viewport fitting, zoom and pan. Enable `pixelArt: true` and `roundPixels: true` in `src/main.ts`, and verify existing grey-box shapes, the doll and text still look clean on Android Chrome landscape. Verify `public/assets/` is served cleanly by Vite so later sprite stories (DH-047, DH-040, DH-042) drop directly into the 32 PPU world with zero per-sprite scaling. All existing grey-box play (walking, stairs, room lock, furniture placement, dragging, snapping, sitting and tinting, visitors, save and reload) and `npm test` plus `npm run smoke` continue to pass unchanged. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+
+```gherkin
+Feature: DH-046 Fixed 32 px/unit world scale (prep for pixel art)
+
+  Scenario: World space stays at 32 pixels per unit
+    Given the house is open on the tablet in landscape
+    When I look at the placed house
+    Then the Phaser world uses 32 pixels per world unit
+    And a room that is 10 units wide is 320 world pixels wide
+    And a chair that is 1 unit wide is 32 world pixels wide
+
+  Scenario: The camera fits the tablet
+    Given the house is on screen
+    When the game starts
+    Then the camera fits the house to the landscape view
+    And part of the house still runs off the screen, so there is somewhere to scroll to
+
+  Scenario: Scroll, zoom and room lock still work
+    Given the house is on screen
+    When I drag empty space, pinch to zoom, and tap the lock button
+    Then the view still pans, zooms and holds a room as in DH-003, DH-004 and DH-005
+    And placement and drag hit tests still land on the piece or floor under my finger
+
+  Scenario: Pixel-art flags
+    Given the game is running
+    When I look at the Phaser config in src/main.ts
+    Then pixelArt is true
+    And roundPixels is true
+    And existing grey-box shapes, the doll and text still look clean on Android Chrome landscape
+
+  Scenario: Assets folder is served
+    Given the Vite dev server or preview is running
+    When I request a file under public/assets/
+    Then Vite serves that file
+    And a later sprite can drop into the 32 PPU world with no per-sprite scaling
+
+  Scenario: Grey-box play is unchanged
+    Given the current grey-box game
+    When I walk, climb stairs, lock a room, place, drag, snap, sit on and tint furniture, wait for a visitor, and save and reload
+    Then that play still works as it does today
+    And npm test and npm run smoke still pass
+```
+
+---
