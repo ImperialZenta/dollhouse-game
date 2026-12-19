@@ -213,32 +213,57 @@ Feature: DH-033 Rebuild from a clean install
 
 ## F-06.03 - App Store & Monetization
 
-High-level placeholders for wrapping the web build, keeping packs offline, and selling extra houses later. These stories stay Draft until art and core gameplay are straightened out, then they are detailed out when we reach app packaging. They are not in the alpha.
+Native packaging, packs, a parental gate and purchases. DH-048 is the Android Capacitor shell. DH-049, DH-050 and DH-051 stay high-level Draft placeholders. They are not in the alpha.
 
-### DH-048 - Native app shell (Capacitor Android & iOS)
+### DH-048 - Native app shell (Capacitor Android)
 
 | | |
 |---|---|
 | **As a** | parent |
-| **I want** | the dollhouse to install as an offline app on Android and iOS |
-| **So that** | my child can play without a browser address bar or a network |
+| **I want** | the dollhouse to install as an offline Android app |
+| **So that** | my child can play on the tablet without a browser address bar or a network |
 
-**Parent:** F-06.03 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** none
+**Parent:** F-06.03 · **Priority:** Could · **State:** Ready · **Estimate:** 5 · **Depends on:** DH-006, DH-029, DH-032
 
-High-level placeholder. Detail this story when we reach app packaging, after art and core gameplay are straightened out. State stays Draft. Unestimated and unfunded. Outside the locked 96-run baseline. Decided by Andrew Rose in Grok Bot chat, Dec 18, 2026 (America/Vancouver).
+Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). Detailed and estimated for Ready. Offline Capacitor Android build of the Vite/Phaser game with bundled local assets, and a test APK Andrew can install on his Android tablet. Landscape and fullscreen behave as the current game does. Save data on the tablet still works. iOS moves to a later story. No new story is created for iOS in this change. DH-006, DH-029 and DH-032 are Done, so State is Ready. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
 
-**Estimate reason:** Unestimated high-level placeholder. Not counted in the locked 96-run baseline.
+**Estimate reason:** Medium ambiguity on WebView save, landscape lock and fullscreen inside Capacitor, a new Android toolchain on top of the Vite/Phaser build, several systems (web build, native shell, local assets, storage), low feel, the APK install is tablet-checked while the production web build stays checkable. Estimate 5.
 
-**Note:** Wrap the Vite/Phaser build with Capacitor into offline Android (`.aab`) and iOS (`.ipa`) builds with bundled local assets. No store listing, accounts, or purchases in this placeholder. Unfunded. A change-controlled addition outside the locked 96.
+**Note:** Wrap the existing Vite/Phaser production build with Capacitor for Android only. Bundle the local game assets so the installed app runs offline. Produce a test APK Andrew can sideload on his Android tablet. Landscape and fullscreen match DH-006. The one save record from DH-028 and DH-029 still restores on that tablet. No store listing, accounts, purchases, or iOS package in this story. iOS is later work and is not a new story here. Unfunded. Outside the locked 96.
 
 ```gherkin
-Feature: DH-048 Native app shell (Capacitor Android & iOS)
+Feature: DH-048 Native app shell (Capacitor Android)
 
-  Scenario: Offline native builds
-    Given the Vite/Phaser game builds
-    When the Capacitor wrap is in place
-    Then Android and iOS packages can be produced
-    And the packaged game runs offline with bundled local assets
+  Scenario: Test APK installs on the Android tablet
+    Given the Vite/Phaser production build succeeds
+    When the Capacitor Android wrap produces a test APK
+    Then Andrew can install that APK on his Android tablet
+    And the dollhouse opens from the installed app
+
+  Scenario: Offline with bundled local assets
+    Given the test APK is installed
+    And the tablet has no network
+    When I open the dollhouse app
+    Then the game runs from bundled local assets
+    And it does not need a browser address bar
+
+  Scenario: Landscape and fullscreen match the current game
+    Given the installed app is open on the Android tablet
+    When I hold the tablet sideways
+    Then the house plays in landscape and fullscreen as the current game does
+    When I hold the tablet upright
+    Then the same turn-the-tablet prompt appears as in the current game
+
+  Scenario: Save data on the tablet still works
+    Given I have placed furniture, earned fame and the house has saved
+    When I close the installed app and open it again
+    Then the same furniture, fame and doll look come back
+    And the save stays on this tablet
+
+  Scenario: Checks stay green
+    Given the Capacitor Android wrap is in the build
+    When I run npm test and npm run smoke
+    Then both commands pass
 ```
 
 ---
