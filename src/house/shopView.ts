@@ -5,7 +5,7 @@
  * until fame covers the cost. A tap spends the cost once and opens the room.
  * After that the card says the child has it, and Buy cannot be pressed again.
  */
-import type { SideMenu } from '../hud/sideMenu'
+import type { RadialMenu } from '../hud/radialMenu'
 import {
   BUY_READY_BACKGROUND,
   BUY_WAITING_BACKGROUND,
@@ -31,7 +31,7 @@ export interface ShopBuyer {
   buy(upgradeId: string): boolean
 }
 
-export function installShop(data: unknown, cost: number, menu: SideMenu, buyer: ShopBuyer): ShopView {
+export function installShop(data: unknown, cost: number, menu: RadialMenu, buyer: ShopBuyer): ShopView {
   const button = document.createElement('button')
   button.type = 'button'
   button.id = 'grow-house-button'

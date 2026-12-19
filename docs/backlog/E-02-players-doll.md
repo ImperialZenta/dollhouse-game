@@ -340,9 +340,11 @@ Replace the left-hand menu with a collapsible radial action menu. Furniture, Gro
 | **I want** | one round plus button that opens the house actions |
 | **So that** | the menu stays small and I can still reach Furniture, Grow my house and Settings |
 
-**Parent:** F-02.05 · **Priority:** Should · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-005, DH-011, DH-019, DH-026, DH-030
+**Parent:** F-02.05 · **Priority:** Should · **State:** Done · **Estimate:** 3 · **Depends on:** DH-005, DH-011, DH-019, DH-026, DH-030
 
-Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). The left-hand menu is getting clunky and too large for the screen. State is Ready because DH-005, DH-011, DH-019, DH-026 and DH-030 are Done. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone. DH-038 later adds Dress up to this menu.
+Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). The left-hand menu is getting clunky and too large for the screen. State is Ready because DH-005, DH-011, DH-019, DH-026 and DH-030 are Done. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone. DH-038 later adds Dress up to this menu. Moved to Testing on 19 December 2026 (America/Vancouver). A plus button in the bottom-left opens Furniture, Grow my house and Settings. Fame stays a compact pill at the top left. The room-lock padlock stays in the bottom-right corner. The frozen estimate stays 3.
+
+Close-out 19 December 2026 (America/Vancouver): Done. Playtest result (pass): "Radial menu works from PR 65. I spent 5 minutes testing." Reported by Andrew Rose in Grok Bot chat, Dec 19, 2026, 2:35 PM PT. Andrew's time: 5 minutes. Estimate: 3 (frozen at Ready; unfunded addition outside the locked 96-run baseline). Actual runs: 1. Rework: 0. Gap: -2 (1 actual vs 3 estimated). Cursor cost: $6.68 list / $0.00 charged. Cycle time: ~44 minutes (~0.7 h, from first In Progress at 1:51 PM PT / 20:51 UTC to Done at 2:35 PM PT / 21:35 UTC on 19 December 2026). DH-053 is unfunded and outside the locked 96, so Baseline 96, Banked 52, Spendable 49, and Reserve 8 stay unchanged. Combined Done totals: 39 Done stories (was 38), 115 estimated (was 112), 44 actual (was 43), 435 minutes (was 430), $221.54 list plus unknown for DH-046 and DH-047. Do not backfill DH-046 or DH-047. This close-out is not a story run.
 
 **Estimate reason:** Medium ambiguity on arc layout in a landscape corner, one new HUD that replaces the left-hand menu, familiar Furniture, Grow my house and Settings actions, feel-heavy on a tablet, button size and open or close are checkable while look-clean needs the Android tablet.
 
@@ -410,7 +412,7 @@ Feature: DH-053 Collapsible radial action menu
 
 **Funding:** Tranche 2 - approved, not funded. Value review result: not funded.
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Moved to Ready on 19 December 2026 (America/Vancouver). Estimate stays 3. Tranche 2, not funded. The child reopens the doll maker from a Dress up button in the DH-053 radial menu, at least 64 CSS px. This replaces the earlier left-side-menu wording. Depends on DH-053. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). DH-053 is Ready and not Done, so this story is not taken until DH-053 is Done.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Moved to Ready on 19 December 2026 (America/Vancouver). Estimate stays 3. Tranche 2, not funded. The child reopens the doll maker from a Dress up button in the DH-053 radial menu, at least 64 CSS px. This replaces the earlier left-side-menu wording. Depends on DH-053. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). DH-053 is Done.
 
 **Estimate reason:** Low ambiguity if it only extends DH-028, but the payload grows and an upgrade from the DH-010 colour save is needed, low feel, the record is unit-testable.
 

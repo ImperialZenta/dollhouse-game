@@ -3,6 +3,7 @@ import { SAVE_STORAGE_KEY } from '../../src/save/progress'
 import { finishDollMaker } from './finishDollMaker'
 import { hold } from './touch'
 import { tapToPlay } from './tapToPlay'
+import { openHouseActions, tapHouseAction } from './houseActions'
 
 async function savedFame(page: Page): Promise<number | null> {
   const raw = await page.evaluate((key) => window.localStorage.getItem(key), SAVE_STORAGE_KEY)
@@ -22,7 +23,8 @@ test('a three-second hold clears the save and a short hold does not', async ({ p
   await page.getByRole('button', { name: 'Set', exact: true }).tap()
   await expect.poll(() => savedFame(page)).toBe(12)
 
-  const gear = page.getByRole('button', { name: 'Menu' })
+  await openHouseActions(page)
+  const gear = page.getByRole('button', { name: 'Settings' })
   await expect(gear).toBeVisible()
   const gearBox = await gear.boundingBox()
   if (!gearBox) {
@@ -32,7 +34,7 @@ test('a three-second hold clears the save and a short hold does not', async ({ p
   expect(gearBox.height).toBeGreaterThanOrEqual(48)
   await expect(page.locator('#house-menu')).toBeHidden()
 
-  await gear.tap()
+  await tapHouseAction(page, 'Settings')
   const start = page.getByRole('button', { name: 'Start a new house' })
   await expect(start).toBeVisible()
   const startBox = await start.boundingBox()

@@ -1,9 +1,9 @@
 /**
- * Gear button in the side menu. It opens one menu with Start a new house.
+ * Settings button in the radial menu. It opens one menu with Start a new house.
  * The button fills while the finger stays down. Three seconds clears the house.
  * Letting go early empties the fill and clears nothing.
  */
-import type { SideMenu } from '../hud/sideMenu'
+import type { RadialMenu } from '../hud/radialMenu'
 import {
   GEAR_BUTTON_CSS_PX,
   GEAR_LABEL,
@@ -17,7 +17,7 @@ import {
   type HouseHold,
 } from './newHouse'
 
-export function installNewHouse(menu: SideMenu, onConfirm: () => void): void {
+export function installNewHouse(menu: RadialMenu, onConfirm: () => void): void {
   const gear = document.createElement('button')
   gear.type = 'button'
   gear.id = 'house-gear'
@@ -129,14 +129,15 @@ function gearIcon(): SVGSVGElement {
 }
 
 function placePanel(gear: HTMLElement, panel: HTMLElement): void {
-  const box = gear.getBoundingClientRect()
+  const anchor = document.getElementById('radial-toggle') ?? gear
+  const box = anchor.getBoundingClientRect()
   const gap = 12
   const left = box.right + gap
   const width = Math.min(360, Math.max(220, window.innerWidth - left - 16))
   panel.style.left = `${left}px`
   panel.style.width = `${width}px`
   const height = panel.offsetHeight
-  const top = Math.max(12, Math.min(box.top, window.innerHeight - height - 16))
+  const top = Math.max(12, Math.min(box.top - height + box.height, window.innerHeight - height - 16))
   panel.style.top = `${top}px`
 }
 

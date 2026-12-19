@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { finishDollMaker } from './finishDollMaker'
 import { tap } from './touch'
 import { tapToPlay } from './tapToPlay'
+import { tapHouseAction } from './houseActions'
 
 interface VisitorReadout {
   id: string
@@ -137,7 +138,7 @@ function openFloor(room: RoomBox, along: number): { x: number; y: number } {
 
 async function place(page: Page, itemId: string, room: RoomBox, along: number): Promise<void> {
   const furniture = page.getByRole('button', { name: 'Furniture' })
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await page.locator(`.furniture-piece[data-item="${itemId}"]`).tap()
   const cdp = await page.context().newCDPSession(page)
   const spot = openFloor(room, along)

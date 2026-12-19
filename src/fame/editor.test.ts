@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { lockButtonRect } from '../house/roomLock'
-import { rectsOverlap, sideMenuRect } from '../hud/sideMenu'
+import { famePillRect, rectsOverlap } from '../hud/sideMenu'
 import { createWallet, setFame } from './fame'
 import {
   FAME_EDITOR_BUTTON_CSS_PX,
@@ -65,14 +65,14 @@ describe('debug fame editor', () => {
       { width: 800, height: 400 },
     ]) {
       const editor = fameEditorRect(view.width, view.height)
-      const menu = sideMenuRect(view.width, view.height, 2)
+      const fame = famePillRect(view.width, view.height)
       const lock = lockButtonRect(view.width, view.height)
       expect(editor.width).toBeGreaterThan(0)
       expect(editor.height).toBe(fameEditorHeight())
-      expect(editor.x).toBeGreaterThanOrEqual(menu.x + menu.width)
+      expect(editor.x).toBeGreaterThanOrEqual(fame.x + fame.width)
       expect(editor.y).toBeLessThan(24)
       expect(editor.y + editor.height).toBeLessThan(view.height / 3)
-      expect(rectsOverlap(editor, menu)).toBe(false)
+      expect(rectsOverlap(editor, fame)).toBe(false)
       expect(rectsOverlap(editor, lock)).toBe(false)
     }
   })

@@ -1,11 +1,11 @@
 /**
- * The Furniture button lives in the side menu. The tray sits along the bottom.
+ * The Furniture button lives in the radial menu. The tray sits along the bottom.
  *
  * A swipe along the strip scrolls the pieces. A tap on a piece closes the
  * tray and waits for a floor tap. The card stays in the tray, so the same
  * piece can be placed again. Nothing is saved.
  */
-import type { SideMenu } from '../hud/sideMenu'
+import type { RadialMenu } from '../hud/radialMenu'
 import { TAP_SLOP_CSS_PX } from '../house/roomLock'
 import { furnitureArtUrl } from './art'
 import { parseItems, type FurnitureItem } from './items'
@@ -26,7 +26,7 @@ export interface PlacementHost {
   watch(listener: (itemId: string | null) => void): void
 }
 
-export function installFurnitureTray(data: unknown, menu: SideMenu, host: PlacementHost): void {
+export function installFurnitureTray(data: unknown, menu: RadialMenu, host: PlacementHost): void {
   const root = document.body
   const button = document.createElement('button')
   button.type = 'button'

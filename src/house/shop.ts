@@ -154,9 +154,9 @@ export function isFlatGrey(hex: string): boolean {
 /** Matches #shop-panel. Tall enough for the one card, short of the lock. */
 export const SHOP_PANEL_HEIGHT_CSS_PX = 280
 
-/** Where the panel sits: right of the side menu, above the lock. */
+/** Where the panel sits: below the fame pill, above the lock. */
 export function shopPanelRect(viewWidth: number, viewHeight: number): PixelRect {
-  const left = 164
+  const left = 16
   const top = 120
   const width = Math.min(620, Math.max(0, viewWidth - left - 24))
   const height = Math.min(SHOP_PANEL_HEIGHT_CSS_PX, Math.max(0, viewHeight - top - 100))

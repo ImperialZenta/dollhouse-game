@@ -4,7 +4,8 @@ import roomsJson from '../data/rooms.json'
 import upgradesJson from '../data/upgrades.json'
 import { fameConfig } from '../fame/fame'
 import { lockButtonRect } from './roomLock'
-import { rectsOverlap, sideMenuRect } from '../hud/sideMenu'
+import { plusButtonRect } from '../hud/radialMenu'
+import { famePillRect, rectsOverlap } from '../hud/sideMenu'
 import {
   BUY_WAITING_BACKGROUND,
   BUY_WAITING_INK,
@@ -98,18 +99,20 @@ describe('fame shop', () => {
     ).toThrow(/unknown fields: cost/)
   })
 
-  it('sits clear of the side menu and the lock', () => {
+  it('sits clear of the fame pill, the plus button and the lock', () => {
     for (const view of [
       { width: 1280, height: 800 },
       { width: 1024, height: 600 },
       { width: 800, height: 400 },
     ]) {
       const panel = shopPanelRect(view.width, view.height)
-      const menu = sideMenuRect(view.width, view.height, 2)
+      const fame = famePillRect(view.width, view.height)
+      const plus = plusButtonRect(view.width, view.height)
       const lock = lockButtonRect(view.width, view.height)
       expect(panel.width).toBeGreaterThan(200)
       expect(panel.height).toBeGreaterThan(64)
-      expect(rectsOverlap(panel, menu)).toBe(false)
+      expect(rectsOverlap(panel, fame)).toBe(false)
+      expect(rectsOverlap(panel, plus)).toBe(false)
       expect(rectsOverlap(panel, lock)).toBe(false)
     }
   })

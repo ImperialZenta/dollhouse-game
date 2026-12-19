@@ -214,22 +214,11 @@
         touch-action: manipulation;
       }
 
-      #side-menu {
+      #fame-readout {
         position: fixed;
         z-index: 2;
         top: 12px;
         left: 12px;
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-        box-sizing: border-box;
-        width: 136px;
-        margin: 0;
-        padding: 8px;
-        border: 4px solid #3f3a34;
-        border-radius: 18px;
-        background: #f7f1e6;
       }
 
       .fame-readout {
@@ -238,16 +227,96 @@
         justify-content: center;
         gap: 6px;
         box-sizing: border-box;
-        min-width: 64px;
+        min-width: 112px;
         min-height: 64px;
-        padding: 4px;
+        padding: 4px 16px;
         border: 4px solid #3f3a34;
-        border-radius: 16px;
+        border-radius: 999px;
         background: #fffaf2;
         color: #3f3a34;
         font: 600 28px Georgia, "Palatino Linotype", serif;
         touch-action: none;
         user-select: none;
+      }
+
+      #radial-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        background: transparent;
+      }
+
+      #radial-scrim[hidden] {
+        display: none;
+      }
+
+      #radial-menu {
+        position: fixed;
+        inset: 0;
+        z-index: 6;
+        pointer-events: none;
+      }
+
+      #radial-toggle {
+        position: absolute;
+        left: 16px;
+        bottom: 16px;
+        box-sizing: border-box;
+        width: 72px;
+        height: 72px;
+        min-width: 64px;
+        min-height: 64px;
+        padding: 0;
+        border: 4px solid #3f3a34;
+        border-radius: 50%;
+        background: #efe4d2;
+        color: #3f3a34;
+        font: 700 40px Georgia, "Palatino Linotype", serif;
+        line-height: 1;
+        pointer-events: auto;
+        touch-action: manipulation;
+      }
+
+      #radial-actions[hidden] {
+        display: none;
+      }
+
+      .radial-action {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        box-sizing: border-box;
+        width: 72px;
+        height: 72px;
+        min-width: 64px;
+        min-height: 64px;
+        padding: 6px 4px 4px;
+        border: 4px solid #3f3a34;
+        border-radius: 50%;
+        background: #efe4d2;
+        color: #3f3a34;
+        pointer-events: auto;
+        touch-action: manipulation;
+      }
+
+      .radial-icon,
+      .radial-action .gear-icon {
+        display: block;
+        width: 26px;
+        height: 26px;
+      }
+
+      .radial-label {
+        display: block;
+        max-width: 68px;
+        color: #3f3a34;
+        font: 600 13px Georgia, "Palatino Linotype", serif;
+        line-height: 1;
+        white-space: nowrap;
+        pointer-events: none;
       }
 
       .fame-star {
@@ -274,33 +343,14 @@
       #grow-house-button,
       #house-gear {
         box-sizing: border-box;
-        width: 100%;
         min-width: 64px;
-        min-height: 72px;
-        height: auto;
-        padding: 8px 4px;
-        border: 4px solid #3f3a34;
-        border-radius: 16px;
-        background: #efe4d2;
-        color: #3f3a34;
-        font: 600 20px Georgia, "Palatino Linotype", serif;
-        line-height: 1.15;
-        white-space: normal;
-        text-align: center;
-        touch-action: manipulation;
-      }
-
-      #house-gear {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0;
+        min-height: 64px;
       }
 
       .gear-icon {
         display: block;
-        width: 40px;
-        height: 40px;
+        width: 32px;
+        height: 32px;
       }
 
       #house-menu {
@@ -376,7 +426,7 @@
         position: fixed;
         z-index: 3;
         top: 120px;
-        left: 164px;
+        left: 16px;
         right: 24px;
         display: flex;
         flex-direction: column;
@@ -780,7 +830,9 @@
         min-width: 148px;
       }
 
-      html.making-doll #side-menu,
+      html.making-doll #fame-readout,
+      html.making-doll #radial-menu,
+      html.making-doll #radial-scrim,
       html.making-doll #furniture-tray,
       html.making-doll #furniture-popup,
       html.making-doll #furniture-ring,
@@ -789,7 +841,9 @@
       html.making-doll #house-menu,
       html.making-doll #save-check,
       html.making-doll #save-note,
-      html.is-upright #side-menu,
+      html.is-upright #fame-readout,
+      html.is-upright #radial-menu,
+      html.is-upright #radial-scrim,
       html.is-upright #furniture-tray,
       html.is-upright #furniture-popup,
       html.is-upright #furniture-ring,
@@ -806,7 +860,7 @@
         position: fixed;
         z-index: 4;
         top: 16px;
-        left: 164px;
+        left: 136px;
         box-sizing: border-box;
         width: 56px;
         height: 56px;
@@ -830,7 +884,7 @@
         position: fixed;
         z-index: 4;
         top: 16px;
-        left: 164px;
+        left: 136px;
         box-sizing: border-box;
         max-width: 520px;
         margin: 0;
