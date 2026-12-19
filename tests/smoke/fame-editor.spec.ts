@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { finishDollMaker } from './finishDollMaker'
+import { tapHouseAction } from './houseActions'
 
 interface FameDisplay {
   fame: number
@@ -73,7 +74,7 @@ test('no fame editor without the debug flag', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Top up 10' })).toHaveCount(0)
 
   await page.locator('#fame-readout').tap()
-  await page.getByRole('button', { name: 'Furniture' }).tap()
+  await tapHouseAction(page, 'Furniture')
   await expect(editor).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Top up 10' })).toHaveCount(0)
   expect(await readWallet(page)).toBe(0)

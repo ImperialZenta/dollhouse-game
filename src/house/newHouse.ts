@@ -13,7 +13,7 @@ export const NEW_HOUSE_BUTTON_CSS_PX = 64
 
 export const NEW_HOUSE_HOLD_MS = 3000
 
-export const GEAR_LABEL = 'Menu'
+export const GEAR_LABEL = 'Settings'
 
 export const NEW_HOUSE_LABEL = 'Start a new house'
 

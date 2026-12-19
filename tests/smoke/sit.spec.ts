@@ -4,6 +4,7 @@ import { SAVE_STORAGE_KEY } from '../../src/save/progress'
 import { finishDollMaker } from './finishDollMaker'
 import { tap } from './touch'
 import { tapToPlay } from './tapToPlay'
+import { tapHouseAction } from './houseActions'
 
 interface RoomBox {
   id: string
@@ -91,7 +92,7 @@ async function project(page: Page, worldX: number, worldY: number): Promise<{ x:
 async function placePiece(page: Page, itemId: string, spot: { x: number; y: number }): Promise<void> {
   const furniture = page.getByRole('button', { name: 'Furniture' })
   const tray = page.getByRole('region', { name: 'Furniture' })
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await expect(tray).toBeVisible()
   await page.locator(`.furniture-piece[data-item="${itemId}"]`).tap()
   await expect(tray).toBeHidden()

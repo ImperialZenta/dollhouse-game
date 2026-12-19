@@ -7,6 +7,7 @@ import { CHECK_MARK } from '../../src/save/saveView'
 import { finishDollMaker } from './finishDollMaker'
 import { tap } from './touch'
 import { tapToPlay } from './tapToPlay'
+import { tapHouseAction } from './houseActions'
 
 const itemsJson = JSON.parse(readFileSync(new URL('../../src/data/items.json', import.meta.url), 'utf8')) as unknown
 const fameJson = JSON.parse(readFileSync(new URL('../../src/data/fame.json', import.meta.url), 'utf8')) as {
@@ -154,7 +155,7 @@ test('a change writes one save and flashes a check, with no network request', as
 
   const cdp = await page.context().newCDPSession(page)
   const furniture = page.getByRole('button', { name: 'Furniture' })
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await page.locator('.furniture-piece[data-item="chair"]').tap()
   await tap(page, cdp, await project(page, openFloor(bedroom, 0.4).x, openFloor(bedroom, 0.4).y))
   await expect.poll(async () => (await readPieces(page)).map((piece) => piece.itemId)).toEqual(['chair'])
@@ -200,7 +201,7 @@ test('a change writes one save and flashes a check, with no network request', as
   const purse = fameJson.readingNookCost + 10
   await page.locator('#fame-editor-amount').fill(String(purse))
   await page.getByRole('button', { name: 'Set', exact: true }).tap()
-  await page.getByRole('button', { name: 'Grow my house' }).tap()
+  await tapHouseAction(page, 'Grow my house')
   await page.getByRole('button', { name: 'Buy' }).tap()
   await expect.poll(async () => {
     return page.evaluate(() => {
@@ -293,7 +294,7 @@ test('a blocked store keeps the game playing and shows the note once', async ({ 
   await expect(note).toBeVisible()
   await expect(note).toHaveText(SAVE_BLOCKED_NOTE)
   await expect(page.locator('#save-check')).toBeHidden()
-  await expect(page.getByRole('button', { name: 'Furniture' })).toBeVisible()
+  await expect(page.locator('#radial-toggle')).toBeVisible()
 
   const rooms = await readRooms(page)
   const bedroom = rooms.find((room) => room.id === 'bedroom')
@@ -301,7 +302,7 @@ test('a blocked store keeps the game playing and shows the note once', async ({ 
     throw new Error('the bedroom is not on screen')
   }
   const cdp = await page.context().newCDPSession(page)
-  await page.getByRole('button', { name: 'Furniture' }).tap()
+  await tapHouseAction(page, 'Furniture')
   await page.locator('.furniture-piece[data-item="lamp"]').tap()
   const spot = openFloor(bedroom, 0.7)
   await tap(page, cdp, await project(page, spot.x, spot.y))
@@ -323,6 +324,6 @@ test('a damaged save starts fresh without crashing', async ({ page }) => {
   await page.goto('/?stageHook=1')
   await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
   await finishDollMaker(page)
-  await expect(page.getByRole('button', { name: 'Furniture' })).toBeVisible()
+  await expect(page.locator('#radial-toggle')).toBeVisible()
   expect(errors).toEqual([])
 })

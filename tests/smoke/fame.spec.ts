@@ -23,7 +23,7 @@ async function readFame(page: Page): Promise<FameDisplay> {
   return bar
 }
 
-test('fame and Furniture sit in the side menu and stay off the house', async ({ page }) => {
+test('fame stays a compact pill at the top left and stays off the house', async ({ page }) => {
   await mkdir('artifacts/smoke', { recursive: true })
   await page.goto('/?stageHook=1')
   await finishDollMaker(page)
@@ -38,14 +38,13 @@ test('fame and Furniture sit in the side menu and stay off the house', async ({ 
     throw new Error('the smoke viewport is missing')
   }
 
-  const menu = page.getByRole('navigation', { name: 'House menu' })
-  await expect(menu).toBeVisible()
+  await expect(page.locator('#side-menu')).toHaveCount(0)
   const fame = page.locator('#fame-readout')
-  const furniture = page.getByRole('button', { name: 'Furniture' })
   await expect(fame).toBeVisible()
   await expect(fame).toHaveAttribute('aria-label', 'Fame 0')
-  await expect(furniture).toBeVisible()
-  await expect(menu).toContainText('0')
+  await expect(page.locator('#radial-toggle')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Furniture' })).toBeHidden()
+  await expect(fame).toContainText('0')
 
   const before = await readFame(page)
   expect(before.fame).toBe(0)

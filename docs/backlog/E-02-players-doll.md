@@ -340,9 +340,9 @@ Replace the left-hand menu with a collapsible radial action menu. Furniture, Gro
 | **I want** | one round plus button that opens the house actions |
 | **So that** | the menu stays small and I can still reach Furniture, Grow my house and Settings |
 
-**Parent:** F-02.05 · **Priority:** Should · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-005, DH-011, DH-019, DH-026, DH-030
+**Parent:** F-02.05 · **Priority:** Should · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-005, DH-011, DH-019, DH-026, DH-030
 
-Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). The left-hand menu is getting clunky and too large for the screen. State is Ready because DH-005, DH-011, DH-019, DH-026 and DH-030 are Done. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone. DH-038 later adds Dress up to this menu.
+Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). The left-hand menu is getting clunky and too large for the screen. State is Ready because DH-005, DH-011, DH-019, DH-026 and DH-030 are Done. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone. DH-038 later adds Dress up to this menu. Moved to Testing on 19 December 2026 (America/Vancouver). A plus button in the bottom-left opens Furniture, Grow my house and Settings. Fame stays a compact pill at the top left. The room-lock padlock stays in the bottom-right corner. The frozen estimate stays 3.
 
 **Estimate reason:** Medium ambiguity on arc layout in a landscape corner, one new HUD that replaces the left-hand menu, familiar Furniture, Grow my house and Settings actions, feel-heavy on a tablet, button size and open or close are checkable while look-clean needs the Android tablet.
 

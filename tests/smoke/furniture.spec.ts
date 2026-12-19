@@ -9,6 +9,7 @@ const itemsJson = JSON.parse(readFileSync(new URL('../../src/data/items.json', i
 import { drag, tap } from './touch'
 import { finishDollMaker } from './finishDollMaker'
 import { tapToPlay } from './tapToPlay'
+import { openHouseActions, tapHouseAction } from './houseActions'
 
 interface Camera {
   scrollX: number
@@ -47,7 +48,8 @@ test('open the furniture tray, swipe through every piece, and close it', async (
   })
   await tapToPlay(page)
 
-  const furniture = page.getByRole('button', { name: 'Furniture' })
+  await openHouseActions(page)
+  const furniture = page.locator('#furniture-button')
   await expect(furniture).toBeVisible()
   const buttonBox = await furniture.boundingBox()
   if (!buttonBox) {
@@ -60,7 +62,7 @@ test('open the furniture tray, swipe through every piece, and close it', async (
   await expect(tray).toBeHidden()
 
   const before = await settled(page)
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await expect(tray).toBeVisible()
   await expect(furniture).toHaveAttribute('aria-expanded', 'true')
   const opened = await settled(page)
@@ -147,9 +149,9 @@ test('open the furniture tray, swipe through every piece, and close it', async (
   await expect(tray).toBeHidden()
   await expect(furniture).toHaveAttribute('aria-expanded', 'false')
 
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await expect(tray).toBeVisible()
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await expect(tray).toBeHidden()
   const closed = await settled(page)
   expect(closed.scrollX).toBeCloseTo(before.scrollX, 0)
@@ -247,8 +249,8 @@ test('tap a piece, then tap a free floor spot, and ignore a bad spot', async ({ 
     return camera !== null && camera !== undefined && camera.zoom > 0
   })
   await tapToPlay(page)
-  const furniture = page.getByRole('button', { name: 'Furniture' })
-  await furniture.tap()
+  const furniture = page.locator('#furniture-button')
+  await tapHouseAction(page, 'Furniture')
   const tray = page.getByRole('region', { name: 'Furniture' })
   await expect(tray).toBeVisible()
 
@@ -286,7 +288,7 @@ test('tap a piece, then tap a free floor spot, and ignore a bad spot', async ({ 
   expectCameraStill(await settled(page), before)
   await page.screenshot({ path: 'artifacts/smoke/furniture-placed.png' })
 
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await expect(tray).toBeVisible()
   await expect(page.getByRole('list', { name: 'Furniture pieces' }).getByRole('listitem')).toHaveCount(NAMES.length)
   await piece('lamp').tap()
@@ -295,7 +297,7 @@ test('tap a piece, then tap a free floor spot, and ignore a bad spot', async ({ 
   await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId).sort()).toEqual(['chair', 'lamp'])
   expect((await readPieces(page)).every((item) => item.roomId === 'bedroom')).toBe(true)
 
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await piece('chair').tap()
   await tap(page, cdp, await project(page, chairSpot.x, chairSpot.y))
   await expect(furniture).toHaveAttribute('data-placing', 'chair')
@@ -312,7 +314,7 @@ test('tap a piece, then tap a free floor spot, and ignore a bad spot', async ({ 
   await expect(page.locator('[role="alert"], .furniture-error')).toHaveCount(0)
   expectCameraStill(await settled(page), before)
 
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await expect(tray).toBeVisible()
   await piece('chair').tap()
   await expect(furniture).not.toHaveAttribute('data-placing')
@@ -322,10 +324,10 @@ test('tap a piece, then tap a free floor spot, and ignore a bad spot', async ({ 
   await tap(page, cdp, await project(page, lampSpot.x, lampSpot.y))
   expect(await readPieces(page)).toHaveLength(2)
 
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await piece('table').tap()
   await expect(furniture).toHaveAttribute('data-placing', 'table')
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await page.getByRole('button', { name: 'Close' }).tap()
   await expect(tray).toBeHidden()
   await expect(furniture).not.toHaveAttribute('data-placing')
@@ -376,7 +378,7 @@ test('drag a placed piece to another spot, and slide it back from a bad one', as
     throw new Error('the smoke viewport is missing')
   }
 
-  const furniture = page.getByRole('button', { name: 'Furniture' })
+  const furniture = page.locator('#furniture-button')
   const piece = (itemId: string) => page.locator(`.furniture-piece[data-item="${itemId}"]`)
   const rooms = await readRooms(page)
   const bedroom = rooms.find((room) => room.id === 'bedroom')
@@ -387,11 +389,11 @@ test('drag a placed piece to another spot, and slide it back from a bad one', as
   const cdp = await page.context().newCDPSession(page)
   const chairWorld = openFloor(bedroom, 0.28)
   const lampWorld = openFloor(bedroom, 0.78)
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await piece('chair').tap()
   await tap(page, cdp, await project(page, chairWorld.x, chairWorld.y))
   await expect.poll(async () => (await readPieces(page)).length).toBe(1)
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await piece('lamp').tap()
   await tap(page, cdp, await project(page, lampWorld.x, lampWorld.y))
   await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId).sort()).toEqual(['chair', 'lamp'])
@@ -579,13 +581,13 @@ test('a weak snap lets pieces sit flush, and a small pull lets go', async ({ pag
   }
 
   const cdp = await page.context().newCDPSession(page)
-  const furniture = page.getByRole('button', { name: 'Furniture' })
+  const furniture = page.locator('#furniture-button')
   const card = (itemId: string) => page.locator(`.furniture-piece[data-item="${itemId}"]`)
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await card('chair').tap()
   await tap(page, cdp, await project(page, chairWorld.x, chairWorld.y))
   await expect.poll(async () => (await readPieces(page)).length).toBe(1)
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await card('table').tap()
   await tap(page, cdp, await project(page, tableWorld.x, tableWorld.y))
   await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId).sort()).toEqual(['chair', 'table'])
@@ -762,7 +764,7 @@ test('tap a placed piece, put it away, and place it again', async ({ page }) => 
   })
   await tapToPlay(page)
 
-  const furniture = page.getByRole('button', { name: 'Furniture' })
+  const furniture = page.locator('#furniture-button')
   const tray = page.getByRole('region', { name: 'Furniture' })
   const piece = (itemId: string) => page.locator(`.furniture-piece[data-item="${itemId}"]`)
   const popup = page.locator('#furniture-popup')
@@ -779,13 +781,13 @@ test('tap a placed piece, put it away, and place it again', async ({ page }) => 
   const lampSpot = openFloor(bedroom, 0.72)
   const cdp = await page.context().newCDPSession(page)
 
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await piece('chair').tap()
   await expect(tray).toBeHidden()
   await tap(page, cdp, await project(page, chairSpot.x, chairSpot.y))
   await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId)).toEqual(['chair'])
 
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await piece('lamp').tap()
   await tap(page, cdp, await project(page, lampSpot.x, lampSpot.y))
   await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId).sort()).toEqual(['chair', 'lamp'])
@@ -841,7 +843,7 @@ test('tap a placed piece, put it away, and place it again', async ({ page }) => 
   await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId)).toEqual(['lamp'])
   await page.screenshot({ path: 'artifacts/smoke/furniture-put-away.png' })
 
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await expect(page.getByRole('list', { name: 'Furniture pieces' }).getByRole('listitem')).toHaveCount(NAMES.length)
   await piece('chair').tap()
   await tap(page, cdp, await project(page, chairSpot.x, chairSpot.y))
@@ -868,7 +870,7 @@ test('tint a placed piece from eight swatches and keep that colour', async ({ pa
     throw new Error('the palette needs Blue')
   }
 
-  const furniture = page.getByRole('button', { name: 'Furniture' })
+  const furniture = page.locator('#furniture-button')
   const piece = (itemId: string) => page.locator(`.furniture-piece[data-item="${itemId}"]`)
   const popup = page.locator('#furniture-popup')
   const swatches = page.locator('#furniture-popup .furniture-swatch')
@@ -882,12 +884,12 @@ test('tint a placed piece from eight swatches and keep that colour', async ({ pa
   const lampSpot = openFloor(bedroom, 0.72)
   const cdp = await page.context().newCDPSession(page)
 
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await piece('chair').tap()
   await tap(page, cdp, await project(page, chairSpot.x, chairSpot.y))
   await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId)).toEqual(['chair'])
 
-  await furniture.tap()
+  await tapHouseAction(page, 'Furniture')
   await piece('lamp').tap()
   await tap(page, cdp, await project(page, lampSpot.x, lampSpot.y))
   await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId).sort()).toEqual(['chair', 'lamp'])
