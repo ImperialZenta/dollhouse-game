@@ -402,9 +402,9 @@ Feature: DH-018 Put the bed back together
 
 ## F-03.05 - Furniture art
 
-2D pixel-art furniture for the 12 catalog pieces. This is furniture look-and-feel, separate from doll and clothing art (DH-040) and room background art (DH-042). Stand-alone relative to those two stories.
+2D illustrated furniture for the 12 catalog pieces at 256 px/unit. This is furniture look-and-feel, separate from doll and clothing art (DH-040) and room background art (DH-042). Stand-alone relative to those two stories.
 
-### DH-047 - 2D pixel-art furniture for all 12 items
+### DH-047 - 2D illustrated furniture for all 12 items (256 px/unit)
 
 | | |
 |---|---|
@@ -414,26 +414,34 @@ Feature: DH-018 Put the bed back together
 
 **Parent:** F-03.05 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-046, DH-012, DH-013, DH-015
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Unestimated and unfunded until Andrew decides. Stand-alone relative to DH-040 and DH-042: this story does not depend on them. Decided by Andrew Rose in Grok Bot chat, Dec 18, 2026 (America/Vancouver).
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Unestimated and unfunded until Andrew decides. Stand-alone relative to DH-040 and DH-042: this story does not depend on them. Decided by Andrew Rose in Grok Bot chat, Dec 18, 2026 (America/Vancouver). The art standard moved from 32 px/unit pixel art to 256 px/unit smooth illustrated 2D on the same day. This story also folds in the small config switch that DH-046 left at 32: `PIXELS_PER_UNIT` from 32 to 256, `pixelArt: false`, `roundPixels: false`, and smooth `<img>` tray thumbnails. No separate prep story is needed.
 
 **Estimate reason:** Unestimated. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone.
 
-**Note:** Covers all 12 catalog items in `src/data/items.json`: `bed`, `table`, `chair`, `sofa`, `lamp`, `bookshelf`, `stove`, `fridge`, `rug`, `plant`, `wardrobe`, `desk`. Art authoring: Grok Bot generates and pixel-cleans all 12 furniture PNG pairs (`public/assets/furniture/<id>.png` plus `public/assets/furniture/<id>-tint.png`, following `docs/04-art-standard.md`: exact W x H canvases at 32 PPU, bottom-center `(0.5, 1.0)` anchor with zero transparent bottom rows, hard 0/255 alpha, 1 px warm dark-brown outlines, and seat cushion tops aligned to 17 px for `chair` and `sofa` and 19 px for `bed`) using the AI image generation plus Python pixel-cleanup pipeline validated on the test Sofa, and commits them to the branch. Phaser loading and rendering: add `preload()` in `StageScene` to load all 12 furniture sprites and tint masks from `public/assets/furniture/`, with graceful fallback to the existing grey-box rectangle if any PNG is missing. Render placed pieces (`paintAllStanding`, keeping `furniture-<id>` naming and depth 4) and dragged carry ghosts (`syncCarryGraphics`, depth 12) at native 32 PPU size, with no per-sprite scaling. Untinted pieces show their natural art colours. When the player selects one of the 8 swatches (`tintSelected`), multiply the swatch onto `<id>-tint.png` over the fixed base layer so wood, metal and outlines keep their natural material. Keep the current rug hitbox as-is. Furniture tray (`src/furniture/trayView.ts`): replace the coloured CSS blocks with crisp pixelated `<img>` thumbnails (`image-rendering: pixelated`) showing each piece's actual art, and update the matching checks in `tests/smoke/furniture.spec.ts` while keeping `readPieces` colour reporting and `npm test` plus `npm run smoke` green. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+**Note:** Covers all 12 catalog items in `src/data/items.json`: `bed`, `table`, `chair`, `sofa`, `lamp`, `bookshelf`, `stove`, `fridge`, `rug`, `plant`, `wardrobe`, `desk`. Art authoring: Grok Bot generates all 12 furniture PNG pairs (`public/assets/furniture/<id>.png` plus `public/assets/furniture/<id>-tint.png`, following `docs/04-art-standard.md`: exact W x H canvases at 256 PPU, bottom-center `(0.5, 1.0)` anchor with zero transparent bottom rows, clean anti-aliased transparent PNGs, warm dark-brown illustrated outlines, and seat cushion tops aligned to 140 px for `chair` and `sofa` and 151 px for `bed`) and commits them to the branch. World scale and rendering: change `PIXELS_PER_UNIT` from 32 to 256, retune the matching runtime pixel clamps, set `pixelArt: false` and `roundPixels: false` in `src/main.ts`, and keep grey-box play working at the new scale. Phaser loading and rendering: add `preload()` in `StageScene` to load all 12 furniture sprites and tint masks from `public/assets/furniture/`, with graceful fallback to the existing grey-box rectangle if any PNG is missing. Render placed pieces (`paintAllStanding`, keeping `furniture-<id>` naming and depth 4) and dragged carry ghosts (`syncCarryGraphics`, depth 12) at native 256 PPU size, with no per-sprite scaling. Untinted pieces show their natural art colours. When the player selects one of the 8 swatches (`tintSelected`), multiply the swatch onto `<id>-tint.png` over the fixed base layer so wood, metal and outlines keep their natural material. Keep the current rug hitbox as-is. Furniture tray (`src/furniture/trayView.ts`): replace the coloured CSS blocks with smooth `<img>` thumbnails showing each piece's actual art, with no `image-rendering: pixelated` CSS, and update the matching checks in `tests/smoke/furniture.spec.ts` while keeping `readPieces` colour reporting and `npm test` plus `npm run smoke` green. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
 
 ```gherkin
-Feature: DH-047 2D pixel-art furniture for all 12 items
+Feature: DH-047 2D illustrated furniture for all 12 items (256 px/unit)
+
+  Scenario: World scale and smooth rendering
+    Given the house is on screen
+    When I look at the Phaser world and src/main.ts
+    Then the world uses 256 pixels per world unit
+    And pixelArt is false
+    And roundPixels is false
 
   Scenario: Tray shows the real art
     Given the house is on screen
     When I tap the furniture button (at least 64 CSS px)
     Then the tray shows 12 pieces from src/data/items.json
-    And each piece is a crisp pixelated picture of that furniture, not a coloured CSS block
+    And each piece is a smooth illustrated picture of that furniture, not a coloured CSS block
+    And the tray thumbnails do not use image-rendering: pixelated
     And every piece is at least 64 CSS px across
 
   Scenario: Place a piece and see its art
     Given I have tapped a piece in the tray
     When I tap an empty floor spot in a room
-    Then the piece stands on that room's floor as a drawing at native 32 PPU size
+    Then the piece stands on that room's floor as a drawing at native 256 PPU size
     And it is not scaled on its own to fit the room
     And its feet sit on the floor line
 

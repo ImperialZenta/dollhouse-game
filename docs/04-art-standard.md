@@ -1,54 +1,62 @@
-# Dollhouse Game - 2D Pixel-Art Asset Standard
+# Dollhouse Game - 2D Illustrated Asset Standard
 
-This is the working art standard for the house, rooms, doll, wardrobe layers, and furniture. It is written for a pixel artist and for an AI asset workflow. Every size below is taken from the grey-box game on `main`: `src/data/rooms.json`, `src/data/doll.json`, `src/data/items.json`, `src/house/layout.ts`, `src/house/stairs.ts`, `src/doll/figure.ts`, `src/doll/layers.ts`, `src/doll/sit.ts`, and `src/doll/paint.ts`.
+This is the working art standard for the house, rooms, doll, wardrobe layers, and furniture. It is written for an illustrator and for an AI asset workflow. Every size below is taken from the grey-box game on `main`: `src/data/rooms.json`, `src/data/doll.json`, `src/data/items.json`, `src/house/layout.ts`, `src/house/stairs.ts`, `src/doll/figure.ts`, `src/doll/layers.ts`, `src/doll/sit.ts`, and `src/doll/paint.ts`.
 
-The current build still draws coloured rectangles and simple shapes. This document is the drop-in spec for later art stories such as DH-040 (doll and clothing) and DH-042 (room backgrounds). Grey-box play stays as it is until those stories wire sprites in.
+The current build still draws coloured rectangles and simple shapes. DH-046 locked the Phaser world at 32 px per unit as prep for later sprites. This document is the drop-in spec for later art stories such as DH-040 (doll and clothing), DH-042 (room backgrounds), and DH-047 (illustrated furniture). Grey-box play stays as it is until those stories wire sprites in.
 
 The target look is a cozy cutaway dollhouse for ages 5-10, played sideways on a tablet. Android Chrome landscape is the main test device.
 
+The standard was updated from 32 px/unit pixel art on Dec 18, 2026 so characters and furniture show rich storybook detail on tablets and in an offline native app. Decided by Andrew Rose in Grok Bot chat, Dec 18, 2026 (America/Vancouver).
+
 ## 1. Core scale rule
 
-**1 world unit = 32 pixels. PPU = 32.**
+**House and furniture: 1 world unit = 256 pixels. PPU = 256.**
 
-World units are the same units already used in `rooms.json` and `items.json`. A living room that is `10` units wide is `320` px wide in art. A chair that is `1` unit wide is `32` px wide in art.
+**Paper doll and outfits: 1 world unit = 512 pixels. PPU = 512.** See section 3a.
 
-### Why 32
+World units are the same units already used in `rooms.json` and `items.json`. A living room that is `10` units wide is `2560` px wide in art. A chair that is `1` unit wide is `256` px wide in art.
 
-- 32 px per unit is enough resolution for layered doll outfits, a readable face, and cozy furniture on a landscape tablet, without turning every sofa into a large painting.
-- 32 is a power of two. Nearest-neighbor scale stays even when the camera zooms.
-- One shared grid keeps the doll, rooms, and furniture on the same pixel size. Mixed pixel sizes (mixels) show up at once on a tablet.
-- Phaser can draw the authored pixels with `pixelArt: true` and scale the whole world with the camera.
+### Why 256 for the house and furniture
 
-### No per-sprite scaling
+- 256 px per unit is enough resolution for smooth, warm, kid-friendly 2D storybook and painterly illustration on a landscape tablet, and later in an offline native app.
+- Characters and furniture can show cloth, wood grain, faces, and small props without looking like blocky pixel art.
+- One shared 256 grid keeps rooms, furniture, and the in-house doll on the same illustrated size.
+- Phaser 4 WebGL can draw the authored art with linear filtering (`pixelArt: false`, `roundPixels: false`) and scale the whole world with the camera.
 
-Author every asset at 32 px per unit. Place it in the world at that size. The camera and the house placement scale the whole scene together.
+### Why 512 for the paper doll and outfits
 
-- Draw a chair at `32 x 42` px. Place that PNG at chair size.
-- Draw the doll on the master canvas below. Place that canvas at doll size.
-- Keep one pixel size across rooms, furniture, the doll, and wardrobe layers.
+The layered paper-doll character and clothing assets are authored at 512 px/unit so they stay sharp in a future full-screen dress-up overlay, then scale smoothly down into the 256 px/unit house. Section 3a holds that tier.
 
-`placeHouse` in `src/house/layout.ts` places the grey-box house at 32 px per unit. The Phaser camera fits that world to the tablet, zooms and pans. Authored art uses 32. A sprite never gets its own extra scale to "fit" a room.
+### Scale together
+
+Author house, room, and furniture assets at 256 px per unit. Place them in the world at that size. The camera and the house placement scale the whole scene together.
+
+- Draw a chair at `256 x 333` px. Place that PNG at chair size.
+- Draw the in-house doll on the 256 PPU master canvas below. Place that canvas at doll size.
+- Author paper-doll and outfit layers at 512 PPU. Scale those layers to half size when they appear in the 256 house.
+
+`placeHouse` in `src/house/layout.ts` currently places the grey-box house at 32 px per unit after DH-046. DH-047 folds in the switch from 32 to 256. The Phaser camera fits that world to the tablet, zooms and pans. Authored furniture art uses 256. A sprite never gets its own extra scale to "fit" a room.
 
 ### Phaser rendering
 
-`src/main.ts` sets:
+`src/main.ts` currently sets `pixelArt: true` and `roundPixels: true` from DH-046. When DH-047 wires illustrated furniture, set:
 
 ```ts
-pixelArt: true,
-roundPixels: true,
+pixelArt: false,
+roundPixels: false,
 ```
 
-`pixelArt: true` turns on nearest-neighbor sampling. `roundPixels: true` keeps sprite edges on whole pixels while the camera scrolls and zooms. Load art at native size. Let the camera do the zoom. DH-046 turned these flags on as prep for later sprite stories.
+`pixelArt: false` turns on smooth anti-aliased linear filtering in Phaser 4 WebGL. `roundPixels: false` lets illustrated edges stay smooth while the camera scrolls and zooms. Tray thumbnails use ordinary smooth `<img>` drawing, with no `image-rendering: pixelated` CSS. Load art at native size. Let the camera do the zoom.
 
 ### Rounding rule
 
 Pixel canvases are whole numbers.
 
-1. Compute `units * 32`.
+1. Compute `units * 256` for house, rooms, furniture, and the in-house doll.
 2. Round to the nearest integer. A value of `n.5` rounds up.
-3. Room height is the one even-integer exception: `4.6 * 32 = 147.2`, and every room canvas is **148 px** tall. The extra `0.8` px is a 1 px pad on the top row of the ceiling band. Widths stay exact: `10 * 32 = 320`, `6.5 * 32 = 208`.
+3. Room height: `4.6 * 256 = 1177.6`, so every room canvas is **1178 px** tall. Widths stay exact: `10 * 256 = 2560`, `6.5 * 256 = 1664`.
 
-Use the same nearest-integer rule for furniture, the doll, and house trim.
+Use the same nearest-integer rule for furniture, the doll, and house trim. Paper-doll canvases use `units * 512` with the same rounding.
 
 ## 2. House and room canvas
 
@@ -56,12 +64,12 @@ Use the same nearest-integer rule for furniture, the doll, and house trim.
 
 Every room is `4.6` units tall. Wide rooms are `10` units. Narrow rooms are `6.5` units.
 
-| Room id | Name | Level | World size | Canvas at 32 PPU |
+| Room id | Name | Level | World size | Canvas at 256 PPU |
 |---|---|---|---|---|
-| `living-room` | Living room | lower | `10 x 4.6` | **320 x 148 px** |
-| `kitchen` | Kitchen | lower | `6.5 x 4.6` | **208 x 148 px** |
-| `bedroom` | Bedroom | upper | `10 x 4.6` | **320 x 148 px** |
-| `reading-nook` | Reading Nook | upper | `6.5 x 4.6` | **208 x 148 px** |
+| `living-room` | Living room | lower | `10 x 4.6` | **2560 x 1178 px** |
+| `kitchen` | Kitchen | lower | `6.5 x 4.6` | **1664 x 1178 px** |
+| `bedroom` | Bedroom | upper | `10 x 4.6` | **2560 x 1178 px** |
+| `reading-nook` | Reading Nook | upper | `6.5 x 4.6` | **1664 x 1178 px** |
 
 Room colours in the grey-box data, for palette reference only:
 
@@ -74,43 +82,43 @@ Room colours in the grey-box data, for palette reference only:
 
 Walls in the grey box are that fill darkened by `0.34` (`darken` in `layout.ts`).
 
-Locked rooms draw at `0.45` alpha with a dim overlay. Art for the Reading Nook still uses the same `208 x 148` canvas. The lock treatment is a game overlay, not a second room painting.
+Locked rooms draw at `0.45` alpha with a dim overlay. Art for the Reading Nook still uses the same `1664 x 1178` canvas. The lock treatment is a game overlay, not a second room painting.
 
 ### Interior bands from `src/house/layout.ts`
 
-These fractions are of the room rectangle. Paint guides below use the 148 px canvas and nearest-integer pixels.
+These fractions are of the room rectangle. Paint guides below use the 1178 px canvas and nearest-integer pixels.
 
-| Band | Code | Exact at 4.6 units / 32 PPU | On the 148 px canvas |
+| Band | Code | Exact at 4.6 units / 256 PPU | On the 1178 px canvas |
 |---|---|---|---|
-| Floor band | `roomFloorDepth`: `max(12, roomHeight * 0.10)` | `14.72` px | **15 px** |
-| Ceiling / back band | `roomBackDepth`: `max(14, roomHeight * 0.14)` | `20.608` px | **21 px** |
-| Side wall, wide room | `roomSideWidth`: `max(12, min(width * 0.06, 36))` | `19.2` px | **19 px** |
-| Side wall, narrow room | same | `12.48` px | **12 px** |
-| Doorway clearance | `doorwayAboveFloor`: `roomHeight * 0.42` | `61.824` px | **62 px** above the floor line |
+| Floor band | `roomFloorDepth`: `max(12, roomHeight * 0.10)` | `117.76` px | **118 px** |
+| Ceiling / back band | `roomBackDepth`: `max(14, roomHeight * 0.14)` | `164.864` px | **165 px** |
+| Side wall, wide room | `roomSideWidth`: `max(12, min(width * 0.06, 36))` | `153.6` px | **154 px** |
+| Side wall, narrow room | same | `99.84` px | **100 px** |
+| Doorway clearance | `doorwayAboveFloor`: `roomHeight * 0.42` | `494.592` px | **495 px** above the floor line |
 
 The doll stands on `roomFloorLine`: the top edge of the floor band. Furniture sits on that same line.
 
-On the 148 px canvas:
+On the 1178 px canvas:
 
-- Floor line is **15 px** up from the bottom edge (`y = 133` from the top).
-- Doorway top is **62 px** above that floor line (`y = 71` from the top).
-- Standing doll is **49 px** tall, so a doorway of **62 px** clears her head by about **13 px**.
+- Floor line is **118 px** up from the bottom edge (`y = 1060` from the top).
+- Doorway top is **495 px** above that floor line (`y = 565` from the top).
+- Standing doll is **392 px** tall, so a doorway of **495 px** clears her head by about **103 px**.
 - Keep the doorway opening empty of painted furniture, lamps, and tall plants. Side walls open below the doorway top when two unlocked rooms share a level (`drawSideWall` in `StageScene`).
 
-The `12` / `14` / `36` clamps in `layout.ts` are runtime pixel floors and caps. At 32 PPU authoring they do not change the fractions above, except that they remain the source of truth if a later room size is added.
+The `12` / `14` / `36` clamps in `layout.ts` are runtime pixel floors and caps written for the current 32 PPU world. At 256 PPU authoring they do not change the fractions above. DH-047 retunes those runtime clamps with the 32 to 256 world-scale switch. They remain the source of truth if a later room size is added.
 
 ### House shell from `layout.ts`
 
 `layoutHouse` stacks the upper row above the lower row, with trim around the rooms.
 
-| Piece | Units | Pixels at 32 PPU |
+| Piece | Units | Pixels at 256 PPU |
 |---|---|---|
-| Side wall (`SIDE_WALL`) | `3.21` | `103` px (`102.72`) |
-| Roof (`ROOF`) | `0.85` | `27` px (`27.2`) |
-| Base (`BASE`) | `0.5` | `16` px |
-| Gap between rooms on one level (`ROOM_GAP`) | `0.3` | `10` px (`9.6`) |
-| Gap between levels (`FLOOR_GAP`) | `0.35` | `11` px (`11.2`) |
-| House bounds | `23.22 x 10.9` | `743 x 349` px |
+| Side wall (`SIDE_WALL`) | `3.21` | `822` px (`821.76`) |
+| Roof (`ROOF`) | `0.85` | `218` px (`217.6`) |
+| Base (`BASE`) | `0.5` | `128` px |
+| Gap between rooms on one level (`ROOM_GAP`) | `0.3` | `77` px (`76.8`) |
+| Gap between levels (`FLOOR_GAP`) | `0.35` | `90` px (`89.6`) |
+| House bounds | `23.22 x 10.9` | `5944 x 2790` px |
 
 The house is wider than the tablet view on purpose, so the child can scroll. Room art is the interior canvas. Shell trim (roof, outer side walls, floor slab between levels) can live as separate tiles that match the table above.
 
@@ -125,15 +133,17 @@ The house is wider than the tablet view on purpose, so the child can scroll. Roo
 From `src/house/stairs.ts`:
 
 - Flight width is the doll hem times `STAIR_WIDTH_OF_DOLL` (`1.18`).
-- Doll hem is `height * 0.48` = `0.735` units = `24` px. Flight width is about **28 px** (`27.76`).
+- Doll hem is `height * 0.48` = `0.735264` units = `188` px. Flight width is about **222 px** (`222.11`).
 - The climb uses **7** steps (`STEP_COUNT`).
-- The shaft runs from the upper floor line down to the lower floor line: **4.95** units = **158 px**.
+- The shaft runs from the upper floor line down to the lower floor line: **4.95** units = **1267 px** (`1267.2`).
 
-Keep a clear stair column in the Living room and the Bedroom, about **28 px** wide, centered near `x = 64` px on the Living room canvas (`0.2 * 320`). Furniture placement already treats the floor as open; painted stairs still need that column readable.
+Keep a clear stair column in the Living room and the Bedroom, about **222 px** wide, centered near `x = 512` px on the Living room canvas (`0.2 * 2560`). Furniture placement already treats the floor as open; painted stairs still need that column readable.
 
-The front door is the left wall of the leftmost open downstairs room (`src/visitors/door.ts`). On the Living room that is a slab about **32 px** wide (`max(28, min(72, roomWidth * 0.10))`) and **62 px** tall (`max(36, doorwayAboveFloor)`), sitting on the floor line.
+The front door is the left wall of the leftmost open downstairs room (`src/visitors/door.ts`). On the Living room that is a slab about **256 px** wide (`roomWidth * 0.10`) and **495 px** tall (doorway clearance), sitting on the floor line. Current 32 PPU runtime clamps in `door.ts` move with the DH-047 scale switch.
 
 ## 3. Doll and wardrobe layers
+
+In-house doll art uses 256 PPU so she stands in the same illustrated world as the furniture. Paper-doll and outfit masters for the full-screen wardrobe overlay use 512 PPU (section 3a).
 
 ### Standing height
 
@@ -142,29 +152,30 @@ From `src/data/doll.json`:
 - `heightOfRoom`: `0.333`
 - Room height: `4.6` units
 - Standing height: `0.333 * 4.6 = 1.5318` units
-- At 32 PPU: `1.5318 * 32 = 49.0176` px, drawn as **49 px** from the soles of the shoes to the top of the hair
+- At 256 PPU: `1.5318 * 256 = 392.1408` px, drawn as **392 px** from the soles of the shoes to the top of the hair
+- At 512 PPU: `1.5318 * 512 = 784.2816` px, drawn as **784 px**
 
 `figureLayout` in `src/doll/figure.ts` puts the top of the hair at `-height` and the hem and shoe soles at `y = 0`. Feet stand on `roomFloorLine`. Start stand is `standAt: 0.36` across the Living room.
 
-Sitting uses `SIT_HEIGHT_SCALE = 0.62` in `src/doll/sit.ts`, so the seated grey-box figure is about **30 px** tall (`49 * 0.62 = 30.4`). Real sitting art should read at that seated size. See the sitting pose below.
+Sitting uses `SIT_HEIGHT_SCALE = 0.62` in `src/doll/sit.ts`, so the seated grey-box figure is about **243 px** tall at 256 PPU (`392 * 0.62 = 243.04`). Real sitting art should read at that seated size. See the sitting pose below.
 
-### Master doll canvas
+### Master doll canvas (in-house, 256 PPU)
 
-Every standing doll layer and every wardrobe piece uses one shared canvas:
+Every standing in-house doll layer and every wardrobe piece used in the house uses one shared canvas:
 
 | | |
 |---|---|
-| Canvas | **48 x 64 px** |
-| Standing figure | **49 px** tall, feet on the bottom edge |
-| Headroom | **15 px** above the hair, for idle bob, buns, and bows |
-| Side room | hem is about **24 px** wide; 48 px leaves margin for arms, ponytail, and a held pose later |
+| Canvas | **384 x 512 px** |
+| Standing figure | **392 px** tall, feet on the bottom edge |
+| Headroom | **120 px** above the hair, for idle bob, buns, and bows |
+| Side room | hem is about **188 px** wide; 384 px leaves margin for arms, ponytail, and a held pose later |
 | Anchor | bottom-center. Phaser origin `(0.5, 1.0)` |
-| Pixel of the anchor | `(24, 64)` if the PNG is measured with `y = 0` at the **bottom** edge, matching `figure.ts` feet space |
+| Pixel of the anchor | `(192, 512)` if the PNG is measured with `y = 0` at the **bottom** edge, matching `figure.ts` feet space |
 | PNG file coordinates | standard top-left origin is also fine, as long as every layer uses the **same** canvas and the feet sit on the bottom row |
 
-Export each layer as a full 48 x 64 PNG with transparent pixels around the drawing. Shared canvas means a shirt, a dress, and a pair of shoes line up with no per-piece offset.
+Export each layer as a full 384 x 512 PNG with transparent pixels around the drawing. Shared canvas means a shirt, a dress, and a pair of shoes line up with no per-piece offset.
 
-Idle bob is `0.018` of doll height (`IDLE_BOB_FRACTION` in `src/doll/idle.ts`), about **1 px**. Using-a-piece bob is `0.045`, about **2 px**. The 15 px headroom covers that.
+Idle bob is `0.018` of doll height (`IDLE_BOB_FRACTION` in `src/doll/idle.ts`), about **7 px**. Using-a-piece bob is `0.045`, about **18 px**. The 120 px headroom covers that.
 
 ### Layer stack and clothing slots
 
@@ -196,29 +207,29 @@ Current wardrobe ids in `looks.json`, for file names:
 
 Dye colours in `looks.json`: `#c45c78`, `#3d6f99`, `#5e8a54`, `#e0a33a`. Dress pieces have two dye areas, `bodice` and `hem`. Other slots have one area. The hem dye starts at `0.72` of the way down the skirt (`DRESS_HEM_START` in `paint.ts`).
 
-Author dyeable cloth as light neutral greyscale (`#d8d8d8` to `#f5f5f5`) with 2-3 shading tones, so a dye multiply keeps the shading. Keep outlines on a separate darker pass, or in a colour that still reads after dye.
+Author dyeable cloth as light neutral greyscale (`#d8d8d8` to `#f5f5f5`) with soft shading, so a dye multiply keeps the shading. Keep illustrated outlines on a separate darker pass, or in a colour that still reads after dye.
 
 Grey-box doll outline is `#6e5340`. Eyes are `#3f3a34`. Default doll colours in `doll.json`: skin `#e8b896`, body `#f4efe6`, hair `#6b4226`, top `#6f8fbf`, dress `#c45c78`, shoes `#3d342f`, accessory `#e0a33a`.
 
 ### Proportional landmarks
 
-Fractions from `figureLayout(height)`. Pixel values use standing height **49**. Local `y` is feet space: `0` at the soles, negative upward. Canvas `y` is from the top of the 64 px PNG.
+Fractions from `figureLayout(height)`. Pixel values use standing height **392** at 256 PPU. Local `y` is feet space: `0` at the soles, negative upward. Canvas `y` is from the top of the 512 px PNG.
 
-| Landmark | Fraction / formula | Local y at 49 px | Canvas y (from top) | Size at 49 px |
+| Landmark | Fraction / formula | Local y at 392 px | Canvas y (from top) | Size at 392 px |
 |---|---|---|---|---|
-| Hair top | `-height` | `-49` | `15` | hair radius `0.155 * h` = **8 px** |
-| Hair center | `-height + hairRadius` | `-41.4` | `23` | |
-| Head center | `hairCy + 0.02 * h` | `-40.4` | `24` | head radius `0.145 * h` = **7 px** |
-| Body top / shoulders | `headCy + headRadius - 0.02 * h` | `-34.3` | `30` | body `0.20 * h` wide = **10 px**, `0.26 * h` tall = **13 px** |
-| Arms | start `0.02 * h` below body top | `-33.3` | `31` | arm `0.06 * h` wide = **3 px**, `0.22 * h` tall = **11 px** |
-| Top / shirt | same top as body, height `0.7` of body | `-34.3` to `-25.4` | `30` to `39` | top width `1.15` of body = **11 px** |
-| Dress / waist | `bodyTop + bodyHeight * 0.55` | `-27.3` | `37` | top width `0.26 * h` = **13 px** |
-| Dress hem | `hemY = 0` | `0` | `64` | hem width `0.48 * h` = **24 px** |
-| Shoes | soles on `y = 0` | `-2.7` to `0` | `61` to `64` | shoe `0.12 * h` wide = **6 px**, `0.055 * h` tall = **3 px** |
-| Side hair | on the facing side (`+x`) | near the head | | lock about **5 x 10 px** |
-| Accessory | left of the head (`-x` in rest pose) | near the head | | radius `0.34` of head = **2 px** |
+| Hair top | `-height` | `-392` | `120` | hair radius `0.155 * h` = **61 px** |
+| Hair center | `-height + hairRadius` | `-331.2` | `181` | |
+| Head center | `hairCy + 0.02 * h` | `-323.4` | `189` | head radius `0.145 * h` = **57 px** |
+| Body top / shoulders | `headCy + headRadius - 0.02 * h` | `-274.4` | `238` | body `0.20 * h` wide = **78 px**, `0.26 * h` tall = **102 px** |
+| Arms | start `0.02 * h` below body top | `-266.6` | `245` | arm `0.06 * h` wide = **24 px**, `0.22 * h` tall = **86 px** |
+| Top / shirt | same top as body, height `0.7` of body | `-274.4` to `-203.1` | `238` to `309` | top width `1.15` of body = **90 px** |
+| Dress / waist | `bodyTop + bodyHeight * 0.55` | `-218.3` | `294` | top width `0.26 * h` = **102 px** |
+| Dress hem | `hemY = 0` | `0` | `512` | hem width `0.48 * h` = **188 px** |
+| Shoes | soles on `y = 0` | `-21.6` to `0` | `490` to `512` | shoe `0.12 * h` wide = **47 px**, `0.055 * h` tall = **22 px** |
+| Side hair | on the facing side (`+x`) | near the head | | lock about **43 x 77 px** |
+| Accessory | left of the head (`-x` in rest pose) | near the head | | radius `0.34` of head = **19 px** |
 
-Use these as guides. Pixel art can simplify a circle into a readable cluster, as long as the hair top stays at 49 px, the soles stay on the bottom row, and the hem stays about 24 px wide.
+Use these as guides. Illustrated art can soften a circle, as long as the hair top stays at 392 px, the soles stay on the bottom row, and the hem stays about 188 px wide.
 
 ### Facing and sitting pose
 
@@ -226,7 +237,7 @@ Standing:
 
 - `facing: 1` faces right. `facing: -1` faces left (`layers.ts`).
 - Draw the default standing doll **facing right**. The side-hair lock sits on the right of the head.
-- Flip the whole 48 x 64 stack horizontally for left. Keep lighting readable after the flip; a 1 px outline still reads.
+- Flip the whole 384 x 512 stack horizontally for left. Keep lighting readable after the flip.
 
 Sitting, from `src/doll/sit.ts` and `PlayerDoll.ts`:
 
@@ -236,37 +247,52 @@ Sitting, from `src/doll/sit.ts` and `PlayerDoll.ts`:
 - `SIT_FACING = 1`. While sitting she looks out of the cutaway, toward the open front of the room. She is not mirrored left or right.
 - Grey-box sit scales the standing figure by `0.62` and drops the shoes toward the room floor, so she reads as seated.
 
-For pixel art, draw a **sitting pose** on the same 48 x 64 canvas, front-facing, about **30 px** from seat to hair. Export sitting versions of the same layer stack. Shoes still reach toward the floor under the seat. Do not squash the standing PNG at runtime; a dedicated sitting drawing stays crisp.
+For illustrated art, draw a **sitting pose** on the same 384 x 512 canvas, front-facing, about **243 px** from seat to hair. Export sitting versions of the same layer stack. Shoes still reach toward the floor under the seat. Do not squash the standing PNG at runtime; a dedicated sitting drawing stays crisp.
+
+## 3a. Paper-doll and outfits tier (512 px/unit)
+
+The layered paper-doll character and clothing / glamour assets for the future full-screen dress-up UI are authored at **512 px per world unit**. That overlay is inspired by Guild Wars 2 and Final Fantasy XIV Hero / Glamour panels: a large doll, readable cloth, and sharp outfit layers.
+
+- Standing doll: `1.5318 * 512 = 784.2816` px, drawn as **784 px** tall.
+- Master canvas: **768 x 1024 px** (double the 256 PPU 384 x 512 canvas).
+- Headroom: **240 px** above the hair.
+- Hem: about **376 px** wide.
+- Sitting pose: about **486 px** from seat to hair.
+- Anchor: bottom-center, same as the in-house doll.
+
+These 512 PPU layers stay razor-sharp in the full-screen wardrobe overlay. Inside the 256 px/unit house they scale smoothly to half size (384 x 512 display). Linear filtering keeps that downscale clean.
+
+DH-040 is the later doll and clothing art story. This section is the size and export rule those assets follow. Grey-box wardrobe play stays as it is until that story lands.
 
 ## 4. Furniture assets
 
 All 12 catalog pieces from `src/data/items.json`. Width runs along the floor. Height is how tall the piece stands. Both use the same world units as a room.
 
-Canvas sizes use `units * 32`, then nearest integer. Exact products are in parentheses when they are not already whole.
+Canvas sizes use `units * 256`, then nearest integer. Exact products are in parentheses when they are not already whole.
 
 | ID | Name | World size | Canvas (W x H px) | Tags | Seat line from bottom | Alignment notes |
 |---|---|---|---|---|---|---|
-| `bed` | Bed | `3 x 1.4` | **96 x 45** (44.8) | `cozy`, `sittable` | **19 px** (`18.816`) | Long low piece. Seat / mattress top at 42% of height. Optional 2-4 px top-surface foreshortening. |
-| `table` | Table | `2.2 x 1.2` | **70 x 38** (70.4 x 38.4) | `kitchen` | - | Tabletop may show 2-4 px of top surface. Legs flush to the bottom row. |
-| `chair` | Chair | `1 x 1.3` | **32 x 42** (41.6) | `sittable` | **17 px** (`17.472`) | Seat top at 17 px. Backrest rises above the seat. Width matches one world unit. |
-| `sofa` | Sofa | `3.2 x 1.3` | **102 x 42** (102.4 x 41.6) | `cozy`, `sittable` | **17 px** (`17.472`) | Same seat height as the chair, so the sitting doll fits both. |
-| `lamp` | Lamp | `0.7 x 1.8` | **22 x 58** (22.4 x 57.6) | `cozy` | - | Tall thin piece. Shade at the top. Base flush to the floor. |
-| `bookshelf` | Bookshelf | `1.4 x 2.2` | **45 x 70** (44.8 x 70.4) | `books` | - | Wall-backed tall piece. Back can meet the wall visually; feet still sit on the floor line. |
-| `stove` | Stove | `1.6 x 1.5` | **51 x 48** (51.2) | `kitchen` | - | Kitchen appliance. Cooktop may use 2-4 px foreshortening. |
-| `fridge` | Fridge | `1.2 x 2.1` | **38 x 67** (38.4 x 67.2) | `kitchen` | - | Wall-backed tall piece. Door faces the room. |
-| `rug` | Rug | `2.6 x 1.6` | **83 x 51** (83.2 x 51.2) | `cozy` | - | Catalog box is tall because the grey box uses the same standing rectangle as other pieces. Draw the rug **flat and low** on the floor band, inside that canvas, with transparent pixels above the rug. Bottom row still touches the floor line. Optional 2-4 px of far-edge foreshortening. |
-| `plant` | Plant | `0.9 x 1.6` | **29 x 51** (28.8 x 51.2) | `cozy` | - | Pot on the floor line. Leaves fill the height. |
-| `wardrobe` | Wardrobe | `1.6 x 2.2` | **51 x 70** (51.2 x 70.4) | `cozy` | - | Wall-backed tall piece, same height as the bookshelf. |
-| `desk` | Desk | `2 x 1.2` | **64 x 38** (38.4) | `books` | - | Same height family as the table. Top may show 2-4 px of surface. |
+| `bed` | Bed | `3 x 1.4` | **768 x 358** (358.4) | `cozy`, `sittable` | **151 px** (`150.528`) | Long low piece. Seat / mattress top at 42% of height. Optional soft top-surface foreshortening, kept flat and orthographic. |
+| `table` | Table | `2.2 x 1.2` | **563 x 307** (563.2 x 307.2) | `kitchen` | - | Tabletop may show a little top surface. Legs flush to the bottom row. |
+| `chair` | Chair | `1 x 1.3` | **256 x 333** (332.8) | `sittable` | **140 px** (`139.776`) | Seat top at 140 px. Backrest rises above the seat. Width matches one world unit. |
+| `sofa` | Sofa | `3.2 x 1.3` | **819 x 333** (819.2 x 332.8) | `cozy`, `sittable` | **140 px** (`139.776`) | Same seat height as the chair, so the sitting doll fits both. |
+| `lamp` | Lamp | `0.7 x 1.8` | **179 x 461** (179.2 x 460.8) | `cozy` | - | Tall thin piece. Shade at the top. Base flush to the floor. |
+| `bookshelf` | Bookshelf | `1.4 x 2.2` | **358 x 563** (358.4 x 563.2) | `books` | - | Wall-backed tall piece. Back can meet the wall visually; feet still sit on the floor line. |
+| `stove` | Stove | `1.6 x 1.5` | **410 x 384** (409.6) | `kitchen` | - | Kitchen appliance. Cooktop may use a little foreshortening. |
+| `fridge` | Fridge | `1.2 x 2.1` | **307 x 538** (307.2 x 537.6) | `kitchen` | - | Wall-backed tall piece. Door faces the room. |
+| `rug` | Rug | `2.6 x 1.6` | **666 x 410** (665.6 x 409.6) | `cozy` | - | Catalog box is tall because the grey box uses the same standing rectangle as other pieces. Draw the rug **flat and low** along the bottom edge of its canvas, with transparent space above the rug, so the existing hitbox stays intact. Bottom row still touches the floor line. |
+| `plant` | Plant | `0.9 x 1.6` | **230 x 410** (230.4 x 409.6) | `cozy` | - | Pot on the floor line. Leaves fill the height. |
+| `wardrobe` | Wardrobe | `1.6 x 2.2` | **410 x 563** (409.6 x 563.2) | `cozy` | - | Wall-backed tall piece, same height as the bookshelf. |
+| `desk` | Desk | `2 x 1.2` | **512 x 307** (307.2) | `books` | - | Same height family as the table. Top may show a little surface. |
 
 Default grey-box fills, for reference: bed `#c4a484`, table `#b9896a`, chair `#8d6a4a`, sofa `#c46b6b`, lamp `#e0b84a`, bookshelf `#7d5a40`, stove `#6e6a66`, fridge `#d7e2ea`, rug `#8f4d3a`, plant `#6a8f5a`, wardrobe `#6f5344`, desk `#a9845a`. Grey-box outline is `#3f3a34` (`PIECE_OUTLINE` in `src/furniture/tint.ts`).
 
-Tallest pieces are the bookshelf and wardrobe at **70 px**. Room interior above the floor line is about **133 px**, so those pieces sit well below the ceiling band. The standing doll is **49 px**, shorter than the lamp (**58 px**) and taller than the chair back (**42 px**).
+Tallest pieces are the bookshelf and wardrobe at **563 px**. Room interior above the floor line is about **1060 px**, so those pieces sit well below the ceiling band. The standing doll is **392 px**, shorter than the lamp (**461 px**) and taller than the chair back (**333 px**).
 
 ### Anchor and baseline
 
 - Anchor every furniture PNG at bottom-center: Phaser origin `(0.5, 1.0)`.
-- The bottom pixel row of the opaque drawing touches the bottom edge of the canvas.
+- The bottom of the opaque drawing touches the bottom edge of the canvas.
 - Leave zero transparent padding under feet, legs, plinths, or the rug fringe.
 - Placement in the game sets the piece bottom on `roomFloorLine` (`pieceRect` in `StageScene`). Extra padding makes the piece float.
 
@@ -280,15 +306,15 @@ Horizontal trim: either export at the exact canvas width in the table, or center
 seatY = floorY - pieceHeight * 0.42
 ```
 
-Y grows downward, so the seat is 42% of the piece height above the floor.
+Y grows downward, so the seat is 42% of the piece height above the floor. `SEAT_HEIGHT_FRACTION = 0.42`.
 
 | Piece | World height | Seat height | Seat line on the art canvas |
 |---|---|---|---|
-| Chair | `1.3` units = `41.6` px | `17.472` px | **17 px** up from the bottom of the 42 px canvas |
-| Sofa | `1.3` units = `41.6` px | `17.472` px | **17 px** up from the bottom of the 42 px canvas |
-| Bed | `1.4` units = `44.8` px | `18.816` px | **19 px** up from the bottom of the 45 px canvas |
+| Chair | `1.3` units = `332.8` px | `139.776` px | **140 px** up from the bottom of the 333 px canvas |
+| Sofa | `1.3` units = `332.8` px | `139.776` px | **140 px** up from the bottom of the 333 px canvas |
+| Bed | `1.4` units = `358.4` px | `150.528` px | **151 px** up from the bottom of the 358 px canvas |
 
-Paint the sittable surface on that line. The sitting doll's seat contact lands there. Chair and sofa share one seat height so one sitting pose fits both. The bed seat is 2 px higher, still inside the same sitting drawing.
+Paint the sittable surface on that line. The sitting doll's seat contact lands there. Chair and sofa share one seat height so one sitting pose fits both. The bed seat is 11 px higher, still inside the same sitting drawing.
 
 The table and desk are **not** sittable, even though they are furniture a child might expect to sit at. Sit stays on the three ids in `SITTABLE_ITEM_IDS`.
 
@@ -307,12 +333,12 @@ The colour pop-up uses eight tints from `src/data/items.json`:
 | Purple | `#7b61a8` |
 | Pink | `#d16b8a` |
 
-Today a tint replaces the grey-box fill and leaves the outline `#3f3a34`. Pixel art needs a tint-ready convention so wood, metal, and ceramic keep their material.
+Today a tint replaces the grey-box fill and leaves the outline `#3f3a34`. Illustrated furniture needs a tint-ready convention so wood, metal, and ceramic keep their material.
 
 **Default for furniture: two-layer split.**
 
-1. `public/assets/furniture/<id>.png` - fixed base. Wood, metal, ceramic, glass, soil, book pages. Painted in final colour. This layer ignores the tint.
-2. `public/assets/furniture/<id>-tint.png` - tintable mask. Fabric, cushions, lamp shade, rug field, plant pot glaze, painted doors. Light neutral greyscale `#d8d8d8` to `#f5f5f5`, with 2-3 shading tones. Transparent where the base shows through.
+1. `public/assets/furniture/<id>.png` - natural untinted illustration. Wood, metal, ceramic, glass, soil, book pages. Painted in final colour. This layer ignores the tint.
+2. `public/assets/furniture/<id>-tint.png` - tintable overlay mask over the tintable region. Fabric, cushions, lamp shade, rug field, plant pot glaze, painted doors. Light neutral greyscale `#d8d8d8` to `#f5f5f5`, with soft shading. Transparent where the base shows through. Applied only when a swatch is picked.
 
 A multiply of the chosen swatch over the greyscale mask keeps shading and stops a wooden bed frame turning neon pink.
 
@@ -324,29 +350,30 @@ Test every piece against all eight tints before export. Pink and Yellow are the 
 
 ### Perspective
 
-Straight-on dollhouse cutaway, matching the current side view. The child looks into the open front of each room.
+Flat orthographic front elevation, matching the current side cutaway. The child looks into the open front of each room. No perspective. No drop shadow.
 
-Optional foreshortening: **2-4 px** of top surface on tables, desks, beds, stove tops, and rugs. Keep that depth the same on every piece so a table and a desk still share a family. Walls, wardrobe doors, fridge doors, and the doll stay straight-on.
+Optional foreshortening stays shallow and the same on every piece so a table and a desk still share a family. Walls, wardrobe doors, fridge doors, and the doll stay straight-on.
 
 ### Lighting
 
-Top-left key light. Soft, warm, toy-like. Ages 5-10 should read the silhouette first, then the colour. Shadows are 1-2 px, tucked on the bottom-right of forms. Keep contrast gentle. The grey-box stage background is `#d9d3c7`; room art can sit on that warm neutral.
+Soft top-left lighting. Warm, toy-like, storybook. Ages 5-10 should read the silhouette first, then the colour. Keep contrast gentle. The grey-box stage background is `#d9d3c7`; room art can sit on that warm neutral.
 
 ### Outlines and shading
 
-- 1 px outline in a darker hue of the local material. Warm brown `#6e5340` (doll) or `#3f3a34` (furniture) are the current grey-box outline colours and are good starting points.
+- Warm dark-brown illustrated outlines. `#6e5340` (doll) or `#3f3a34` (furniture) are the current grey-box outline colours and are good starting points.
 - Use pure `#000000` only if a material truly needs it. Prefer a tinted dark.
-- 2-3 shading tones per material: base, shadow, highlight.
-- Clusters of pixels stay chunky enough to read when the camera zooms out to the whole house.
+- Soft painterly shading per material: base, shadow, highlight.
+- Forms stay readable when the camera zooms out to the whole house.
 
 ### Export
 
-- PNG-32, transparent background.
-- Nearest-neighbor only. Hard pixel edges.
-- No anti-aliasing, no blur, no semi-transparent fringe or halo.
+- PNG-32, clean smooth anti-aliased transparent background.
+- No white background halos.
+- No forced binary 0/255 alpha. Soft illustrated edges keep partial alpha.
 - Furniture and room pieces: exact canvas size from the tables above, drawing flush to the bottom edge.
-- Doll layers: full 48 x 64 canvas, feet on the bottom edge.
-- Index colour or truecolour both work, as long as alpha is 0 or 255 on exported edges.
+- In-house doll layers: full 384 x 512 canvas, feet on the bottom edge.
+- Paper-doll and outfit masters: full 768 x 1024 canvas at 512 PPU, feet on the bottom edge.
+- Truecolour with a real alpha channel.
 
 ### File names and folders
 
@@ -369,24 +396,25 @@ public/assets/doll/sit/<slot>/<piece-id>.png
 
 Examples:
 
-- `public/assets/rooms/living-room.png` - 320 x 148
-- `public/assets/furniture/chair.png` and `public/assets/furniture/chair-tint.png` - 32 x 42
-- `public/assets/doll/dress/dress-flare.png` - 48 x 64
-- `public/assets/doll/sit/top/top-shirt.png` - 48 x 64 sitting layer
+- `public/assets/rooms/living-room.png` - 2560 x 1178
+- `public/assets/furniture/chair.png` and `public/assets/furniture/chair-tint.png` - 256 x 333
+- `public/assets/doll/dress/dress-flare.png` - 384 x 512 in the house, or 768 x 1024 as a 512 PPU paper-doll master
+- `public/assets/doll/sit/top/top-shirt.png` - matching sitting layer on the same canvas family
 
 Ids stay exactly as in the JSON. Never rename or renumber an id.
 
 ### Quick QA checklist
 
-1. Drop the standing doll silhouette (49 px on the 48 x 64 canvas) next to the chair, sofa, bed, table, and doorway. The doll should read as about one third of the 148 px room.
-2. Check doorway clearance: 62 px opening, doll 49 px, stair column about 28 px in the Living room and Bedroom.
-3. Confirm every furniture bottom row sits on the floor line, with no transparent gap under the legs.
-4. Confirm chair and sofa seat lines at 17 px, bed seat line at 19 px, and the sitting doll lands on those lines.
+1. Drop the standing doll silhouette (392 px on the 384 x 512 canvas) next to the chair, sofa, bed, table, and doorway. The doll should read as about one third of the 1178 px room.
+2. Check doorway clearance: 495 px opening, doll 392 px, stair column about 222 px in the Living room and Bedroom.
+3. Confirm every furniture bottom sits on the floor line, with no transparent gap under the legs.
+4. Confirm chair and sofa seat lines at 140 px, bed seat line at 151 px, and the sitting doll lands on those lines.
 5. Flip the standing doll to face left. Layers still line up.
 6. Stack every wardrobe piece on the body. No shirt floats off the torso; no shoe leaves the bottom row.
 7. Run all eight furniture tints on the tint mask. Wood and metal stay wood and metal.
-8. Zoom the mock with nearest-neighbor. Pixel edges stay square. No halo, no mixed pixel sizes.
-9. Rug reads as a flat floor piece. Bookshelf, wardrobe, and fridge read as tall wall-backed pieces.
+8. Zoom the mock with linear filtering. Edges stay smooth. No white halo, no pixelated CSS on tray thumbnails.
+9. Rug reads as a flat floor piece drawn low on its canvas, with transparent space above. Bookshelf, wardrobe, and fridge read as tall wall-backed pieces.
 10. File names match ids. Canvas sizes match the tables.
+11. Paper-doll masters at 512 PPU stay sharp in a full-screen mock, and scale cleanly to half size in the 256 house.
 
-When a later story wires these files into Phaser, keep `pixelArt: true` and `roundPixels: true`, place furniture with origin `(0.5, 1.0)` on `roomFloorLine`, and place the doll with the same bottom-center anchor on that line.
+When DH-047 wires furniture files into Phaser, set `pixelArt: false` and `roundPixels: false`, switch the world from 32 to 256 px per unit, place furniture with origin `(0.5, 1.0)` on `roomFloorLine`, and place the doll with the same bottom-center anchor on that line.
