@@ -333,49 +333,68 @@ Done when npm test and npm run smoke pass locally and in CI and the PR is open (
 
 ## F-01.05 - Room backgrounds
 
-High-fidelity wall and background art for each room. This is house look-and-feel, separate from doll and clothing art (DH-040).
+Illustrated interiors and house trim for each room at 256 px/unit. This is house look-and-feel, separate from doll and clothing art (DH-040) and furniture art (DH-047).
 
-### DH-042 - Swap room background art
+### DH-042 - Illustrated room backgrounds and house trim (256 px/unit)
 
 | | |
 |---|---|
 | **As a** | child |
-| **I want** | to choose a wall and background look for a room |
-| **So that** | that room matches the story I am playing |
+| **I want** | to see a cozy illustrated room and house around my doll |
+| **So that** | the dollhouse looks like a real toy home I can play in |
 
-**Parent:** F-01.05 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-002
+**Parent:** F-01.05 · **Priority:** Could · **State:** Draft · **Estimate:** 5 · **Depends on:** DH-047
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Unestimated and unfunded until Andrew decides. This is the other half of the DH-040 split: high-fidelity wall and background art only. Doll and clothing art stays on DH-040. The split was decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). This is illustrated room and house-trim art only. Doll and clothing art stays on DH-040. Furniture art stays on DH-047. DH-047 switches the world from 32 to 256 px per unit, so this story depends on DH-047.
 
-**Estimate reason:** Unestimated. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone.
+**Estimate reason:** Medium ambiguity on painted floor alignment with 2.5D furniture, several systems (four rooms, stairs, front door, shell trim, locked overlay, fallback), new illustrated interiors, feel-heavy on a tablet, canvas sizes and fallback are checkable while look-clean needs the Android tablet.
 
-**Note:** Each room can have 3 or 4 styles. The Living room is the example. The child chooses one style for that room. Grey-box furniture stays on top of the new background. The Gray box prototype done milestone is complete. This story stays Draft and unfunded until Andrew decides.
-
-#### Open questions
-
-- [ ] Does the chosen background need to be in the save, and is 3 or 4 the count for every room? Default if unanswered: 3 or 4 styles per room in data, and the choice lasts for the session until a later save story covers it. The estimate stays TBD until Andrew sets it.
+**Note:** One cozy 2D illustrated interior per room at 256 px/unit, following `docs/04-art-standard.md`: `living-room` (`2560 x 1178`), `kitchen` (`1664 x 1178`), `bedroom` (`2560 x 1178`), and `reading-nook` (`1664 x 1178`). Every room paints a **118 px** visible wooden floor band and baseboard at the bottom, with `roomFloorLine` at `y = 1060` from the top of the 1178 px canvas, so 2.5D illustrated furniture legs and flat rugs sit on the floor surface rather than overlapping wallpaper. Include illustrated stairs (`public/assets/house/stairs.png` in the ~222 px stair column), the front door (`public/assets/house/front-door.png`), and cutaway house shell trim (roof, outer side walls, floor slab). Keep doorway clearance (`495 px`) open between unlocked adjacent rooms. The locked Reading Nook keeps the existing dim overlay on the same canvas. Art authoring: Grok Bot generates and commits the room and house-trim PNGs under `public/assets/rooms/` and `public/assets/house/`. Phaser loads them with graceful fallback to the existing grey-box rectangles if any PNG is missing. Swappable wallpaper styles (3-4 styles per room plus a picker UI) are deferred to a later story or pack. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
 
 ```gherkin
-Feature: DH-042 Swap room background art
+Feature: DH-042 Illustrated room backgrounds and house trim (256 px/unit)
 
-  Scenario: Styles for the Living room
-    Given the Living room is on screen
-    When I open its background choices
-    Then I see 3 or 4 high-fidelity wall and background styles for that room
-    And each choice is at least 64 CSS px
+  Scenario: Four illustrated rooms
+    Given DH-047 has switched the world to 256 pixels per unit
+    And the house is open on the tablet in landscape
+    When I look at each room
+    Then the Living room shows one illustrated interior from public/assets/rooms/living-room.png at 2560 x 1178
+    And the Kitchen shows one illustrated interior from public/assets/rooms/kitchen.png at 1664 x 1178
+    And the Bedroom shows one illustrated interior from public/assets/rooms/bedroom.png at 2560 x 1178
+    And the Reading Nook, once unlocked, shows one illustrated interior from public/assets/rooms/reading-nook.png at 1664 x 1178
 
-  Scenario: Choose a look
-    Given the Living room background choices are open
-    When I tap a style
-    Then that room's walls and background change to the style I tapped
-    And the furniture stays where it is
+  Scenario: Floor band and baseboard
+    Given an illustrated room is on screen
+    When I look at the bottom of that room
+    Then a visible wooden floor band and baseboard about 118 px tall sits along the bottom
+    And roomFloorLine is at y = 1060 from the top of the 1178 px canvas
+    And illustrated furniture legs and a flat rug sit on that floor surface
+    And those pieces do not overlap the wallpaper
 
-  Scenario: Another room keeps its own look
-    Given I have chosen a Living room style
-    And another room has its own styles in data
-    When I choose a style in that other room
-    Then only that room changes
-    And the Living room keeps the style I already picked
+  Scenario: Locked Reading Nook keeps the dim overlay
+    Given the Reading Nook is still locked
+    When I look at that slot
+    Then the illustrated Reading Nook canvas is still 1664 x 1178
+    And the existing locked dim overlay is still drawn on top
+
+  Scenario: Stairs, front door and house trim
+    Given the house is on screen
+    When I look at the cutaway
+    Then illustrated stairs from public/assets/house/stairs.png sit in the stair column about 222 px wide
+    And the illustrated front door from public/assets/house/front-door.png sits on the Living room floor line
+    And the roof, outer side walls and floor slab show illustrated house trim
+    And a doorway clearance of 495 px stays open between unlocked adjacent rooms
+
+  Scenario: Missing art falls back
+    Given a room or house-trim PNG is missing from public/assets/rooms/ or public/assets/house/
+    When I open the house
+    Then that missing piece still shows the existing grey-box rectangle
+    And the rest of the house still draws
+
+  Scenario: Checks stay green
+    Given the illustrated rooms and house trim are in the build
+    When I run npm test and npm run smoke
+    Then both commands pass
 ```
 
 ---
