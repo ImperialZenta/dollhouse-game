@@ -399,3 +399,84 @@ Feature: DH-018 Put the bed back together
 ```
 
 ---
+
+## F-03.05 - Furniture art
+
+2D pixel-art furniture for the 12 catalog pieces. This is furniture look-and-feel, separate from doll and clothing art (DH-040) and room background art (DH-042). Stand-alone relative to those two stories.
+
+### DH-047 - 2D pixel-art furniture for all 12 items
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | to see drawings of the furniture I place, and to colour them |
+| **So that** | my house looks like a toy home I can decorate |
+
+**Parent:** F-03.05 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-046, DH-012, DH-013, DH-015
+
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Unestimated and unfunded until Andrew decides. Stand-alone relative to DH-040 and DH-042: this story does not depend on them. Decided by Andrew Rose in Grok Bot chat, Dec 18, 2026 (America/Vancouver).
+
+**Estimate reason:** Unestimated. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone.
+
+**Note:** Covers all 12 catalog items in `src/data/items.json`: `bed`, `table`, `chair`, `sofa`, `lamp`, `bookshelf`, `stove`, `fridge`, `rug`, `plant`, `wardrobe`, `desk`. Art authoring: Grok Bot generates and pixel-cleans all 12 furniture PNG pairs (`public/assets/furniture/<id>.png` plus `public/assets/furniture/<id>-tint.png`, following `docs/04-art-standard.md`: exact W x H canvases at 32 PPU, bottom-center `(0.5, 1.0)` anchor with zero transparent bottom rows, hard 0/255 alpha, 1 px warm dark-brown outlines, and seat cushion tops aligned to 17 px for `chair` and `sofa` and 19 px for `bed`) using the AI image generation plus Python pixel-cleanup pipeline validated on the test Sofa, and commits them to the branch. Phaser loading and rendering: add `preload()` in `StageScene` to load all 12 furniture sprites and tint masks from `public/assets/furniture/`, with graceful fallback to the existing grey-box rectangle if any PNG is missing. Render placed pieces (`paintAllStanding`, keeping `furniture-<id>` naming and depth 4) and dragged carry ghosts (`syncCarryGraphics`, depth 12) at native 32 PPU size, with no per-sprite scaling. Untinted pieces show their natural art colours. When the player selects one of the 8 swatches (`tintSelected`), multiply the swatch onto `<id>-tint.png` over the fixed base layer so wood, metal and outlines keep their natural material. Keep the current rug hitbox as-is. Furniture tray (`src/furniture/trayView.ts`): replace the coloured CSS blocks with crisp pixelated `<img>` thumbnails (`image-rendering: pixelated`) showing each piece's actual art, and update the matching checks in `tests/smoke/furniture.spec.ts` while keeping `readPieces` colour reporting and `npm test` plus `npm run smoke` green. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+
+```gherkin
+Feature: DH-047 2D pixel-art furniture for all 12 items
+
+  Scenario: Tray shows the real art
+    Given the house is on screen
+    When I tap the furniture button (at least 64 CSS px)
+    Then the tray shows 12 pieces from src/data/items.json
+    And each piece is a crisp pixelated picture of that furniture, not a coloured CSS block
+    And every piece is at least 64 CSS px across
+
+  Scenario: Place a piece and see its art
+    Given I have tapped a piece in the tray
+    When I tap an empty floor spot in a room
+    Then the piece stands on that room's floor as a drawing at native 32 PPU size
+    And it is not scaled on its own to fit the room
+    And its feet sit on the floor line
+
+  Scenario: All 12 catalog pieces
+    Given src/data/items.json lists bed, table, chair, sofa, lamp, bookshelf, stove, fridge, rug, plant, wardrobe and desk
+    When I place each of those pieces
+    Then each one shows its own drawing from public/assets/furniture/
+
+  Scenario: Untinted natural colours
+    Given a piece is standing in a room and I have not chosen a swatch
+    When I look at that piece
+    Then it shows its natural art colours
+
+  Scenario: Tint keeps wood and metal
+    Given the pop-up for a piece is open
+    When I tap one of the eight colour swatches
+    Then the tintable parts of that piece take the swatch colour
+    And wood, metal and outlines keep their natural material
+    And its shape stays the same
+
+  Scenario: Drag still carries the drawing
+    Given a piece is standing in a room
+    When I press on it and drag
+    Then the carry ghost follows my finger as that piece's drawing
+    And the view does not scroll
+
+  Scenario: Missing art falls back
+    Given a furniture PNG is missing from public/assets/furniture/
+    When I open the tray or place that piece
+    Then that piece still shows the existing grey-box rectangle
+    And the game still runs
+
+  Scenario: Rug hitbox stays as it is
+    Given a rug is standing in a room
+    When I tap or drag the rug
+    Then the rug still uses the current hitbox
+    And I can still select it, move it and put it away
+
+  Scenario: Checks stay green
+    Given the furniture art is in the game
+    When I run npm test and npm run smoke
+    Then both commands pass
+    And readPieces still reports each piece's colour
+```
+
+---
