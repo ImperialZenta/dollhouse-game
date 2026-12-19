@@ -7,6 +7,8 @@
  * A press on empty space is not a pickup. Nothing here is saved.
  */
 
+import { worldClamp } from '../house/layout'
+
 /** A grey block smaller than a thumb still has a touch target this wide. */
 export const MIN_PIECE_TOUCH_CSS_PX = 48
 
@@ -102,13 +104,13 @@ export function carryFollowFrame(
   const lift = CARRY_LIFT_CSS_PX / safeZoom
   const safeWidth = width > 0 ? width : 1
   const safeHeight = height > 0 ? height : 1
-  const shadowHeight = Math.max(Math.min(safeHeight * 0.22, 28), 10)
+  const shadowHeight = Math.max(Math.min(safeHeight * 0.22, worldClamp(28)), worldClamp(10))
   return {
     left: unliftedLeft,
     top: unliftedTop - lift,
     shadowX: unliftedLeft + safeWidth / 2,
     shadowY: unliftedTop + safeHeight - shadowHeight / 2,
-    shadowWidth: Math.max(safeWidth * 0.72, 12),
+    shadowWidth: Math.max(safeWidth * 0.72, worldClamp(12)),
     shadowHeight,
     lift,
     shadowAlpha: 0.4,
@@ -132,13 +134,13 @@ export function carrySlideFrame(
   const lift = Math.max(0, from.lift) * (1 - eased)
   const safeWidth = width > 0 ? width : 1
   const safeHeight = height > 0 ? height : 1
-  const shadowHeight = Math.max(Math.min(safeHeight * 0.22, 28), 10)
+  const shadowHeight = Math.max(Math.min(safeHeight * 0.22, worldClamp(28)), worldClamp(10))
   return {
     left,
     top,
     shadowX: left + safeWidth / 2,
     shadowY: top + safeHeight + lift - shadowHeight / 2,
-    shadowWidth: Math.max(safeWidth * 0.72, 12),
+    shadowWidth: Math.max(safeWidth * 0.72, worldClamp(12)),
     shadowHeight,
     lift,
     shadowAlpha: 0.4 * (1 - eased),

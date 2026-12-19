@@ -6,6 +6,8 @@
  * writes the colour into the tablet save. A reload still starts from the catalog colour until DH-029.
  */
 
+import { worldClamp } from '../house/layout'
+
 export const SWATCH_CSS_PX = 48
 
 /** Shared grey-box outline. Tint never changes it. */
@@ -71,9 +73,9 @@ export function applyTint(current: string, chosen: string, palette: readonly Tin
 /** Stroke width for a grey-box piece. It follows the width, not the fill. */
 export function pieceOutlineWidth(width: number): number {
   if (!Number.isFinite(width) || !(width > 0)) {
-    return 3
+    return worldClamp(3)
   }
-  return Math.max(3, width * 0.04)
+  return Math.max(worldClamp(3), width * 0.04)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

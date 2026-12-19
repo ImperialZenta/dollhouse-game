@@ -5,9 +5,9 @@ const limits = zoomLimits(1280, 800, 2000, 900, 400)
 
 describe('house fit zoom', () => {
   it('fills a landscape tablet and still overflows so there is somewhere to scroll', () => {
-    const zoom = houseFitZoom(1280, 800, 744, 350)
-    expect(744 * zoom).toBeGreaterThan(1280)
-    expect(350 * zoom).toBeGreaterThan(800 * 0.9)
+    const zoom = houseFitZoom(1280, 800, 5944, 2790)
+    expect(5944 * zoom).toBeGreaterThan(1280)
+    expect(2790 * zoom).toBeGreaterThan(800 * 0.9)
   })
 })
 

@@ -52,8 +52,8 @@ const game = new Phaser.Game({
   parent: 'game',
   backgroundColor: '#d9d3c7',
   banner: false,
-  pixelArt: true,
-  roundPixels: true,
+  pixelArt: false,
+  roundPixels: false,
   disableContextMenu: true,
   input: {
     activePointers: 2,
@@ -189,6 +189,8 @@ function whenStageReady(run: (scene: StageScene) => void): void {
   });
 }
 
+closeDollMaker();
+
 installDollMaker((look) => {
   const scene = stageScene();
   if (scene) {
@@ -200,7 +202,15 @@ if (savedProgress) {
   closeDollMaker();
   startSidewaysPlay();
   whenStageReady((scene) => {
-    bindHouse(scene, savedProgress.doll.looks, savedProgress);
+    scene.whenFurnitureReady(() => {
+      bindHouse(scene, savedProgress.doll.looks, savedProgress);
+    });
+  });
+} else {
+  whenStageReady((scene) => {
+    scene.whenFurnitureReady(() => {
+      openDollMaker();
+    });
   });
 }
 

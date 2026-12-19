@@ -68,25 +68,42 @@ test('open the furniture tray, swipe through every piece, and close it', async (
 
   const pieces = page.getByRole('list', { name: 'Furniture pieces' }).getByRole('listitem')
   await expect(pieces).toHaveCount(NAMES.length)
+  await expect
+    .poll(async () =>
+      pieces.evaluateAll((elements) =>
+        elements.every((element) => {
+          const art = element.querySelector('.furniture-art')
+          return art instanceof HTMLImageElement && art.complete && art.naturalWidth > 0
+        }),
+      ),
+    )
+    .toBe(true)
   const boxes = await pieces.evaluateAll((elements) =>
     elements.map((element) => {
       const box = element.getBoundingClientRect()
-      const block = element.querySelector('.furniture-block')
+      const art = element.querySelector('.furniture-art')
       const name = element.querySelector('.furniture-name')
+      const rendering = art instanceof HTMLElement ? getComputedStyle(art).imageRendering : ''
       return {
         width: box.width,
         height: box.height,
         name: name?.textContent ?? '',
-        colour: block instanceof HTMLElement ? block.dataset.colour ?? '' : '',
+        src: art instanceof HTMLImageElement ? art.getAttribute('src') ?? '' : '',
+        naturalWidth: art instanceof HTMLImageElement ? art.naturalWidth : 0,
+        rendering,
       }
     }),
   )
   expect(boxes.map((box) => box.name)).toEqual(NAMES)
-  for (const box of boxes) {
+  const ids = ['bed', 'table', 'chair', 'sofa', 'lamp', 'bookshelf', 'stove', 'fridge', 'rug', 'plant', 'wardrobe', 'desk']
+  for (const [index, box] of boxes.entries()) {
     expect(box.width).toBeGreaterThanOrEqual(64)
     expect(box.height).toBeGreaterThanOrEqual(64)
-    expect(box.colour).toMatch(/^#[0-9a-fA-F]{6}$/)
+    expect(box.src).toBe(`/assets/furniture/${ids[index]}.png`)
+    expect(box.naturalWidth).toBeGreaterThan(0)
+    expect(box.rendering).not.toBe('pixelated')
   }
+  await expect(page.locator('.furniture-block')).toHaveCount(0)
   await page.screenshot({ path: 'artifacts/smoke/furniture-open.png' })
 
   const strip = page.locator('#furniture-strip')
@@ -201,9 +218,9 @@ async function project(page: Page, worldX: number, worldY: number): Promise<{ x:
 }
 
 function openFloor(room: RoomBox, along: number): { x: number; y: number } {
-  const side = Math.max(12, Math.min(room.width * 0.06, 36))
-  const back = Math.max(14, room.height * 0.14)
-  const floorDepth = Math.max(12, room.height * 0.1)
+  const side = Math.max(96, Math.min(room.width * 0.06, 288))
+  const back = Math.max(112, room.height * 0.14)
+  const floorDepth = Math.max(96, room.height * 0.1)
   const floorY = room.y + room.height - floorDepth
   const innerLeft = room.x + side
   const innerWidth = Math.max(0, room.width - side * 2)
@@ -285,7 +302,7 @@ test('tap a piece, then tap a free floor spot, and ignore a bad spot', async ({ 
   expect(await readPieces(page)).toHaveLength(2)
   await expect(page.locator('[role="alert"], .furniture-error')).toHaveCount(0)
 
-  const roof = await project(page, bedroom.x + bedroom.width / 2, bedroom.y - 36)
+  const roof = await project(page, bedroom.x + bedroom.width / 2, bedroom.y - 288)
   await tap(page, cdp, roof)
   expect(await readPieces(page)).toHaveLength(2)
   const locked = openFloor(nook, 0.5)
@@ -408,7 +425,7 @@ test('drag a placed piece to another spot, and slide it back from a bad one', as
         continue
       }
       const overlapsLamp = Math.abs(world.x - (lamp.x + lamp.width / 2)) < lamp.width && room.id === lamp.roomId
-      const overlapsChair = Math.abs(world.x - (beforeMove.x + beforeMove.width / 2)) < beforeMove.width + 24 && room.id === beforeMove.roomId
+      const overlapsChair = Math.abs(world.x - (beforeMove.x + beforeMove.width / 2)) < beforeMove.width + 192 && room.id === beforeMove.roomId
       if (overlapsLamp || overlapsChair) {
         continue
       }
@@ -453,7 +470,7 @@ test('drag a placed piece to another spot, and slide it back from a bad one', as
     throw new Error('the chair disappeared')
   }
   expect(moved.roomId).toBe(target.roomId)
-  expect(Math.hypot(moved.x - beforeMove.x, moved.y - beforeMove.y)).toBeGreaterThan(20)
+  expect(Math.hypot(moved.x - beforeMove.x, moved.y - beforeMove.y)).toBeGreaterThan(160)
   expect(moved.y + moved.height).toBeCloseTo(moved.floorY, 0)
   expectCameraStill(await settled(page), cameraBefore)
   await page.screenshot({ path: 'artifacts/smoke/furniture-moved.png' })
@@ -492,7 +509,7 @@ test('drag a placed piece to another spot, and slide it back from a bad one', as
     for (const along of [0.15, 0.5, 0.85]) {
       const world = openFloor(room, along)
       const blocked = standing.some(
-        (item) => item.roomId === room.id && Math.abs(world.x - (item.x + item.width / 2)) < item.width / 2 + 36,
+        (item) => item.roomId === room.id && Math.abs(world.x - (item.x + item.width / 2)) < item.width / 2 + 288,
       )
       const client = await project(page, world.x, world.y)
       if (!blocked && onScreen(client, view) && client.x - 120 >= 170) {
@@ -805,7 +822,7 @@ test('tap a placed piece, put it away, and place it again', async ({ page }) => 
   expectCameraStill(await settled(page), before)
   await page.screenshot({ path: 'artifacts/smoke/furniture-selected.png' })
 
-  const roof = await project(page, bedroom.x + bedroom.width / 2, bedroom.y - 36)
+  const roof = await project(page, bedroom.x + bedroom.width / 2, bedroom.y - 288)
   await tap(page, cdp, roof)
   await expect(popup).toBeHidden()
   await expect(ring).toBeHidden()
@@ -931,7 +948,7 @@ test('tint a placed piece from eight swatches and keep that colour', async ({ pa
   expect(lampStill.height).toBe(lamp.height)
   await page.screenshot({ path: 'artifacts/smoke/furniture-tinted.png' })
 
-  const roof = await project(page, bedroom.x + bedroom.width / 2, bedroom.y - 36)
+  const roof = await project(page, bedroom.x + bedroom.width / 2, bedroom.y - 288)
   await tap(page, cdp, roof)
   await expect(popup).toBeHidden()
   const kept = (await readPieces(page)).find((item) => item.itemId === 'chair')

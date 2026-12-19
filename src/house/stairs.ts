@@ -2,7 +2,7 @@
  * The one stair flight, placed from a connector in rooms.json.
  * It is a little wider than the doll and stays inside the two rooms it joins.
  */
-import { roomFloorLine, type PixelRect, type PlacedPixelRoom, type StairConnector } from './layout'
+import { roomFloorLine, worldClamp, type PixelRect, type PlacedPixelRoom, type StairConnector } from './layout'
 
 /** The flight's width divided by the doll's widest part (her hem). */
 export const STAIR_WIDTH_OF_DOLL = 1.18
@@ -45,7 +45,7 @@ function placeStair(rooms: readonly PlacedPixelRoom[], connector: StairConnector
   const minX = Math.max(lower.rect.x, upper.rect.x)
   const maxX = Math.min(lower.rect.x + lower.rect.width, upper.rect.x + upper.rect.width)
   const span = maxX - minX
-  const width = Math.round(Math.min(Math.max(stairWidthPx, 8), Math.max(8, span - 8)))
+  const width = Math.round(Math.min(Math.max(stairWidthPx, worldClamp(8)), Math.max(worldClamp(8), span - worldClamp(8))))
   let left = lower.rect.x + lower.rect.width * connector.along - width / 2
   left = Math.min(maxX - width, Math.max(minX, left))
 

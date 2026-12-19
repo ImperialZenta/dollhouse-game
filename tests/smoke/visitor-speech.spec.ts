@@ -88,9 +88,9 @@ async function project(page: Page, worldX: number, worldY: number): Promise<{ x:
 async function placeLamp(page: Page, room: RoomBox): Promise<void> {
   await page.getByRole('button', { name: 'Furniture' }).tap()
   await page.locator('.furniture-piece[data-item="lamp"]').tap()
-  const side = Math.max(12, Math.min(room.width * 0.06, 36))
-  const back = Math.max(14, room.height * 0.14)
-  const floorY = room.y + room.height - Math.max(12, room.height * 0.1)
+  const side = Math.max(96, Math.min(room.width * 0.06, 288))
+  const back = Math.max(112, room.height * 0.14)
+  const floorY = room.y + room.height - Math.max(96, room.height * 0.1)
   const spot = {
     x: room.x + side + (room.width - side * 2) * 0.62,
     y: (room.y + back + floorY) / 2,

@@ -1,1 +1,1 @@
-32 px per world unit
+256 px per world unit

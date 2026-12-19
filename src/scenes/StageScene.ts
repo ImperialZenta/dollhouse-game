@@ -27,6 +27,7 @@ import {
   roomFloorDepth,
   roomFloorLine,
   roomSideWidth,
+  worldClamp,
   type HousePlacement,
   type PixelRect,
   type RoomRecord,
@@ -67,6 +68,12 @@ import { isUpright } from '../stage/sideways'
 import { createFameFloat, type FameFloat } from '../fame/floatStar'
 import { addFame, createWallet, fameConfig, setFame, type FameWallet } from '../fame/fame'
 import { COUNT_UP_MS, displayedFame, fameStarLabel, leavingVisitFame } from '../fame/reward'
+import {
+  furnitureArtReady,
+  furnitureBaseKey,
+  furnitureTintKey,
+  loadFurnitureTextures,
+} from '../furniture/art'
 import { parseItems, type FurnitureItem } from '../furniture/items'
 import {
   CARRY_SLIDE_MS,
@@ -319,7 +326,9 @@ export class StageScene extends Phaser.Scene {
   private standing: StandingPiece[] = []
   private nextStanding = 1
   private carry: PieceCarry | null = null
-  private carryBlock: Phaser.GameObjects.Rectangle | null = null
+  private carryBlock: Phaser.GameObjects.GameObject | null = null
+  private furnitureLoad: Promise<void> | null = null
+  private furnitureArtReady = false
   private carryShadow: Phaser.GameObjects.Ellipse | null = null
   private selectedId: string | null = null
   private putAwayView: PutAwayView | null = null
@@ -353,6 +362,20 @@ export class StageScene extends Phaser.Scene {
     super('stage')
   }
 
+  preload(): void {
+    const ids = parseItems(itemsJson).map((item) => item.id)
+    this.furnitureLoad = loadFurnitureTextures(this, ids)
+  }
+
+  /** The doll maker and a restored house wait until furniture files have settled. */
+  whenFurnitureReady(run: () => void): void {
+    if (this.furnitureArtReady) {
+      run()
+      return
+    }
+    this.events.once('furniture-art-ready', run)
+  }
+
   create(): void {
     this.cameras.main.setBackgroundColor('#d9d3c7')
     this.uiCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height)
@@ -364,6 +387,12 @@ export class StageScene extends Phaser.Scene {
     this.input.on('pointerup', this.onPointerUp)
     this.input.on('pointerupoutside', this.onPointerUp)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.onShutdown)
+    const ready = this.furnitureLoad ?? loadFurnitureTextures(this, parseItems(itemsJson).map((item) => item.id))
+    this.furnitureLoad = ready
+    void ready.then(() => {
+      this.furnitureArtReady = true
+      this.events.emit('furniture-art-ready')
+    })
   }
 
   update(time: number, delta: number): void {
@@ -1101,14 +1130,14 @@ export class StageScene extends Phaser.Scene {
       this.drawPadlock(rect.x + rect.width / 2, rect.y + rect.height * 0.56, Math.min(rect.width, rect.height) * 0.2)
     }
 
-    const fontSize = Math.round(Math.min(Math.max(rect.height * 0.13, 16), 32))
+    const fontSize = Math.round(Math.min(Math.max(rect.height * 0.13, worldClamp(16)), worldClamp(32)))
     this.add
       .text(rect.x + rect.width / 2, rect.y + rect.height * (room.locked ? 0.32 : 0.48), room.locked ? `${room.name}\nLocked` : room.name, {
         fontFamily: LABEL_FONT,
         fontSize: `${fontSize}px`,
         color: LABEL_COLOUR,
         align: 'center',
-        wordWrap: { width: Math.max(rect.width - sideWidth * 2 - 12, 48) },
+        wordWrap: { width: Math.max(rect.width - sideWidth * 2 - worldClamp(12), worldClamp(48)) },
       })
       .setOrigin(0.5)
       .setResolution(Math.max(2, Math.min(window.devicePixelRatio || 1, 3)))
@@ -1119,13 +1148,13 @@ export class StageScene extends Phaser.Scene {
     const bodyWidth = size * 0.9
     const bodyHeight = size * 0.64
     lock.fillStyle(0x3f3a34, 1)
-    lock.fillRoundedRect(x - bodyWidth / 2, y, bodyWidth, bodyHeight, Math.max(4, size * 0.14))
-    lock.lineStyle(Math.max(5, size * 0.14), 0x3f3a34, 1)
+    lock.fillRoundedRect(x - bodyWidth / 2, y, bodyWidth, bodyHeight, Math.max(worldClamp(4), size * 0.14))
+    lock.lineStyle(Math.max(worldClamp(5), size * 0.14), 0x3f3a34, 1)
     lock.beginPath()
     lock.arc(x, y, size * 0.34, Math.PI, 0, false)
     lock.strokePath()
     lock.fillStyle(0xe4d3b8, 1)
-    lock.fillCircle(x, y + bodyHeight * 0.42, Math.max(3, size * 0.08))
+    lock.fillCircle(x, y + bodyHeight * 0.42, Math.max(worldClamp(3), size * 0.08))
   }
 
   private toggleRoomLock(): void {
@@ -1531,7 +1560,7 @@ export class StageScene extends Phaser.Scene {
 
   private drawStair(stair: Stairway): void {
     const { column, climb } = stair
-    const rail = Math.max(3, column.width * 0.08)
+    const rail = Math.max(worldClamp(3), column.width * 0.08)
     const shaft = this.add.graphics()
     shaft.setDepth(1)
     shaft.fillStyle(STAIR_SHAFT, 1)
@@ -1548,7 +1577,7 @@ export class StageScene extends Phaser.Scene {
     steps.setDepth(2)
     steps.fillStyle(STAIR_TREAD, 1)
     const gaps = Math.max(climb.length - 1, 1)
-    const slab = Math.max(4, (column.height / gaps) * 0.42)
+    const slab = Math.max(worldClamp(4), (column.height / gaps) * 0.42)
     for (const point of climb) {
       steps.fillRect(column.x + rail, point.y, Math.max(0, column.width - rail * 2), slab)
     }
@@ -2439,12 +2468,21 @@ export class StageScene extends Phaser.Scene {
       if (!painted) {
         continue
       }
-      const block = this.add
-        .rectangle(painted.left, painted.top, painted.width, painted.height, colourToNumber(painted.colour))
-        .setOrigin(0, 0)
-        .setStrokeStyle(pieceOutlineWidth(painted.width), colourToNumber(PIECE_OUTLINE))
-      block.setDepth(4)
-      block.setName(`furniture-${piece.id}`)
+      const drawn = this.paintFurniturePiece(
+        piece.itemId,
+        painted,
+        piece.tint,
+        `furniture-${piece.id}`,
+        4,
+      )
+      if (!drawn) {
+        const block = this.add
+          .rectangle(painted.left, painted.top, painted.width, painted.height, colourToNumber(painted.colour))
+          .setOrigin(0, 0)
+          .setStrokeStyle(pieceOutlineWidth(painted.width), colourToNumber(PIECE_OUTLINE))
+        block.setDepth(4)
+        block.setName(`furniture-${piece.id}`)
+      }
     }
     this.routeCameras()
   }
@@ -2645,13 +2683,29 @@ export class StageScene extends Phaser.Scene {
       shadow.setName('furniture-carry-shadow')
       this.carryShadow = shadow
     }
-    const block = this.add
-      .rectangle(frame.left, frame.top, carry.width, carry.height, colourToNumber(carry.colour))
-      .setOrigin(0, 0)
-      .setStrokeStyle(pieceOutlineWidth(carry.width), colourToNumber(PIECE_OUTLINE))
-    block.setDepth(12)
-    block.setName('furniture-carry')
-    this.carryBlock = block
+    const standing = this.standing.find((piece) => piece.id === carry.pieceId)
+    const painted = {
+      left: frame.left,
+      top: frame.top,
+      width: carry.width,
+      height: carry.height,
+      floorY: frame.top + carry.height,
+      colour: carry.colour,
+    }
+    const drawn = standing
+      ? this.paintFurniturePiece(standing.itemId, painted, standing.tint, 'furniture-carry', 12)
+      : null
+    if (drawn) {
+      this.carryBlock = drawn
+    } else {
+      const block = this.add
+        .rectangle(frame.left, frame.top, carry.width, carry.height, colourToNumber(carry.colour))
+        .setOrigin(0, 0)
+        .setStrokeStyle(pieceOutlineWidth(carry.width), colourToNumber(PIECE_OUTLINE))
+      block.setDepth(12)
+      block.setName('furniture-carry')
+      this.carryBlock = block
+    }
     this.routeCameras()
   }
 
@@ -2739,6 +2793,47 @@ export class StageScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * Draw illustrated furniture at native 256 PPU size, feet on the floor line.
+   * Returns null when the base PNG is missing so the grey-box rectangle can stand in.
+   */
+  private paintFurniturePiece(
+    itemId: string,
+    painted: { left: number; top: number; width: number; height: number; floorY: number; colour: string },
+    tint: string | undefined,
+    name: string,
+    depth: number,
+  ): Phaser.GameObjects.Container | null {
+    if (!furnitureArtReady(this, itemId)) {
+      return null
+    }
+    const item = this.items().get(itemId)
+    const base = this.add.image(0, 0, furnitureBaseKey(itemId)).setOrigin(0.5, 1)
+    const parts: Phaser.GameObjects.GameObject[] = [base]
+    const overlay = this.tintOverlayColour(item, tint ?? painted.colour)
+    if (overlay && this.textures.exists(furnitureTintKey(itemId))) {
+      const mask = this.add.image(0, 0, furnitureTintKey(itemId)).setOrigin(0.5, 1)
+      mask.setTint(colourToNumber(overlay))
+      parts.push(mask)
+    }
+    const root = this.add.container(painted.left + painted.width / 2, painted.floorY, parts)
+    root.setDepth(depth)
+    root.setName(name)
+    return root
+  }
+
+  /** A palette swatch tints the mask. Catalog colour, including a reload of an untinted piece, stays natural. */
+  private tintOverlayColour(item: FurnitureItem | undefined, colour: string): string | null {
+    if (!item) {
+      return null
+    }
+    const chosen = colour.toLowerCase()
+    if (chosen === item.colour.toLowerCase()) {
+      return null
+    }
+    return this.tints().some((tint) => tint.colour === chosen) ? chosen : null
+  }
+
   private tints(): readonly Tint[] {
     if (!this.palette) {
       this.palette = parseTints(itemsJson)
@@ -2820,7 +2915,7 @@ export class StageScene extends Phaser.Scene {
   }
 
   private paintFrontDoor(door: FrontDoor): void {
-    const pad = 5
+    const pad = worldClamp(5)
     const frame = this.add.rectangle(
       door.slab.x - pad,
       door.slab.y - pad,
@@ -2836,7 +2931,7 @@ export class StageScene extends Phaser.Scene {
     const knob = this.add.circle(
       door.slab.x + door.slab.width * 0.78,
       door.slab.y + door.slab.height * 0.55,
-      Math.max(4, door.slab.width * 0.08),
+      Math.max(worldClamp(4), door.slab.width * 0.08),
       DOOR_KNOB,
     )
     knob.setDepth(3)
@@ -2862,7 +2957,7 @@ export class StageScene extends Phaser.Scene {
       height,
       roomHeight: room.rect.height,
     }
-    const fontSize = Math.max(12, Math.round(height * 0.3))
+    const fontSize = Math.max(worldClamp(12), Math.round(height * 0.3))
     const hem = figureLayout(height).dress.hemWidth
     const stair = this.stairs.find((flight) => flight.lowerId === door.roomId)
     const feetX = standClearOfStairs(
@@ -2876,10 +2971,10 @@ export class StageScene extends Phaser.Scene {
     this.visitorDoll = createPlayerDoll(this, placed, visitorLook(visitor, worn.colours), 1, 'visitor-doll')
     this.visitorDoor = { x: feetX, y: placed.feetY, roomId: door.roomId }
     this.visitorActivity = null
-    const titleSize = Math.round(Math.min(Math.max(room.rect.height * 0.13, 16), 32))
+    const titleSize = Math.round(Math.min(Math.max(room.rect.height * 0.13, worldClamp(16)), worldClamp(32)))
     const titleTop = room.rect.y + room.rect.height * 0.48 - titleSize * 0.65
-    const aboveHead = placed.feetY - height - 8
-    const nameY = aboveHead > titleTop - 4 ? titleTop - 6 : aboveHead
+    const aboveHead = placed.feetY - height - worldClamp(8)
+    const nameY = aboveHead > titleTop - worldClamp(4) ? titleTop - worldClamp(6) : aboveHead
     const label = this.add.text(feetX, nameY, visitor.name, {
       fontFamily: LABEL_FONT,
       fontSize: `${fontSize}px`,
@@ -2919,7 +3014,7 @@ export class StageScene extends Phaser.Scene {
 
     const home = placement.rooms.find((placed) => placed.room.id === door.roomId)
     const height = home ? Math.round(home.rect.height * this.dollHeightOfRoom) : 0
-    const gap = height > 0 ? figureLayout(height).dress.hemWidth / 2 + 10 : 16
+    const gap = height > 0 ? figureLayout(height).dress.hemWidth / 2 + worldClamp(10) : worldClamp(16)
     const pieces = this.visitPieces(placement)
     this.visitorActivity = stepActivity(this.visitorActivity, elapsed, {
       rooms: placement.rooms,
@@ -2935,7 +3030,7 @@ export class StageScene extends Phaser.Scene {
       goodbyeMs: VISIT_RULES.speech.speechMs,
       fadeMs: VISIT_RULES.fadeMs,
       doorSlab: { x: door.slab.x, width: door.slab.width },
-      bodyWidth: height > 0 ? figureLayout(height).dress.hemWidth : 24,
+      bodyWidth: height > 0 ? figureLayout(height).dress.hemWidth : worldClamp(24),
       enterAtMs: present.arrivedAtMs + VISIT_RULES.doorbellMs,
       besideGap: gap,
     })
@@ -2978,11 +3073,11 @@ export class StageScene extends Phaser.Scene {
     if (!label) {
       return
     }
-    const titleSize = Math.round(Math.min(Math.max(room.height * 0.13, 16), 32))
+    const titleSize = Math.round(Math.min(Math.max(room.height * 0.13, worldClamp(16)), worldClamp(32)))
     const titleCenterX = room.x + room.width / 2
     const titleCenterY = room.y + room.height * 0.48
-    const aboveHead = feetY - height - 8
-    const nameHalf = Math.max(13, label.width / 2)
+    const aboveHead = feetY - height - worldClamp(8)
+    const nameHalf = Math.max(worldClamp(13), label.width / 2)
     const crossesTitle = Math.abs(feetX - titleCenterX) < nameHalf + titleSize * 1.4
     const aboveTitle = titleCenterY - titleSize * 1.45
     const nameY = crossesTitle ? Math.min(aboveHead, aboveTitle) : aboveHead
@@ -3166,12 +3261,12 @@ export class StageScene extends Phaser.Scene {
     const plate = this.add.graphics()
     plate.fillStyle(BELL_PLATE, 1)
     plate.fillCircle(0, 0, radius)
-    plate.lineStyle(Math.max(3, radius * 0.12), 0x3f3a34, 1)
+    plate.lineStyle(Math.max(worldClamp(3), radius * 0.12), 0x3f3a34, 1)
     plate.strokeCircle(0, 0, radius)
     plate.fillStyle(BELL_BUTTON, 1)
     plate.fillCircle(0, -radius * 0.05, radius * 0.55)
     plate.fillStyle(0x3f3a34, 1)
-    plate.fillCircle(0, radius * 0.42, Math.max(3, radius * 0.16))
+    plate.fillCircle(0, radius * 0.42, Math.max(worldClamp(3), radius * 0.16))
     bell.add(plate)
     bell.setScale(0.55)
     this.doorbell = bell
@@ -3200,7 +3295,7 @@ function paintSparkleStar(graphics: Phaser.GameObjects.Graphics, x: number, y: n
   graphics.fillTriangle(x - size, y, x, y + size * 0.32, x + size, y)
   graphics.fillTriangle(x - size, y, x, y - size * 0.32, x + size, y)
   graphics.fillStyle(0xf4c56a, 1)
-  graphics.fillCircle(x, y, Math.max(2, size * 0.22))
+  graphics.fillCircle(x, y, Math.max(worldClamp(2), size * 0.22))
   graphics.fillStyle(0xfff6d8, 1)
 }
 
@@ -3214,15 +3309,15 @@ function paintBubbleFace(
   const radius = size / 2
   g.fillStyle(mood === 'happy' ? 0xf4c56a : 0xf6d7a2, 1)
   g.fillCircle(cx, cy, radius)
-  g.lineStyle(Math.max(2, radius * 0.08), 0x3f3a34, 1)
+  g.lineStyle(Math.max(worldClamp(2), radius * 0.08), 0x3f3a34, 1)
   g.strokeCircle(cx, cy, radius)
   const eyeX = radius * 0.34
   const eyeY = radius * 0.08
-  const eyeR = Math.max(2, radius * 0.1)
+  const eyeR = Math.max(worldClamp(2), radius * 0.1)
   g.fillStyle(0x3f3a34, 1)
   g.fillCircle(cx - eyeX, cy + eyeY, eyeR)
   g.fillCircle(cx + eyeX, cy + eyeY, eyeR)
-  g.lineStyle(Math.max(2, radius * 0.08), 0x3f3a34, 1)
+  g.lineStyle(Math.max(worldClamp(2), radius * 0.08), 0x3f3a34, 1)
   g.beginPath()
   const smile = mood === 'happy' ? 0.36 : 0.24
   g.arc(cx, cy + radius * 0.18, radius * smile, 0.35, Math.PI - 0.35, false)

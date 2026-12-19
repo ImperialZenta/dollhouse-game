@@ -14,7 +14,7 @@ describe('placement spot', () => {
     expect(placed.fits).toBe(true)
     expect(placed.roomId).toBe('bedroom')
     expect(placed.left).toBeCloseTo(210)
-    expect(placed.floorY).toBeCloseTo(220)
+    expect(placed.floorY).toBeCloseTo(144)
   })
 
   it('fits on the floor band as well as the open room', () => {
