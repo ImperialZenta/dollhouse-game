@@ -599,6 +599,21 @@
         flex: 0 0 auto;
       }
 
+      .furniture-art {
+        display: block;
+        width: 72px;
+        height: 72px;
+        object-fit: contain;
+        object-position: bottom center;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .furniture-art[hidden],
+      .furniture-block[hidden] {
+        display: none;
+      }
+
       .furniture-block {
         display: block;
         box-sizing: border-box;

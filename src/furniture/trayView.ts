@@ -7,6 +7,7 @@
  */
 import type { SideMenu } from '../hud/sideMenu'
 import { TAP_SLOP_CSS_PX } from '../house/roomLock'
+import { furnitureBasePath } from './art'
 import { parseItems, type FurnitureItem } from './items'
 import {
   CLOSE_BUTTON_CSS_PX,
@@ -151,6 +152,14 @@ function pieceCard(item: FurnitureItem): HTMLDivElement {
   const picture = document.createElement('span')
   picture.className = 'furniture-picture'
   picture.setAttribute('aria-hidden', 'true')
+  picture.dataset.colour = item.colour
+
+  const art = document.createElement('img')
+  art.className = 'furniture-art'
+  art.src = furnitureBasePath(item.id)
+  art.alt = ''
+  art.draggable = false
+  art.dataset.item = item.id
 
   const block = document.createElement('span')
   block.className = 'furniture-block'
@@ -159,7 +168,19 @@ function pieceCard(item: FurnitureItem): HTMLDivElement {
   block.style.width = `${box.width}px`
   block.style.height = `${box.height}px`
   block.style.backgroundColor = item.colour
-  picture.append(block)
+  block.hidden = true
+
+  const showFallback = (): void => {
+    art.hidden = true
+    block.hidden = false
+    picture.dataset.fallback = 'grey-box'
+  }
+  art.addEventListener('error', showFallback)
+  if (art.complete && art.naturalWidth === 0) {
+    showFallback()
+  }
+
+  picture.append(art, block)
 
   const name = document.createElement('span')
   name.className = 'furniture-name'

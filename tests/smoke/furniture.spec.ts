@@ -68,16 +68,30 @@ test('open the furniture tray, swipe through every piece, and close it', async (
 
   const pieces = page.getByRole('list', { name: 'Furniture pieces' }).getByRole('listitem')
   await expect(pieces).toHaveCount(NAMES.length)
+  await expect.poll(async () =>
+    pieces.evaluateAll((elements) =>
+      elements.every((element) => {
+        const art = element.querySelector('.furniture-art')
+        return art instanceof HTMLImageElement && art.complete && art.naturalWidth > 0
+      }),
+    ),
+  ).toBe(true)
   const boxes = await pieces.evaluateAll((elements) =>
     elements.map((element) => {
       const box = element.getBoundingClientRect()
-      const block = element.querySelector('.furniture-block')
+      const picture = element.querySelector('.furniture-picture')
+      const art = element.querySelector('.furniture-art')
       const name = element.querySelector('.furniture-name')
+      const artBox = art instanceof HTMLElement ? art.getBoundingClientRect() : null
       return {
         width: box.width,
         height: box.height,
         name: name?.textContent ?? '',
-        colour: block instanceof HTMLElement ? block.dataset.colour ?? '' : '',
+        colour: picture instanceof HTMLElement ? picture.dataset.colour ?? '' : '',
+        artTag: art?.tagName ?? '',
+        artWidth: artBox?.width ?? 0,
+        artHeight: artBox?.height ?? 0,
+        pixelated: art instanceof HTMLElement ? getComputedStyle(art).imageRendering : '',
       }
     }),
   )
@@ -86,6 +100,10 @@ test('open the furniture tray, swipe through every piece, and close it', async (
     expect(box.width).toBeGreaterThanOrEqual(64)
     expect(box.height).toBeGreaterThanOrEqual(64)
     expect(box.colour).toMatch(/^#[0-9a-fA-F]{6}$/)
+    expect(box.artTag).toBe('IMG')
+    expect(box.artWidth).toBeGreaterThanOrEqual(64)
+    expect(box.artHeight).toBeGreaterThanOrEqual(64)
+    expect(box.pixelated === 'pixelated' || box.pixelated === 'crisp-edges').toBe(true)
   }
   await page.screenshot({ path: 'artifacts/smoke/furniture-open.png' })
 
@@ -947,4 +965,150 @@ test('tint a placed piece from eight swatches and keep that colour', async ({ pa
 
   await reloadKeepsPieces(page)
   expect(await page.evaluate(() => window.localStorage.length)).toBe(1)
+})
+
+const ITEM_IDS = [
+  'bed',
+  'table',
+  'chair',
+  'sofa',
+  'lamp',
+  'bookshelf',
+  'stove',
+  'fridge',
+  'rug',
+  'plant',
+  'wardrobe',
+  'desk',
+] as const
+
+const CANVAS: Record<(typeof ITEM_IDS)[number], { width: number; height: number }> = {
+  bed: { width: 96, height: 45 },
+  table: { width: 70, height: 38 },
+  chair: { width: 32, height: 42 },
+  sofa: { width: 102, height: 42 },
+  lamp: { width: 22, height: 58 },
+  bookshelf: { width: 45, height: 70 },
+  stove: { width: 51, height: 48 },
+  fridge: { width: 38, height: 67 },
+  rug: { width: 83, height: 51 },
+  plant: { width: 29, height: 51 },
+  wardrobe: { width: 51, height: 70 },
+  desk: { width: 64, height: 38 },
+}
+
+test('place each catalog piece as its own drawing at native size', async ({ page }) => {
+  await mkdir('artifacts/smoke', { recursive: true })
+  await page.goto('/?stageHook=1')
+  await finishDollMaker(page)
+  await expect.poll(async () => (await readCamera(page)).zoom).toBeGreaterThan(0)
+  await tapToPlay(page)
+
+  const furniture = page.getByRole('button', { name: 'Furniture' })
+  const piece = (itemId: string) => page.locator(`.furniture-piece[data-item="${itemId}"]`)
+  const rooms = await readRooms(page)
+  const openRooms = rooms.filter((room) => !room.locked)
+  const cdp = await page.context().newCDPSession(page)
+
+  for (const [index, itemId] of ITEM_IDS.entries()) {
+    const room = openRooms[index % openRooms.length]
+    if (!room) {
+      throw new Error('no open room is on screen')
+    }
+    const along = 0.22 + (index % 3) * 0.28
+    await furniture.tap()
+    await piece(itemId).tap()
+    await tap(page, cdp, await project(page, openFloor(room, along).x, openFloor(room, along).y))
+    const placed = (await readPieces(page)).find((item) => item.itemId === itemId)
+    if (!placed) {
+      // A crowded floor can refuse a spot. Try the next open room before failing.
+      let landed = false
+      for (const other of openRooms) {
+        for (const spot of [0.3, 0.5, 0.7]) {
+          await tap(page, cdp, await project(page, openFloor(other, spot).x, openFloor(other, spot).y))
+          if ((await readPieces(page)).some((item) => item.itemId === itemId)) {
+            landed = true
+            break
+          }
+        }
+        if (landed) {
+          break
+        }
+      }
+      if (!landed) {
+        throw new Error(`could not place ${itemId}`)
+      }
+    }
+    const standing = (await readPieces(page)).find((item) => item.itemId === itemId)
+    if (!standing) {
+      throw new Error(`${itemId} is not standing`)
+    }
+    expect(standing.width).toBe(CANVAS[itemId].width)
+    expect(standing.height).toBe(CANVAS[itemId].height)
+    expect(standing.y + standing.height).toBeCloseTo(standing.floorY, 0)
+    expect(standing.colour).toMatch(/^#[0-9a-fA-F]{6}$/)
+
+    const popup = page.locator('#furniture-popup')
+    await tap(page, cdp, await project(page, standing.x + standing.width / 2, standing.y + standing.height / 2))
+    await expect(popup).toBeVisible()
+    await page.getByRole('button', { name: 'Put away' }).tap()
+    await expect.poll(async () => (await readPieces(page)).some((item) => item.itemId === itemId)).toBe(false)
+  }
+  await page.screenshot({ path: 'artifacts/smoke/furniture-art-placed.png' })
+})
+
+test('a missing furniture PNG falls back to the grey-box rectangle', async ({ page }) => {
+  await page.route('**/assets/furniture/chair.png', (route) => route.fulfill({ status: 404, body: 'missing' }))
+  await page.goto('/?stageHook=1')
+  await finishDollMaker(page)
+  await expect.poll(async () => (await readCamera(page)).zoom).toBeGreaterThan(0)
+  await tapToPlay(page)
+
+  const furniture = page.getByRole('button', { name: 'Furniture' })
+  await furniture.tap()
+  const chairCard = page.locator('.furniture-piece[data-item="chair"]')
+  await expect(chairCard.locator('.furniture-picture')).toHaveAttribute('data-fallback', 'grey-box')
+  await expect(chairCard.locator('.furniture-block')).toBeVisible()
+  await expect(page.locator('.furniture-piece[data-item="lamp"] .furniture-art')).toBeVisible()
+
+  const rooms = await readRooms(page)
+  const bedroom = rooms.find((room) => room.id === 'bedroom')
+  if (!bedroom) {
+    throw new Error('the bedroom is not on screen')
+  }
+  const cdp = await page.context().newCDPSession(page)
+  await chairCard.tap()
+  await tap(page, cdp, await project(page, openFloor(bedroom, 0.4).x, openFloor(bedroom, 0.4).y))
+  await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId)).toEqual(['chair'])
+  expect((await readPieces(page))[0]?.colour).toBe('#8d6a4a')
+})
+
+test('the rug keeps the catalog hitbox so it can still be selected and put away', async ({ page }) => {
+  await page.goto('/?stageHook=1')
+  await finishDollMaker(page)
+  await expect.poll(async () => (await readCamera(page)).zoom).toBeGreaterThan(0)
+  await tapToPlay(page)
+
+  const furniture = page.getByRole('button', { name: 'Furniture' })
+  const rooms = await readRooms(page)
+  const bedroom = rooms.find((room) => room.id === 'bedroom')
+  if (!bedroom) {
+    throw new Error('the bedroom is not on screen')
+  }
+  const cdp = await page.context().newCDPSession(page)
+  await furniture.tap()
+  await page.locator('.furniture-piece[data-item="rug"]').tap()
+  await tap(page, cdp, await project(page, openFloor(bedroom, 0.45).x, openFloor(bedroom, 0.45).y))
+  await expect.poll(async () => (await readPieces(page)).map((item) => item.itemId)).toEqual(['rug'])
+  const rug = (await readPieces(page))[0]
+  if (!rug) {
+    throw new Error('the rug is not standing')
+  }
+  expect(rug.width).toBe(83)
+  expect(rug.height).toBe(51)
+  // The drawing is flat and low, but the hitbox stays the catalog rectangle.
+  await tap(page, cdp, await project(page, rug.x + rug.width / 2, rug.y + 8))
+  await expect(page.locator('#furniture-popup')).toBeVisible()
+  await page.getByRole('button', { name: 'Put away' }).tap()
+  await expect.poll(async () => (await readPieces(page)).length).toBe(0)
 })

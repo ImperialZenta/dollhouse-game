@@ -67,6 +67,12 @@ import { isUpright } from '../stage/sideways'
 import { createFameFloat, type FameFloat } from '../fame/floatStar'
 import { addFame, createWallet, fameConfig, setFame, type FameWallet } from '../fame/fame'
 import { COUNT_UP_MS, displayedFame, fameStarLabel, leavingVisitFame } from '../fame/reward'
+import {
+  furnitureBaseKey,
+  furnitureBasePath,
+  furnitureTintKey,
+  furnitureTintPath,
+} from '../furniture/art'
 import { parseItems, type FurnitureItem } from '../furniture/items'
 import {
   CARRY_SLIDE_MS,
@@ -319,7 +325,8 @@ export class StageScene extends Phaser.Scene {
   private standing: StandingPiece[] = []
   private nextStanding = 1
   private carry: PieceCarry | null = null
-  private carryBlock: Phaser.GameObjects.Rectangle | null = null
+  private carryBlock: Phaser.GameObjects.GameObject | null = null
+  private missingFurnitureArt = new Set<string>()
   private carryShadow: Phaser.GameObjects.Ellipse | null = null
   private selectedId: string | null = null
   private putAwayView: PutAwayView | null = null
@@ -351,6 +358,18 @@ export class StageScene extends Phaser.Scene {
 
   constructor() {
     super('stage')
+  }
+
+  preload(): void {
+    this.load.on('loaderror', (file: { key?: string }) => {
+      if (file.key) {
+        this.missingFurnitureArt.add(file.key)
+      }
+    })
+    for (const item of parseItems(itemsJson)) {
+      this.load.image(furnitureBaseKey(item.id), furnitureBasePath(item.id))
+      this.load.image(furnitureTintKey(item.id), furnitureTintPath(item.id))
+    }
   }
 
   create(): void {
@@ -2439,12 +2458,17 @@ export class StageScene extends Phaser.Scene {
       if (!painted) {
         continue
       }
-      const block = this.add
-        .rectangle(painted.left, painted.top, painted.width, painted.height, colourToNumber(painted.colour))
-        .setOrigin(0, 0)
-        .setStrokeStyle(pieceOutlineWidth(painted.width), colourToNumber(PIECE_OUTLINE))
-      block.setDepth(4)
-      block.setName(`furniture-${piece.id}`)
+      this.paintFurniturePiece(
+        piece.itemId,
+        painted.left,
+        painted.top,
+        painted.width,
+        painted.height,
+        painted.colour,
+        piece.tint,
+        4,
+        `furniture-${piece.id}`,
+      )
     }
     this.routeCameras()
   }
@@ -2645,12 +2669,19 @@ export class StageScene extends Phaser.Scene {
       shadow.setName('furniture-carry-shadow')
       this.carryShadow = shadow
     }
-    const block = this.add
-      .rectangle(frame.left, frame.top, carry.width, carry.height, colourToNumber(carry.colour))
-      .setOrigin(0, 0)
-      .setStrokeStyle(pieceOutlineWidth(carry.width), colourToNumber(PIECE_OUTLINE))
-    block.setDepth(12)
-    block.setName('furniture-carry')
+    const piece = this.standing.find((standing) => standing.id === carry.pieceId)
+    const itemId = piece?.itemId ?? ''
+    const block = this.paintFurniturePiece(
+      itemId,
+      frame.left,
+      frame.top,
+      carry.width,
+      carry.height,
+      carry.colour,
+      piece?.tint,
+      12,
+      'furniture-carry',
+    )
     this.carryBlock = block
     this.routeCameras()
   }
@@ -2714,6 +2745,51 @@ export class StageScene extends Phaser.Scene {
       fame: this.wallet.fame,
       upgrade: [...this.ownedRoomIds],
     })
+  }
+
+  private hasFurnitureArt(itemId: string): boolean {
+    const key = furnitureBaseKey(itemId)
+    return itemId !== '' && this.textures.exists(key) && !this.missingFurnitureArt.has(key)
+  }
+
+  /**
+   * Draw a placed piece or a carry ghost. Art sits at native 32 PPU size
+   * with feet on the floor line. Missing art keeps the grey-box rectangle.
+   */
+  private paintFurniturePiece(
+    itemId: string,
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+    colour: string,
+    tint: string | undefined,
+    depth: number,
+    name: string,
+  ): Phaser.GameObjects.GameObject {
+    if (!this.hasFurnitureArt(itemId)) {
+      const block = this.add
+        .rectangle(left, top, width, height, colourToNumber(colour))
+        .setOrigin(0, 0)
+        .setStrokeStyle(pieceOutlineWidth(width), colourToNumber(PIECE_OUTLINE))
+      block.setDepth(depth)
+      block.setName(name)
+      return block
+    }
+
+    const root = this.add.container(left + width / 2, top + height)
+    const base = this.add.image(0, 0, furnitureBaseKey(itemId)).setOrigin(0.5, 1)
+    root.add(base)
+    const tintKey = furnitureTintKey(itemId)
+    if (tint && this.textures.exists(tintKey) && !this.missingFurnitureArt.has(tintKey)) {
+      const overlay = this.add.image(0, 0, tintKey).setOrigin(0.5, 1)
+      overlay.setTint(colourToNumber(tint))
+      root.add(overlay)
+    }
+    root.setDepth(depth)
+    root.setName(name)
+    root.setSize(width, height)
+    return root
   }
 
   private pieceRect(
