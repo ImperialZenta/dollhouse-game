@@ -392,11 +392,11 @@ Keep the Phaser world at 32 pixels per world unit so later sprite stories can dr
 | **I want** | the house, doll and furniture to share one pixel size |
 | **So that** | later drawings look sharp and stay the same size when I zoom |
 
-**Parent:** F-01.06 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-002, DH-003, DH-004, DH-005
+**Parent:** F-01.06 · **Priority:** Could · **State:** Testing · **Estimate:** 5 · **Depends on:** DH-002, DH-003, DH-004, DH-005
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Unestimated and unfunded until Andrew decides. This is prep for pixel art, not a look-and-feel pass of its own. Decided by Andrew Rose in Grok Bot chat, Dec 18, 2026 (America/Vancouver).
+Andrew asked to build this on 18 December 2026 (America/Vancouver). Estimate 5. Unfunded. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone. This is prep for pixel art, not a look-and-feel pass of its own. Rooms, door, stairs, floor and furniture follow `docs/04-art-standard.md` at 32 px per unit. The camera zooms that 32 px world so the house still fills the tablet and still overflows.
 
-**Estimate reason:** Unestimated. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone.
+**Estimate reason:** Medium-high ambiguity on the starting camera zoom, many systems (layout, camera, hit tests, doll, furniture, stairs, visitors, tests), a new fixed 32 PPU world, grey-box play and text must stay clean, and 32 PPU is unit-checkable while look-clean needs the Android tablet.
 
 **Note:** Today `placeHouse` in `src/house/layout.ts` fits the grey-box house to the tablet view, so on-screen pixels-per-unit changes with the screen. `docs/04-art-standard.md` sets PPU = 32. This story refactors `placeHouse` and `StageScene` camera fitting (`unitScale`, zoom, scroll, room lock, placement and drag hit tests) so the Phaser world coordinate space is always fixed at 32 pixels per world unit, and the Phaser camera handles viewport fitting, zoom and pan. Enable `pixelArt: true` and `roundPixels: true` in `src/main.ts`, and verify existing grey-box shapes, the doll and text still look clean on Android Chrome landscape. Verify `public/assets/` is served cleanly by Vite so later sprite stories (DH-047, DH-040, DH-042) drop directly into the 32 PPU world with zero per-sprite scaling. All existing grey-box play (walking, stairs, room lock, furniture placement, dragging, snapping, sitting and tinting, visitors, save and reload) and `npm test` plus `npm run smoke` continue to pass unchanged. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
 

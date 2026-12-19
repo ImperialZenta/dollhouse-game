@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { scrollKeepingWorldUnderScreen, worldUnderScreen, zoomAfterPinch, zoomLimits } from './zoom'
+import { houseFitZoom, scrollKeepingWorldUnderScreen, worldUnderScreen, zoomAfterPinch, zoomLimits } from './zoom'
 
 const limits = zoomLimits(1280, 800, 2000, 900, 400)
+
+describe('house fit zoom', () => {
+  it('fills a landscape tablet and still overflows so there is somewhere to scroll', () => {
+    const zoom = houseFitZoom(1280, 800, 744, 350)
+    expect(744 * zoom).toBeGreaterThan(1280)
+    expect(350 * zoom).toBeGreaterThan(800 * 0.9)
+  })
+})
 
 describe('zoom limits', () => {
   it('will not zoom out past the whole house', () => {

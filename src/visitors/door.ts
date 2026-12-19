@@ -33,13 +33,13 @@ export function frontDoorFor(rooms: readonly PlacedPixelRoom[]): FrontDoor | nul
   const rect = placed.rect
   const side = roomSideWidth(rect.width)
   const floorY = roomFloorLine(rect)
-  const doorHeight = Math.max(36, doorwayAboveFloor(rect.height))
-  const doorWidth = Math.max(28, Math.min(72, rect.width * 0.1))
+  const doorHeight = Math.round(Math.max(36, doorwayAboveFloor(rect.height)))
+  const doorWidth = Math.round(Math.max(28, Math.min(72, rect.width * 0.1)))
   const x = rect.x + Math.max(0, side * 0.2)
   const y = floorY - doorHeight
   const radius = Math.max(16, Math.min(26, doorWidth * 0.42))
-  const inside = x + doorWidth + Math.max(18, doorWidth * 0.45)
-  const standX = Math.min(rect.x + rect.width - 8, Math.max(rect.x + side, inside))
+  const inside = x + doorWidth + Math.max(8, doorWidth * 0.45)
+  const standX = Math.min(rect.x + rect.width - 4, Math.max(rect.x + side, inside))
 
   return {
     roomId: placed.room.id,
@@ -67,8 +67,8 @@ export function standClearOfStairs(
   const span = Math.max(bodyWidth, nameWidth, 1)
   let x = standX
   if (stairRight !== null) {
-    x = Math.max(x, stairRight + span / 2 + 4)
+    x = Math.max(x, stairRight + span / 2 + 1)
   }
-  const limit = Math.max(standX, roomRight - span / 2 - 8)
+  const limit = Math.max(standX, roomRight - span / 2 - 4)
   return Math.min(x, limit)
 }

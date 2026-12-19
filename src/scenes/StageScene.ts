@@ -16,9 +16,11 @@ import {
   darken,
   doorwaysFor,
   doorwayAboveFloor,
+  furniturePixelSize,
   layoutHouse,
   openDoorSides,
   parseHouse,
+  PIXELS_PER_UNIT,
   placeHouse,
   unlockOwnedRooms,
   roomBackDepth,
@@ -52,6 +54,7 @@ import {
 } from '../house/roomLock'
 import {
   clampZoom,
+  houseFitZoom,
   scrollKeepingWorldUnderScreen,
   worldUnderScreen,
   zoomAfterPinch,
@@ -927,7 +930,8 @@ export class StageScene extends Phaser.Scene {
       const viewHeight = this.scale.height
       const parsed = parseHouse(roomsJson)
       const house = { rooms: unlockOwnedRooms(parsed.rooms, this.ownedRoomIds), connectors: parsed.connectors }
-      const placement = placeHouse(layoutHouse(house.rooms), viewWidth, viewHeight)
+      const firstFit = this.placement === null
+      const placement = placeHouse(layoutHouse(house.rooms))
       const doll = placeDoll(placement, dollJson)
       this.placement = placement
       this.zoomLimit = zoomLimits(
@@ -942,7 +946,10 @@ export class StageScene extends Phaser.Scene {
         this.heldRoomId = null
       }
       const frame = held ? frameRoomOnScreen(held.rect, viewWidth, viewHeight) : null
-      this.cameras.main.setZoom(frame ? frame.zoom : clampZoom(this.cameras.main.zoom || 1, this.zoomLimit))
+      const startZoom = firstFit
+        ? houseFitZoom(viewWidth, viewHeight, placement.house.width, placement.house.height)
+        : this.cameras.main.zoom || 1
+      this.cameras.main.setZoom(frame ? frame.zoom : clampZoom(startZoom, this.zoomLimit))
       this.refreshBounds()
       this.drawFrame(placement)
       const doors = doorwaysFor(placement.rooms)
@@ -1094,7 +1101,7 @@ export class StageScene extends Phaser.Scene {
       this.drawPadlock(rect.x + rect.width / 2, rect.y + rect.height * 0.56, Math.min(rect.width, rect.height) * 0.2)
     }
 
-    const fontSize = Math.round(Math.min(Math.max(rect.height * 0.13, 26), 64))
+    const fontSize = Math.round(Math.min(Math.max(rect.height * 0.13, 16), 32))
     this.add
       .text(rect.x + rect.width / 2, rect.y + rect.height * (room.locked ? 0.32 : 0.48), room.locked ? `${room.name}\nLocked` : room.name, {
         fontFamily: LABEL_FONT,
@@ -1104,7 +1111,7 @@ export class StageScene extends Phaser.Scene {
         wordWrap: { width: Math.max(rect.width - sideWidth * 2 - 12, 48) },
       })
       .setOrigin(0.5)
-      .setResolution(Math.min(window.devicePixelRatio || 1, 2))
+      .setResolution(Math.max(2, Math.min(window.devicePixelRatio || 1, 3)))
   }
 
   private drawPadlock(x: number, y: number, size: number): void {
@@ -1243,7 +1250,7 @@ export class StageScene extends Phaser.Scene {
       feetX,
       feetY,
       floorY: feetY,
-      height: home.rect.height * this.dollHeightOfRoom,
+      height: Math.round(home.rect.height * this.dollHeightOfRoom),
       roomHeight: home.rect.height,
     }
   }
@@ -1368,7 +1375,7 @@ export class StageScene extends Phaser.Scene {
       feetY: sample.y,
       floorY: roomFloorLine(room.rect),
       roomId: room.room.id,
-      height: room.rect.height * this.dollHeightOfRoom,
+      height: Math.round(room.rect.height * this.dollHeightOfRoom),
       roomHeight: room.rect.height,
       facing: sample.facing,
       walking: sample.walking,
@@ -1483,7 +1490,7 @@ export class StageScene extends Phaser.Scene {
       feetY: seat.y,
       floorY: roomFloorLine(room.rect),
       roomId: room.room.id,
-      height: room.rect.height * this.dollHeightOfRoom,
+      height: Math.round(room.rect.height * this.dollHeightOfRoom),
       roomHeight: room.rect.height,
       facing: SIT_FACING,
       walking: false,
@@ -1507,7 +1514,7 @@ export class StageScene extends Phaser.Scene {
     }
     const floorY = roomFloorLine(room.rect)
     const side = roomSideWidth(room.rect.width)
-    const hem = figureLayout(Math.max(0, room.rect.height * this.dollHeightOfRoom)).dress.hemWidth
+    const hem = figureLayout(Math.max(0, Math.round(room.rect.height * this.dollHeightOfRoom))).dress.hemWidth
     const beside = standBeside(
       { left: box.left, width: box.width, height: box.height, floorY },
       { left: room.rect.x + side, right: room.rect.x + room.rect.width - side },
@@ -2152,12 +2159,11 @@ export class StageScene extends Phaser.Scene {
       return false
     }
 
-    const scale = unitScale(measured.room.rect.width, measured.room.room.size.width)
     this.standing.push({
       id: `standing-${this.nextStanding}`,
       itemId,
       roomId: measured.spot.roomId,
-      leftUnits: (measured.spot.left - measured.room.rect.x) / scale,
+      leftUnits: (measured.spot.left - measured.room.rect.x) / PIXELS_PER_UNIT,
     })
     this.nextStanding += 1
     this.paintAllStanding()
@@ -2251,10 +2257,10 @@ export class StageScene extends Phaser.Scene {
       return null
     }
 
-    const scale = unitScale(placement.rooms[0]?.rect.width ?? 0, placement.rooms[0]?.room.size.width ?? 0)
     const zoom = this.cameras.main.zoom || 1
-    const worldWidth = item.size.width * scale
-    const worldHeight = item.size.height * scale
+    const canvas = furniturePixelSize(item.size.width, item.size.height)
+    const worldWidth = canvas.width
+    const worldHeight = canvas.height
     const screenWidth = Math.max(1, worldWidth * zoom)
     const screenHeight = Math.max(1, worldHeight * zoom)
     const known = Number.isFinite(worldX) && Number.isFinite(worldY)
@@ -2269,7 +2275,7 @@ export class StageScene extends Phaser.Scene {
 
     const spot = placementSpot(
       floorRooms(placement),
-      this.occupiedSpans(placement, scale, ignoreId),
+      this.occupiedSpans(placement, ignoreId),
       worldWidth,
       worldX,
       worldY,
@@ -2378,7 +2384,7 @@ export class StageScene extends Phaser.Scene {
     )
   }
 
-  private occupiedSpans(placement: HousePlacement, scale: number, ignoreId?: string): OccupiedSpan[] {
+  private occupiedSpans(placement: HousePlacement, ignoreId?: string): OccupiedSpan[] {
     const spans: OccupiedSpan[] = []
     for (const piece of this.standing) {
       if (piece.id === ignoreId) {
@@ -2391,8 +2397,8 @@ export class StageScene extends Phaser.Scene {
       }
       spans.push({
         roomId: piece.roomId,
-        left: room.rect.x + piece.leftUnits * scale,
-        width: item.size.width * scale,
+        left: room.rect.x + piece.leftUnits * PIXELS_PER_UNIT,
+        width: furniturePixelSize(item.size.width, item.size.height).width,
       })
     }
     return spans
@@ -2545,9 +2551,8 @@ export class StageScene extends Phaser.Scene {
       : this.measurePiece(piece.itemId, client.x, client.y, false, piece.id)
     const from = { left: carry.frame.left, top: carry.frame.top, lift: carry.frame.lift }
     if (measured?.spot.fits && measured.spot.roomId && measured.room) {
-      const scale = unitScale(measured.room.rect.width, measured.room.room.size.width)
       piece.roomId = measured.spot.roomId
-      piece.leftUnits = (measured.spot.left - measured.room.rect.x) / scale
+      piece.leftUnits = (measured.spot.left - measured.room.rect.x) / PIXELS_PER_UNIT
       carry.phase = 'settle'
     } else {
       carry.phase = 'return'
@@ -2720,12 +2725,12 @@ export class StageScene extends Phaser.Scene {
     if (!item || !room) {
       return null
     }
-    const scale = unitScale(room.rect.width, room.room.size.width)
-    const width = item.size.width * scale
-    const height = item.size.height * scale
+    const canvas = furniturePixelSize(item.size.width, item.size.height)
+    const width = canvas.width
+    const height = canvas.height
     const floorY = roomFloorLine(room.rect)
     return {
-      left: room.rect.x + piece.leftUnits * scale,
+      left: room.rect.x + piece.leftUnits * PIXELS_PER_UNIT,
       top: floorY - height,
       width,
       height,
@@ -2848,7 +2853,7 @@ export class StageScene extends Phaser.Scene {
     this.visitorDoll?.destroy()
     this.visitorName?.destroy()
     this.clearSpeech()
-    const height = room.rect.height * this.dollHeightOfRoom
+    const height = Math.round(room.rect.height * this.dollHeightOfRoom)
     const stand = {
       roomId: door.roomId,
       feetX: door.stand.x,
@@ -2857,7 +2862,7 @@ export class StageScene extends Phaser.Scene {
       height,
       roomHeight: room.rect.height,
     }
-    const fontSize = Math.max(22, Math.round(height * 0.3))
+    const fontSize = Math.max(12, Math.round(height * 0.3))
     const hem = figureLayout(height).dress.hemWidth
     const stair = this.stairs.find((flight) => flight.lowerId === door.roomId)
     const feetX = standClearOfStairs(
@@ -2871,7 +2876,7 @@ export class StageScene extends Phaser.Scene {
     this.visitorDoll = createPlayerDoll(this, placed, visitorLook(visitor, worn.colours), 1, 'visitor-doll')
     this.visitorDoor = { x: feetX, y: placed.feetY, roomId: door.roomId }
     this.visitorActivity = null
-    const titleSize = Math.round(Math.min(Math.max(room.rect.height * 0.13, 26), 64))
+    const titleSize = Math.round(Math.min(Math.max(room.rect.height * 0.13, 16), 32))
     const titleTop = room.rect.y + room.rect.height * 0.48 - titleSize * 0.65
     const aboveHead = placed.feetY - height - 8
     const nameY = aboveHead > titleTop - 4 ? titleTop - 6 : aboveHead
@@ -2883,7 +2888,7 @@ export class StageScene extends Phaser.Scene {
     label.setOrigin(0.5, 1)
     label.setDepth(13)
     label.setName('visitor-name')
-    label.setResolution(Math.min(window.devicePixelRatio || 1, 2))
+    label.setResolution(Math.max(2, Math.min(window.devicePixelRatio || 1, 3)))
     this.visitorName = label
     this.routeCameras()
   }
@@ -2913,8 +2918,8 @@ export class StageScene extends Phaser.Scene {
     }
 
     const home = placement.rooms.find((placed) => placed.room.id === door.roomId)
-    const height = home ? home.rect.height * this.dollHeightOfRoom : 0
-    const gap = height > 0 ? figureLayout(height).dress.hemWidth / 2 + 22 : 36
+    const height = home ? Math.round(home.rect.height * this.dollHeightOfRoom) : 0
+    const gap = height > 0 ? figureLayout(height).dress.hemWidth / 2 + 10 : 16
     const pieces = this.visitPieces(placement)
     this.visitorActivity = stepActivity(this.visitorActivity, elapsed, {
       rooms: placement.rooms,
@@ -2930,7 +2935,7 @@ export class StageScene extends Phaser.Scene {
       goodbyeMs: VISIT_RULES.speech.speechMs,
       fadeMs: VISIT_RULES.fadeMs,
       doorSlab: { x: door.slab.x, width: door.slab.width },
-      bodyWidth: height > 0 ? figureLayout(height).dress.hemWidth : 48,
+      bodyWidth: height > 0 ? figureLayout(height).dress.hemWidth : 24,
       enterAtMs: present.arrivedAtMs + VISIT_RULES.doorbellMs,
       besideGap: gap,
     })
@@ -2952,7 +2957,7 @@ export class StageScene extends Phaser.Scene {
       feetY: activity.feet.y,
       floorY: roomFloorLine(room.rect),
       roomId: room.room.id,
-      height: room.rect.height * this.dollHeightOfRoom,
+      height: Math.round(room.rect.height * this.dollHeightOfRoom),
       roomHeight: room.rect.height,
       facing: activity.facing,
       walking: activity.phase === 'walking' || activity.phase === 'leaving' || activity.phase === 'fading',
@@ -2973,11 +2978,11 @@ export class StageScene extends Phaser.Scene {
     if (!label) {
       return
     }
-    const titleSize = Math.round(Math.min(Math.max(room.height * 0.13, 26), 64))
+    const titleSize = Math.round(Math.min(Math.max(room.height * 0.13, 16), 32))
     const titleCenterX = room.x + room.width / 2
     const titleCenterY = room.y + room.height * 0.48
     const aboveHead = feetY - height - 8
-    const nameHalf = Math.max(28, label.width / 2)
+    const nameHalf = Math.max(13, label.width / 2)
     const crossesTitle = Math.abs(feetX - titleCenterX) < nameHalf + titleSize * 1.4
     const aboveTitle = titleCenterY - titleSize * 1.45
     const nameY = crossesTitle ? Math.min(aboveHead, aboveTitle) : aboveHead
@@ -3035,7 +3040,7 @@ export class StageScene extends Phaser.Scene {
       wordWrap: { width: Math.ceil(280 / safe) },
     })
     label.setOrigin(0, 0.5)
-    label.setResolution(Math.min(window.devicePixelRatio || 1, 2))
+    label.setResolution(Math.max(2, Math.min(window.devicePixelRatio || 1, 3)))
 
     const plateWidth = pad + faceWorld + gap + Math.ceil(label.width) + pad
     const plateHeight = pad * 2 + Math.max(faceWorld, Math.ceil(label.height))
@@ -3283,13 +3288,6 @@ function floorRooms(placement: HousePlacement): FloorRoom[] {
     width: placed.rect.width,
     height: placed.rect.height,
   }))
-}
-
-function unitScale(roomWidthPx: number, roomWidthUnits: number): number {
-  if (!(roomWidthPx > 0) || !(roomWidthUnits > 0)) {
-    return 1
-  }
-  return roomWidthPx / roomWidthUnits
 }
 
 function tallestRoomHeight(placement: HousePlacement): number {

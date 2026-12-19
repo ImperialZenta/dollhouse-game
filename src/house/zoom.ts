@@ -18,6 +18,30 @@ export interface ZoomLimits {
   max: number
 }
 
+/**
+ * Camera zoom that fills the landscape tablet with the 32 PPU house
+ * and still lets part of the house run off the screen, matching the old
+ * fitted start without stretching world pixels.
+ */
+export function houseFitZoom(
+  viewWidth: number,
+  viewHeight: number,
+  houseWidth: number,
+  houseHeight: number,
+): number {
+  const safeWidth = Math.max(viewWidth, 1)
+  const safeHeight = Math.max(viewHeight, 1)
+  const safeHouseWidth = Math.max(houseWidth, 1)
+  const safeHouseHeight = Math.max(houseHeight, 1)
+  let zoom = (safeHeight * 0.96) / safeHouseHeight
+  if (safeHouseWidth * zoom < safeWidth * 1.1) {
+    const overflow = (safeWidth * 1.14) / safeHouseWidth
+    const maxHeight = (safeHeight * 1.08) / safeHouseHeight
+    zoom = Math.min(overflow, maxHeight)
+  }
+  return zoom
+}
+
 export function zoomLimits(
   viewWidth: number,
   viewHeight: number,
