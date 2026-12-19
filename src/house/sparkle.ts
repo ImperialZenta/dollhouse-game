@@ -2,7 +2,7 @@
  * A small grey-box sparkle when a bought room opens.
  * A handful of simple stars, then they fade. No art files.
  */
-import type { PixelRect } from './layout'
+import { worldClamp, type PixelRect } from './layout'
 
 /** Long enough to see, and a little longer than the glide onto the room. */
 export const SPARKLE_MS = 1400
@@ -20,7 +20,7 @@ export function sparkleMarks(rect: PixelRect): SparkleMark[] {
   const cx = rect.x + rect.width * 0.5
   const cy = rect.y + rect.height * 0.42
   const reach = Math.min(rect.width, rect.height) * 0.18
-  const size = Math.max(8, Math.min(rect.width, rect.height) * 0.04)
+  const size = Math.max(worldClamp(8), Math.min(rect.width, rect.height) * 0.04)
   return Array.from({ length: SPARKLE_COUNT }, (_, index) => {
     const angle = (Math.PI * 2 * index) / SPARKLE_COUNT - Math.PI / 2
     return {

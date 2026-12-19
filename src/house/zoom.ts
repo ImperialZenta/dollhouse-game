@@ -19,7 +19,7 @@ export interface ZoomLimits {
 }
 
 /**
- * Camera zoom that fills the landscape tablet with the 32 PPU house
+ * Camera zoom that fills the landscape tablet with the 256 PPU house
  * and still lets part of the house run off the screen, matching the old
  * fitted start without stretching world pixels.
  */

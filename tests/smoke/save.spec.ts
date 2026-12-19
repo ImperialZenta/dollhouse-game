@@ -81,9 +81,9 @@ async function project(page: Page, worldX: number, worldY: number): Promise<{ x:
 }
 
 function openFloor(room: RoomBox, along: number): { x: number; y: number } {
-  const side = Math.max(12, Math.min(room.width * 0.06, 36))
-  const back = Math.max(14, room.height * 0.14)
-  const floorDepth = Math.max(12, room.height * 0.1)
+  const side = Math.max(96, Math.min(room.width * 0.06, 288))
+  const back = Math.max(112, room.height * 0.14)
+  const floorDepth = Math.max(96, room.height * 0.1)
   const floorY = room.y + room.height - floorDepth
   const innerLeft = room.x + side
   const innerWidth = Math.max(0, room.width - side * 2)
@@ -174,7 +174,7 @@ test('a change writes one save and flashes a check, with no network request', as
   await tap(page, cdp, await project(page, chair.x + chair.width / 2, chair.y + chair.height / 2))
   await page.locator(`.furniture-swatch[data-colour="${blue.colour}"]`).tap()
   await expect.poll(async () => (await readPieces(page))[0]?.colour).toBe(blue.colour)
-  await tap(page, cdp, await project(page, bedroom.x + bedroom.width / 2, bedroom.y - 36))
+  await tap(page, cdp, await project(page, bedroom.x + bedroom.width / 2, bedroom.y - 288))
   await expect(page.locator('#furniture-popup')).toBeHidden()
 
   const beforeWalk = await page.evaluate(() => {

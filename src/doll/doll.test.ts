@@ -27,14 +27,14 @@ describe('doll.json', () => {
     expect(stand.feetX).toBeLessThan(living.rect.x + living.rect.width)
     expect(stand.height / stand.roomHeight).toBeCloseTo(1 / 3, 2)
     expect(stand.roomHeight).toBe(living.rect.height)
-    expect(stand.height).toBe(49)
-    expect(stand.roomHeight).toBe(148)
+    expect(stand.height).toBe(392)
+    expect(stand.roomHeight).toBe(1178)
   })
 
   it('uses the same floor line the room paints', () => {
-    expect(roomFloorDepth(200)).toBe(20)
-    expect(roomFloorDepth(80)).toBe(12)
-    expect(roomFloorLine({ x: 10, y: 100, width: 50, height: 200 })).toBe(280)
+    expect(roomFloorDepth(200)).toBe(96)
+    expect(roomFloorDepth(80)).toBe(96)
+    expect(roomFloorLine({ x: 10, y: 100, width: 50, height: 200 })).toBe(204)
   })
 
   it('rejects a doll that is not the doll.json shape', () => {

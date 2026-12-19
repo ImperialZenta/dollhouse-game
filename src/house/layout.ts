@@ -70,22 +70,30 @@ const ROOF = 0.85
 const BASE = 0.5
 
 /** Phaser world pixels for one world unit. Matches docs/04-art-standard.md. */
-export const PIXELS_PER_UNIT = 32
+export const PIXELS_PER_UNIT = 256
 
-/** Every shipped room is 4.6 units tall. The art canvas is 148 px, with a 1 px ceiling pad. */
+/** Runtime pixel clamps were written at 32 PPU. Scale them with the world. */
+const CLAMP_SCALE = PIXELS_PER_UNIT / 32
+
+/** Every shipped room is 4.6 units tall. The art canvas is 1178 px. */
 const ART_ROOM_HEIGHT_UNITS = 4.6
-const ART_ROOM_HEIGHT_PX = 148
+const ART_ROOM_HEIGHT_PX = 1178
 
 const LEVEL_ORDER: readonly RoomLevel[] = ['upper', 'lower']
 
 /**
- * Nearest whole pixel at 32 PPU. A value of n.5 rounds up, matching the art standard.
+ * Nearest whole pixel at 256 PPU. A value of n.5 rounds up, matching the art standard.
  */
 export function artPixels(units: number): number {
   return Math.round(units * PIXELS_PER_UNIT)
 }
 
-/** Room canvas height at 32 PPU. Widths stay `artPixels`. */
+/** Scale a 32 PPU pixel clamp into the current world. */
+export function worldClamp(pxAt32: number): number {
+  return Math.round(pxAt32 * CLAMP_SCALE)
+}
+
+/** Room canvas height at 256 PPU. Widths stay `artPixels`. */
 export function roomPixelHeight(units: number): number {
   if (Math.abs(units - ART_ROOM_HEIGHT_UNITS) < 1e-9) {
     return ART_ROOM_HEIGHT_PX
@@ -93,7 +101,7 @@ export function roomPixelHeight(units: number): number {
   return artPixels(units)
 }
 
-/** Furniture canvas size at 32 PPU, nearest integer. */
+/** Furniture canvas size at 256 PPU, nearest integer. */
 export function furniturePixelSize(widthUnits: number, heightUnits: number): { width: number; height: number } {
   return { width: artPixels(widthUnits), height: artPixels(heightUnits) }
 }
@@ -167,7 +175,7 @@ export function layoutHouse(rooms: readonly RoomRecord[]): HouseLayout {
 }
 
 /**
- * Place the house in Phaser world pixels at a fixed 32 px per unit.
+ * Place the house in Phaser world pixels at a fixed 256 px per unit.
  * The camera fits that world to the tablet. Room canvases follow the art standard.
  */
 export function placeHouse(layout: HouseLayout): HousePlacement {
@@ -241,7 +249,7 @@ export function darken(colour: number, amount: number): number {
 
 /** The painted floor band inside a room. The doll stands on its top edge. */
 export function roomFloorDepth(roomHeight: number): number {
-  return Math.round(Math.max(12, roomHeight * 0.1))
+  return Math.round(Math.max(worldClamp(12), roomHeight * 0.1))
 }
 
 export function roomFloorLine(rect: PixelRect): number {
@@ -250,12 +258,12 @@ export function roomFloorLine(rect: PixelRect): number {
 
 /** The darker band across the top of a room. Taps here are the ceiling. */
 export function roomBackDepth(roomHeight: number): number {
-  return Math.round(Math.max(14, roomHeight * 0.14))
+  return Math.round(Math.max(worldClamp(14), roomHeight * 0.14))
 }
 
 /** The side wall thickness. Shared sides open below this into a doorway. */
 export function roomSideWidth(roomWidth: number): number {
-  return Math.round(Math.max(12, Math.min(roomWidth * 0.06, 36)))
+  return Math.round(Math.max(worldClamp(12), Math.min(roomWidth * 0.06, worldClamp(36))))
 }
 
 /**

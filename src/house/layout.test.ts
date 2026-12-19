@@ -64,25 +64,25 @@ describe('rooms.json layout', () => {
     expect(kitchen?.room.colour).toBe('#112233')
   })
 
-  it('places the house at 32 pixels per unit, with art-standard room canvases', () => {
+  it('places the house at 256 pixels per unit, with art-standard room canvases', () => {
     const placedHouse = placeHouse(layoutHouse(rooms))
     const living = placedHouse.rooms.find((entry) => entry.room.id === 'living-room')
     const kitchen = placedHouse.rooms.find((entry) => entry.room.id === 'kitchen')
     const chair = furniturePixelSize(1, 1.3)
 
     expect(placedHouse.rooms).toHaveLength(4)
-    expect(living?.rect.width).toBe(320)
-    expect(living?.rect.height).toBe(148)
-    expect(kitchen?.rect.width).toBe(208)
-    expect(kitchen?.rect.height).toBe(148)
-    expect(chair).toEqual({ width: 32, height: 42 })
-    expect(artPixels(10)).toBe(320)
-    expect(roomPixelHeight(4.6)).toBe(148)
-    expect(roomFloorDepth(148)).toBe(15)
-    expect(roomBackDepth(148)).toBe(21)
-    expect(roomSideWidth(320)).toBe(19)
-    expect(roomSideWidth(208)).toBe(12)
-    expect(doorwayAboveFloor(148)).toBe(62)
+    expect(living?.rect.width).toBe(2560)
+    expect(living?.rect.height).toBe(1178)
+    expect(kitchen?.rect.width).toBe(1664)
+    expect(kitchen?.rect.height).toBe(1178)
+    expect(chair).toEqual({ width: 256, height: 333 })
+    expect(artPixels(10)).toBe(2560)
+    expect(roomPixelHeight(4.6)).toBe(1178)
+    expect(roomFloorDepth(1178)).toBe(118)
+    expect(roomBackDepth(1178)).toBe(165)
+    expect(roomSideWidth(2560)).toBe(154)
+    expect(roomSideWidth(1664)).toBe(100)
+    expect(doorwayAboveFloor(1178)).toBe(495)
   })
 
   it('lets the camera fit the house so part of it still runs off a landscape tablet', () => {
@@ -91,7 +91,7 @@ describe('rooms.json layout', () => {
     const placedHouse = placeHouse(layoutHouse(rooms))
     const zoom = houseFitZoom(viewWidth, viewHeight, placedHouse.house.width, placedHouse.house.height)
 
-    expect(placedHouse.house.width).toBeLessThan(viewWidth)
+    expect(placedHouse.house.width).toBeGreaterThan(viewWidth)
     expect(placedHouse.house.width * zoom).toBeGreaterThan(viewWidth)
     expect(placedHouse.house.height * zoom).toBeGreaterThan(viewHeight * 0.9)
   })

@@ -99,9 +99,9 @@ async function project(page: Page, worldX: number, worldY: number): Promise<{ x:
 }
 
 function openFloor(room: RoomBox, along: number): { x: number; y: number } {
-  const side = Math.max(12, Math.min(room.width * 0.06, 36))
-  const back = Math.max(14, room.height * 0.14)
-  const floorDepth = Math.max(12, room.height * 0.1)
+  const side = Math.max(96, Math.min(room.width * 0.06, 288))
+  const back = Math.max(112, room.height * 0.14)
+  const floorDepth = Math.max(96, room.height * 0.1)
   const floorY = room.y + room.height - floorDepth
   const innerLeft = room.x + side
   const innerWidth = Math.max(0, room.width - side * 2)
@@ -160,7 +160,7 @@ test('the doll, a visitor, and furniture can use the Reading Nook after it is bo
     throw new Error('the chair disappeared')
   }
   expect(moved.roomId).toBe('reading-nook')
-  expect(Math.abs(moved.x - before.x)).toBeGreaterThan(20)
+  expect(Math.abs(moved.x - before.x)).toBeGreaterThan(160)
 
   const shelfWorld = openFloor(nook, 0.34)
   await furniture.tap()

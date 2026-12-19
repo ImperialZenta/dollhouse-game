@@ -45,7 +45,7 @@ describe('carry pose', () => {
     expect(frame.top).toBeCloseTo(260 - CARRY_LIFT_CSS_PX)
     expect(frame.shadowX).toBeCloseTo(200)
     expect(frame.shadowY).toBeLessThan(300)
-    expect(frame.shadowY).toBeGreaterThan(280)
+    expect(frame.shadowY).toBeGreaterThan(250)
     expect(frame.lift).toBeCloseTo(CARRY_LIFT_CSS_PX)
     expect(frame.shadowAlpha).toBeGreaterThan(0)
   })
@@ -62,7 +62,7 @@ describe('carry pose', () => {
     expect(start.top).toBeCloseTo(20)
     expect(start.lift).toBeCloseTo(30)
     expect(start.shadowY).toBeLessThan(20 + 20 + 30)
-    expect(start.shadowY).toBeGreaterThan(20 + 20 + 30 - 16)
+    expect(start.shadowY).toBeGreaterThan(20 + 20 + 30 - 80)
 
     const end = carrySlideFrame(from, to, 40, 20, 1)
     expect(end.left).toBeCloseTo(110)

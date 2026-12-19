@@ -34,8 +34,8 @@ describe('furniture tints', () => {
     expect(fill).not.toBe('#8d6a4a')
     expect(pieceOutlineWidth(width)).toBe(before)
     expect(PIECE_OUTLINE).toBe('#3f3a34')
-    expect(pieceOutlineWidth(10)).toBe(3)
-    expect(pieceOutlineWidth(200)).toBe(8)
+    expect(pieceOutlineWidth(10)).toBe(24)
+    expect(pieceOutlineWidth(200)).toBe(24)
   })
 
   it('rejects a palette that is not eight distinct colours', () => {

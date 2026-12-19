@@ -7,6 +7,7 @@
  */
 import type { SideMenu } from '../hud/sideMenu'
 import { TAP_SLOP_CSS_PX } from '../house/roomLock'
+import { furnitureArtUrl } from './art'
 import { parseItems, type FurnitureItem } from './items'
 import {
   CLOSE_BUTTON_CSS_PX,
@@ -152,14 +153,16 @@ function pieceCard(item: FurnitureItem): HTMLDivElement {
   picture.className = 'furniture-picture'
   picture.setAttribute('aria-hidden', 'true')
 
-  const block = document.createElement('span')
-  block.className = 'furniture-block'
-  block.dataset.colour = item.colour
-  const box = pictureBlockCss(item.size)
-  block.style.width = `${box.width}px`
-  block.style.height = `${box.height}px`
-  block.style.backgroundColor = item.colour
-  picture.append(block)
+  const art = document.createElement('img')
+  art.className = 'furniture-art'
+  art.alt = ''
+  art.draggable = false
+  art.src = furnitureArtUrl(item.id)
+  art.addEventListener('error', () => {
+    art.remove()
+    picture.append(greyBoxBlock(item))
+  })
+  picture.append(art)
 
   const name = document.createElement('span')
   name.className = 'furniture-name'
@@ -167,6 +170,17 @@ function pieceCard(item: FurnitureItem): HTMLDivElement {
 
   card.append(picture, name)
   return card
+}
+
+function greyBoxBlock(item: FurnitureItem): HTMLSpanElement {
+  const block = document.createElement('span')
+  block.className = 'furniture-block'
+  block.dataset.colour = item.colour
+  const box = pictureBlockCss(item.size)
+  block.style.width = `${box.width}px`
+  block.style.height = `${box.height}px`
+  block.style.backgroundColor = item.colour
+  return block
 }
 
 interface StripGesture {

@@ -27,7 +27,7 @@ describe('front door', () => {
     expect(door.bell.y).toBeGreaterThan(door.slab.y)
     expect(door.bell.y).toBeLessThan(door.slab.y + door.bell.radius)
     expect(door.bell.x).toBeCloseTo(door.slab.x + door.slab.width / 2)
-    expect(door.bell.radius).toBeGreaterThanOrEqual(16)
+    expect(door.bell.radius).toBeGreaterThanOrEqual(128)
   })
 
   it('has no front door when every downstairs room is locked', () => {
@@ -66,7 +66,7 @@ describe('front door', () => {
 
   it('steps the visitor past a stair column so her name is not on the stairs', () => {
     expect(standClearOfStairs(140, 800, null, 50, 70)).toBe(140)
-    expect(standClearOfStairs(140, 800, 180, 50, 80)).toBe(180 + 40 + 1)
-    expect(standClearOfStairs(140, 220, 180, 50, 80)).toBe(220 - 40 - 4)
+    expect(standClearOfStairs(140, 800, 180, 50, 80)).toBe(180 + 40 + 8)
+    expect(standClearOfStairs(140, 220, 180, 50, 80)).toBe(220 - 40 - 32)
   })
 })
