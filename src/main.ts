@@ -55,6 +55,9 @@ const game = new Phaser.Game({
   pixelArt: true,
   roundPixels: true,
   disableContextMenu: true,
+  loader: {
+    imageLoadType: 'HTMLImageElement',
+  },
   input: {
     activePointers: 2,
   },
@@ -201,6 +204,10 @@ if (savedProgress) {
   startSidewaysPlay();
   whenStageReady((scene) => {
     bindHouse(scene, savedProgress.doll.looks, savedProgress);
+  });
+} else {
+  whenStageReady(() => {
+    openDollMaker();
   });
 }
 
