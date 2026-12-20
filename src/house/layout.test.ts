@@ -31,23 +31,38 @@ function placed(id: string) {
 
 describe('rooms.json layout', () => {
   it('stacks two levels: bedroom and the locked nook above living room and kitchen', () => {
-    expect(rooms.map((room) => room.id)).toEqual(['living-room', 'kitchen', 'bedroom', 'reading-nook'])
+    expect(rooms.map((room) => room.id)).toEqual([
+      'living-room',
+      'foyer',
+      'kitchen',
+      'bedroom',
+      'upper-hall',
+      'reading-nook',
+    ])
 
     const living = placed('living-room')
+    const foyer = placed('foyer')
     const kitchen = placed('kitchen')
     const bedroom = placed('bedroom')
+    const hall = placed('upper-hall')
     const nook = placed('reading-nook')
 
     expect(living.room.level).toBe('lower')
+    expect(foyer.room.level).toBe('lower')
     expect(kitchen.room.level).toBe('lower')
     expect(bedroom.room.level).toBe('upper')
+    expect(hall.room.level).toBe('upper')
     expect(nook.room.level).toBe('upper')
     expect(nook.room.locked).toBe(true)
     expect(living.room.locked).toBe(false)
+    expect(foyer.room.locked).toBe(false)
+    expect(hall.room.locked).toBe(false)
 
-    expect(kitchen.rect.x).toBeGreaterThan(living.rect.x)
+    expect(foyer.rect.x).toBeGreaterThan(living.rect.x)
+    expect(kitchen.rect.x).toBeGreaterThan(foyer.rect.x)
     expect(living.rect.y).toBeCloseTo(kitchen.rect.y)
-    expect(nook.rect.x).toBeGreaterThan(bedroom.rect.x)
+    expect(hall.rect.x).toBeGreaterThan(bedroom.rect.x)
+    expect(nook.rect.x).toBeGreaterThan(hall.rect.x)
     expect(bedroom.rect.y).toBeCloseTo(nook.rect.y)
     expect(bedroom.rect.y).toBeLessThan(living.rect.y)
     expect(nook.room.name).toBe('Reading Nook')
@@ -67,12 +82,18 @@ describe('rooms.json layout', () => {
   it('places the house at 256 pixels per unit, with art-standard room canvases', () => {
     const placedHouse = placeHouse(layoutHouse(rooms))
     const living = placedHouse.rooms.find((entry) => entry.room.id === 'living-room')
+    const foyer = placedHouse.rooms.find((entry) => entry.room.id === 'foyer')
     const kitchen = placedHouse.rooms.find((entry) => entry.room.id === 'kitchen')
     const chair = furniturePixelSize(1, 1.3)
 
-    expect(placedHouse.rooms).toHaveLength(4)
+    expect(placedHouse.rooms).toHaveLength(6)
+    expect(placedHouse.house.width).toBe(6170)
+    expect(living?.rect.x).toBe(256)
     expect(living?.rect.width).toBe(2560)
     expect(living?.rect.height).toBe(1178)
+    expect(foyer?.rect.x).toBe(2816)
+    expect(foyer?.rect.width).toBe(1434)
+    expect(kitchen?.rect.x).toBe(4250)
     expect(kitchen?.rect.width).toBe(1664)
     expect(kitchen?.rect.height).toBe(1178)
     expect(chair).toEqual({ width: 256, height: 333 })
@@ -111,13 +132,13 @@ describe('rooms.json layout', () => {
     const open = placeHouse(layoutHouse(openRooms))
     const before = doorwaysFor(locked.rooms).map((door) => `${door.leftId}-${door.rightId}`)
     const after = doorwaysFor(open.rooms).map((door) => `${door.leftId}-${door.rightId}`)
-    expect(before).toEqual(['living-room-kitchen'])
-    expect(after).toEqual(['bedroom-reading-nook', 'living-room-kitchen'])
+    expect(before).toEqual(['bedroom-upper-hall', 'living-room-foyer', 'foyer-kitchen'])
+    expect(after).toEqual(['bedroom-upper-hall', 'upper-hall-reading-nook', 'living-room-foyer', 'foyer-kitchen'])
   })
 
   it('reads the stair connector and rejects one into a locked room', () => {
     expect(parseHouse(roomsJson).connectors).toEqual([
-      { id: 'living-room-stairs', lower: 'kitchen', upper: 'bedroom', along: 0.92 },
+      { id: 'living-room-stairs', lower: 'foyer', upper: 'upper-hall', along: 0.5 },
     ])
 
     const locked = {

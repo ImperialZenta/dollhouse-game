@@ -116,13 +116,22 @@ test('tap a floor spot to walk, and ignore walls, the ceiling, outside and drags
   expect(start.walking).toBe(false)
 
   const floorTap = async (worldX: number, worldY: number) => {
-    const camera = await readCamera(page)
-    const screen = worldToScreen(worldX, worldY, camera, view)
-    expect(screen.x).toBeGreaterThan(8)
-    expect(screen.x).toBeLessThan(view.width - 8)
-    expect(screen.y).toBeGreaterThan(8)
-    expect(screen.y).toBeLessThan(view.height - 8)
-    await tap(page, cdp, screen)
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const camera = await readCamera(page)
+      const screen = worldToScreen(worldX, worldY, camera, view)
+      const onScreen =
+        screen.x > 40 && screen.x < view.width - 40 && screen.y > 40 && screen.y < view.height - 40
+      if (onScreen) {
+        await tap(page, cdp, screen)
+        return
+      }
+      const from = { x: view.width / 2, y: view.height * 0.55 }
+      const dx = screen.x < 40 ? 240 : screen.x > view.width - 40 ? -240 : 0
+      const dy = screen.y < 40 ? 180 : screen.y > view.height - 40 ? -180 : 0
+      await drag(page, cdp, from, { x: from.x + dx, y: from.y + dy }, 280)
+      await page.waitForTimeout(500)
+    }
+    throw new Error('the floor tap stayed off screen')
   }
 
   const center = worldToScreen(start.feetX, start.feetY - 40, await readCamera(page), view)

@@ -1131,14 +1131,11 @@ export class StageScene extends Phaser.Scene {
 
     const floorGap = gapBetweenLevels(rooms)
     if (floorGap) {
-      if (houseArtReady(this, 'floor-slab')) {
-        this.add
-          .image(house.x, floorGap.top, houseArtKey('floor-slab'))
-          .setOrigin(0, 0)
-          .setDisplaySize(house.width, floorGap.height)
-      } else {
-        this.add.rectangle(house.x, floorGap.top, house.width, floorGap.height, FLOOR_COLOUR).setOrigin(0, 0)
-      }
+      const foyer = rooms.find((placed) => placed.room.id === 'foyer')
+      const hall = rooms.find((placed) => placed.room.id === 'upper-hall')
+      const skipLeft = foyer && hall ? Math.min(foyer.rect.x, hall.rect.x) : null
+      const skipRight = foyer && hall ? Math.max(foyer.rect.x + foyer.rect.width, hall.rect.x + hall.rect.width) : null
+      this.paintFloorSlab(house.x, floorGap.top, house.width, floorGap.height, skipLeft, skipRight)
     }
 
     const baseHeight = house.y + house.height - bottomOfRooms
@@ -1146,6 +1143,37 @@ export class StageScene extends Phaser.Scene {
       this.add.image(house.x, bottomOfRooms, houseArtKey('base')).setOrigin(0, 0).setDisplaySize(house.width, baseHeight)
     } else {
       this.add.rectangle(house.x, bottomOfRooms, house.width, baseHeight, FLOOR_COLOUR).setOrigin(0, 0)
+    }
+  }
+
+  /** Floor slab under the side columns. The central stairwell stays open. */
+  private paintFloorSlab(
+    houseX: number,
+    top: number,
+    houseWidth: number,
+    height: number,
+    skipLeft: number | null,
+    skipRight: number | null,
+  ): void {
+    const spans: { x: number; width: number }[] = []
+    if (skipLeft === null || skipRight === null || skipRight <= skipLeft) {
+      spans.push({ x: houseX, width: houseWidth })
+    } else {
+      spans.push({ x: houseX, width: Math.max(0, skipLeft - houseX) })
+      spans.push({ x: skipRight, width: Math.max(0, houseX + houseWidth - skipRight) })
+    }
+    for (const span of spans) {
+      if (span.width <= 0) {
+        continue
+      }
+      if (houseArtReady(this, 'floor-slab')) {
+        this.add
+          .image(span.x, top, houseArtKey('floor-slab'))
+          .setOrigin(0, 0)
+          .setDisplaySize(span.width, height)
+      } else {
+        this.add.rectangle(span.x, top, span.width, height, FLOOR_COLOUR).setOrigin(0, 0)
+      }
     }
   }
 
@@ -3024,10 +3052,13 @@ export class StageScene extends Phaser.Scene {
     const stair = this.stairs.find(
       (flight) => flight.column.x < room.rect.x + room.rect.width && flight.column.x + flight.column.width > room.rect.x,
     )
+    const stairsFillRoom = Boolean(
+      stair && stair.column.x >= room.rect.x - 2 && stair.column.x + stair.column.width <= room.rect.x + room.rect.width + 2,
+    )
     const feetX = standClearOfStairs(
       stand.feetX,
       room.rect.x + room.rect.width,
-      stair ? stair.column.x + stair.column.width : null,
+      stair && !stairsFillRoom ? stair.column.x + stair.column.width : null,
       hem,
       hem,
     )

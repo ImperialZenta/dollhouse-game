@@ -204,7 +204,7 @@ test('sit on a chair, stand to walk, and stand when the chair is put away', asyn
   await page.getByRole('button', { name: 'Sit' }).tap()
   await expect.poll(async () => (await readDoll(page)).sitting).toBe(true)
 
-  const away = openFloor(living, 0.12)
+  const away = openFloor(living, 0.28)
   await tap(page, cdpAgain, await project(page, away.x, away.y))
   await expect.poll(async () => {
     const doll = await readDoll(page)

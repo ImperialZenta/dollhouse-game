@@ -21,6 +21,7 @@ interface DollSnapshot {
 
 interface RoomRect {
   id: string
+  locked: boolean
   x: number
   y: number
   width: number
@@ -116,7 +117,7 @@ async function track(
   return samples
 }
 
-test('she climbs the right-wall stairs and finishes a stair tap at the nearer end', async ({ page }) => {
+test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays locked', async ({ page }) => {
   test.setTimeout(180_000)
   const errors: string[] = []
   page.on('pageerror', (error) => {
@@ -142,18 +143,21 @@ test('she climbs the right-wall stairs and finishes a stair tap at the nearer en
   const cdp = await page.context().newCDPSession(page)
   const rooms = await readRooms(page)
   const living = rooms.find((placed) => placed.id === 'living-room')
+  const foyer = rooms.find((placed) => placed.id === 'foyer')
   const kitchen = rooms.find((placed) => placed.id === 'kitchen')
   const bedroom = rooms.find((placed) => placed.id === 'bedroom')
+  const nook = rooms.find((placed) => placed.id === 'reading-nook')
   const stairs = await readStairs(page)
   const flight = stairs[0]
-  if (!living || !kitchen || !bedroom || !flight) {
+  if (!living || !foyer || !kitchen || !bedroom || !nook || !flight) {
     throw new Error('the house or the stairway is missing')
   }
   expect(stairs).toHaveLength(1)
-  expect(flight.lowerId).toBe('kitchen')
-  expect(flight.upperId).toBe('bedroom')
-  expect(flight.x).toBeGreaterThanOrEqual(kitchen.x + kitchen.width - 2)
-  expect(flight.x).toBeGreaterThanOrEqual(living.x + living.width)
+  expect(flight.lowerId).toBe('foyer')
+  expect(flight.upperId).toBe('upper-hall')
+  expect(flight.x).toBeGreaterThanOrEqual(living.x + living.width - 2)
+  expect(flight.x + flight.width).toBeLessThanOrEqual(kitchen.x + 2)
+  expect(nook.locked).toBe(true)
 
   const floorTap = async (worldX: number, worldY: number) => {
     const camera = await readCamera(page)
@@ -181,6 +185,14 @@ test('she climbs the right-wall stairs and finishes a stair tap at the nearer en
   expect(upstairs.feetX).toBeCloseTo(bedroomX, 0)
   expect(upstairs.feetY).toBeCloseTo(upstairs.floorY, 0)
   expect(errors).toEqual([])
+
+  const nookX = nook.x + nook.width * 0.5
+  const nookY = nook.y + nook.height * 0.62
+  await floorTap(nookX, nookY)
+  await page.waitForTimeout(800)
+  const afterNookTap = await readDoll(page)
+  expect(afterNookTap.roomId).toBe('bedroom')
+  expect(afterNookTap.walking).toBe(false)
 
   const kitchenX = kitchen.x + kitchen.width * 0.45
   const kitchenY = kitchen.y + kitchen.height * 0.62

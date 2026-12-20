@@ -63,11 +63,15 @@ export interface HousePlacement {
   rooms: PlacedPixelRoom[]
 }
 
-const ROOM_GAP = 0.3
+/** Foyer rooms sit flush against the side columns. The old 0.3 u room gap is gone. */
+const ROOM_GAP = 0
 const FLOOR_GAP = 0.35
-const SIDE_WALL = 3.21
+const SIDE_WALL = 1
 const ROOF = 0.85
 const BASE = 0.5
+
+/** Central foyer and upper hall width. 5.60 u at 256 PPU is 1434 px. */
+export const FOYER_WIDTH = 5.6
 
 /** Phaser world pixels for one world unit. Matches docs/04-art-standard.md. */
 export const PIXELS_PER_UNIT = 256

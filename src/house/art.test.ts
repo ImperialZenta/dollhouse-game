@@ -15,6 +15,8 @@ const ROOM_CANVAS: Record<(typeof ROOM_ART_IDS)[number], { width: number; height
   kitchen: { width: 1664, height: 1178 },
   bedroom: { width: 2560, height: 1178 },
   'reading-nook': { width: 1664, height: 1178 },
+  foyer: { width: 1434, height: 1178 },
+  'upper-hall': { width: 1434, height: 1178 },
 }
 
 function pngSize(path: string): { width: number; height: number } {
@@ -24,7 +26,7 @@ function pngSize(path: string): { width: number; height: number } {
 
 describe('room and house-trim art files', () => {
   it('names a 256 PPU path for every room and house-trim piece', () => {
-    expect(ROOM_ART_IDS).toHaveLength(4)
+    expect(ROOM_ART_IDS).toHaveLength(6)
     for (const roomId of ROOM_ART_IDS) {
       expect(roomArtUrl(roomId)).toBe(`/assets/rooms/${roomId}.png`)
       expect(roomArtKey(roomId)).toBe(`room-art-${roomId}`)
@@ -49,10 +51,10 @@ describe('room and house-trim art files', () => {
       expect(existsSync(path)).toBe(true)
     }
     expect(pngSize(resolve('public/assets/house/front-door.png'))).toEqual({ width: 256, height: 495 })
-    expect(pngSize(resolve('public/assets/house/stairs.png'))).toEqual({ width: 822, height: 1268 })
-    expect(pngSize(resolve('public/assets/house/side-wall.png'))).toEqual({ width: 822, height: 2446 })
-    expect(pngSize(resolve('public/assets/house/roof.png')).width).toBe(5945)
-    expect(pngSize(resolve('public/assets/house/floor-slab.png'))).toEqual({ width: 5945, height: 90 })
-    expect(pngSize(resolve('public/assets/house/base.png'))).toEqual({ width: 5945, height: 128 })
+    expect(pngSize(resolve('public/assets/house/stairs.png'))).toEqual({ width: 1434, height: 1268 })
+    expect(pngSize(resolve('public/assets/house/side-wall.png'))).toEqual({ width: 256, height: 2446 })
+    expect(pngSize(resolve('public/assets/house/roof.png')).width).toBe(6170)
+    expect(pngSize(resolve('public/assets/house/floor-slab.png'))).toEqual({ width: 6170, height: 90 })
+    expect(pngSize(resolve('public/assets/house/base.png'))).toEqual({ width: 6170, height: 128 })
   })
 })

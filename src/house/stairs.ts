@@ -1,15 +1,21 @@
 /**
  * The one stair flight, placed from a connector in rooms.json.
- * The approved DH-042 direction sets a split switchback into the outer right
- * side wall, so the Living room floor stays open.
+ * The central foyer holds a side-view 3-flight switchback, so the doll can
+ * reach the Bedroom while the Reading Nook is still locked.
  */
 import { roomFloorLine, type PixelRect, type PlacedPixelRoom, type StairConnector } from './layout'
 
 /** The flight's width divided by the doll's widest part (her hem). */
 export const STAIR_WIDTH_OF_DOLL = 1.18
 
-/** Visual risers on the illustrated switchback. */
-export const STAIR_RISERS = 26
+/** Three flights of nine risers. */
+export const STAIR_RISERS = 27
+
+export const STAIR_FLIGHTS = 3
+export const STAIR_RISERS_PER_FLIGHT = 9
+export const STAIR_RISE_PX = 47
+export const STAIR_TREAD_PX = 43
+export const STAIR_FLIGHT_RISE_PX = 423
 
 export interface StairPoint {
   x: number
@@ -35,36 +41,22 @@ export function stairwaysFor(
   return connectors.map((connector) => placeStair(rooms, connector, stairWidthPx))
 }
 
-function unlockedOnLevel(rooms: readonly PlacedPixelRoom[], level: 'lower' | 'upper'): PlacedPixelRoom[] {
-  return rooms
-    .filter((placed) => placed.room.level === level && !placed.room.locked)
-    .slice()
-    .sort((a, b) => a.rect.x - b.rect.x)
-}
-
-function landingRoom(rooms: readonly PlacedPixelRoom[], level: 'lower' | 'upper'): PlacedPixelRoom {
-  const row = unlockedOnLevel(rooms, level)
-  const rightmost = row[row.length - 1]
-  if (!rightmost) {
-    throw new Error(`Stairs need an open ${level} room`)
-  }
-  return rightmost
+function roomById(rooms: readonly PlacedPixelRoom[], id: string): PlacedPixelRoom | undefined {
+  return rooms.find((placed) => placed.room.id === id)
 }
 
 function placeStair(rooms: readonly PlacedPixelRoom[], connector: StairConnector, stairWidthPx: number): Stairway {
-  const lower = landingRoom(rooms, 'lower')
-  const upper = landingRoom(rooms, 'upper')
+  const lower = roomById(rooms, connector.lower)
+  const upper = roomById(rooms, connector.upper)
+  if (!lower || !upper) {
+    throw new Error(`Stairs need rooms ${connector.lower} and ${connector.upper}`)
+  }
 
   const lowerY = roomFloorLine(lower.rect)
   const upperY = roomFloorLine(upper.rect)
-  const contentRight = Math.max(...rooms.map((placed) => placed.rect.x + placed.rect.width))
-  const leftWall = Math.min(...rooms.map((placed) => placed.rect.x))
-  const wallLeft = contentRight
-  const wallWidth = Math.max(leftWall, stairWidthPx)
-  const left = wallLeft
-  const width = wallWidth
-
-  const climb = switchbackClimb(left, width, lowerY, upperY, lower.rect.x + lower.rect.width, contentRight)
+  const left = lower.rect.x
+  const width = Math.max(lower.rect.width, stairWidthPx)
+  const climb = switchbackClimb(left, width, lowerY, upperY)
 
   return {
     id: connector.id,
@@ -81,45 +73,40 @@ function placeStair(rooms: readonly PlacedPixelRoom[], connector: StairConnector
   }
 }
 
-/** 26 risers: 13 up the first flight, a halfway landing, then 13 up the return flight. */
-function switchbackClimb(
-  left: number,
-  width: number,
-  lowerY: number,
-  upperY: number,
-  lowerFootX: number,
-  upperHeadX: number,
-): StairPoint[] {
-  const height = lowerY - upperY
-  const half = STAIR_RISERS / 2
-  const inset = Math.max(24, width * 0.12)
-  const leftX = left + inset
-  const rightX = left + width - inset
-  const climb: StairPoint[] = [{ x: lowerFootX, y: lowerY }]
+/**
+ * 27 risers: up-right, landing, up-left, landing, up-right.
+ * Flight 1 starts just right of the foyer front door.
+ */
+function switchbackClimb(left: number, _width: number, lowerY: number, upperY: number): StairPoint[] {
+  // Painted switchback sits to the right of the foyer door so a visitor can stand beside the door.
+  const startX = left + 680
+  const leftX = left + 620
+  const rightX = left + 1190
+  const climb: StairPoint[] = [{ x: startX, y: lowerY }]
 
-  for (let step = 1; step <= half; step += 1) {
-    const t = step / half
-    climb.push({
-      x: leftX + (rightX - leftX) * t,
-      y: lowerY - height * 0.5 * t,
-    })
-  }
+  addFlight(climb, startX, rightX, lowerY, lowerY - STAIR_FLIGHT_RISE_PX)
+  const landing1Y = lowerY - STAIR_FLIGHT_RISE_PX
+  climb.push({ x: rightX, y: landing1Y })
 
-  const landingY = lowerY - height * 0.5
-  climb.push({ x: rightX, y: landingY })
+  addFlight(climb, rightX, leftX, landing1Y, lowerY - STAIR_FLIGHT_RISE_PX * 2)
+  const landing2Y = lowerY - STAIR_FLIGHT_RISE_PX * 2
+  climb.push({ x: leftX, y: landing2Y })
 
-  for (let step = 1; step <= half; step += 1) {
-    const t = step / half
-    climb.push({
-      x: rightX - (rightX - leftX) * t,
-      y: landingY - height * 0.5 * t,
-    })
-  }
-
+  addFlight(climb, leftX, rightX, landing2Y, upperY)
   const last = climb[climb.length - 1]
   if (last) {
-    last.x = upperHeadX
+    last.x = rightX
     last.y = upperY
   }
   return climb
+}
+
+function addFlight(climb: StairPoint[], fromX: number, toX: number, fromY: number, toY: number): void {
+  for (let step = 1; step <= STAIR_RISERS_PER_FLIGHT; step += 1) {
+    const t = step / STAIR_RISERS_PER_FLIGHT
+    climb.push({
+      x: fromX + (toX - fromX) * t,
+      y: fromY + (toY - fromY) * t,
+    })
+  }
 }
