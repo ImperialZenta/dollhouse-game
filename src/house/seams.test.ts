@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import roomsJson from '../data/rooms.json'
-import { layoutHouse, parseHouse, placeHouse } from './layout'
+import { layoutHouse, parseHouse, placeHouse, roomFloorLine } from './layout'
 import { frontDoorFor } from '../visitors/door'
 import {
+  SEAM_FRONT_LIP,
   SEAM_PILLAR_CANVAS_HEIGHT,
   SEAM_PILLAR_CANVAS_WIDTH,
   SEAM_PILLAR_WIDTH,
   interiorSeams,
+  roomFrontFloorEdge,
 } from './seams'
 
 const rooms = parseHouse(roomsJson).rooms
@@ -17,7 +19,8 @@ describe('interior seam pillars', () => {
     const seams = interiorSeams(placed.rooms)
     expect(SEAM_PILLAR_WIDTH).toBe(68)
     expect(SEAM_PILLAR_CANVAS_WIDTH).toBe(100)
-    expect(SEAM_PILLAR_CANVAS_HEIGHT).toBe(1178)
+    expect(SEAM_PILLAR_CANVAS_HEIGHT).toBe(1070)
+    expect(SEAM_FRONT_LIP).toBe(10)
     expect(seams.map((seam) => `${seam.leftId}-${seam.rightId}`)).toEqual([
       'living-room-foyer',
       'foyer-kitchen',
@@ -36,6 +39,20 @@ describe('interior seam pillars', () => {
     expect(seams[2]?.x).toBe(hall.rect.x)
     expect(seams[3]?.x).toBe(hall.rect.x + hall.rect.width)
     expect(placed.rooms.find((room) => room.room.id === 'reading-nook')?.room.locked).toBe(true)
+
+    for (const seam of seams) {
+      const left = placed.rooms.find((room) => room.room.id === seam.leftId)
+      expect(left).toBeTruthy()
+      if (!left) {
+        return
+      }
+      expect(seam.top).toBe(left.rect.y)
+      expect(seam.bottom).toBe(roomFrontFloorEdge(left.rect))
+      expect(seam.bottom).toBe(roomFloorLine(left.rect) + SEAM_FRONT_LIP)
+      expect(seam.bottom).toBeLessThan(left.rect.y + left.rect.height)
+      expect(seam.bottom - seam.top).toBe(SEAM_PILLAR_CANVAS_HEIGHT)
+      expect(seam.bottom).toBeGreaterThan(seam.floorY)
+    }
   })
 
   it('leaves a clear gap between the foyer front door and the living-room seam pillar', () => {

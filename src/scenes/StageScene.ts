@@ -3016,8 +3016,9 @@ export class StageScene extends Phaser.Scene {
 
   /**
    * Cutaway posts on the four interior seams.
-   * The threshold stays on the floor behind the doll. The 68 px pillar draws in front,
-   * so she steps behind it through the open doorway on both sides.
+   * Each pillar runs from that room's ceiling, past the walk line, and stops at the
+   * front floor edge with the plinth on the floor. The threshold stays behind the doll.
+   * The 68 px pillar draws in front, so she steps behind it through the open doorway.
    */
   private paintSeamPosts(placement: HousePlacement): void {
     for (const seam of interiorSeams(placement.rooms)) {

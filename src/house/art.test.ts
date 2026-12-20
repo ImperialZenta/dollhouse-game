@@ -57,7 +57,7 @@ describe('room and house-trim art files', () => {
     expect(pngSize(resolve('public/assets/house/floor-slab.png'))).toEqual({ width: 6170, height: 90 })
     expect(pngSize(resolve('public/assets/house/foyer-gap.png'))).toEqual({ width: 1434, height: 90 })
     expect(pngSize(resolve('public/assets/house/base.png'))).toEqual({ width: 6170, height: 128 })
-    expect(pngSize(resolve('public/assets/house/seam-pillar.png'))).toEqual({ width: 100, height: 1178 })
+    expect(pngSize(resolve('public/assets/house/seam-pillar.png'))).toEqual({ width: 100, height: 1070 })
     expect(pngSize(resolve('public/assets/house/seam-threshold.png'))).toEqual({ width: 260, height: 26 })
   })
 })

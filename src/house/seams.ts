@@ -5,7 +5,14 @@ export const SEAM_PILLAR_WIDTH = 68
 
 /** Pillar canvas includes the crown and plinth, which sit a little wider than the shaft. */
 export const SEAM_PILLAR_CANVAS_WIDTH = 100
-export const SEAM_PILLAR_CANVAS_HEIGHT = 1178
+/**
+ * Ceiling to the front floor edge. Side rooms paint a 10 px lip on the floor line,
+ * and the slab face starts on the next row. 1060 + 10 = 1070.
+ */
+export const SEAM_PILLAR_CANVAS_HEIGHT = 1070
+
+/** Front lip under the floor line. The pillar plinth stops at the bottom of this lip. */
+export const SEAM_FRONT_LIP = 10
 
 export const SEAM_THRESHOLD_WIDTH = 260
 export const SEAM_THRESHOLD_HEIGHT = 26
@@ -29,8 +36,14 @@ export interface InteriorSeam {
   /** Center of the shared seam. The 68 px pillar is centered here. */
   x: number
   top: number
+  /** Front floor edge. The plinth stops here, above the slab face. */
   bottom: number
   floorY: number
+}
+
+/** Front floor edge for a room. The seam pillar stops here and does not enter the slab. */
+export function roomFrontFloorEdge(rect: PlacedPixelRoom['rect']): number {
+  return roomFloorLine(rect) + SEAM_FRONT_LIP
 }
 
 /**
@@ -50,7 +63,7 @@ export function interiorSeams(rooms: readonly PlacedPixelRoom[]): InteriorSeam[]
       rightId,
       x: right.rect.x,
       top: Math.min(left.rect.y, right.rect.y),
-      bottom: Math.max(left.rect.y + left.rect.height, right.rect.y + right.rect.height),
+      bottom: Math.min(roomFrontFloorEdge(left.rect), roomFrontFloorEdge(right.rect)),
       floorY: roomFloorLine(left.rect),
     })
   }
