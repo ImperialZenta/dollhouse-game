@@ -10,7 +10,17 @@ import { loadHtmlImage, type TextureSink } from '../furniture/art'
 
 export const ROOM_ART_IDS = ['living-room', 'foyer', 'kitchen', 'bedroom', 'upper-hall', 'reading-nook'] as const
 
-export const HOUSE_ART_IDS = ['stairs', 'front-door', 'roof', 'side-wall', 'floor-slab', 'foyer-gap', 'base'] as const
+export const HOUSE_ART_IDS = [
+  'stairs',
+  'front-door',
+  'roof',
+  'side-wall',
+  'floor-slab',
+  'foyer-gap',
+  'base',
+  'seam-pillar',
+  'seam-threshold',
+] as const
 
 export type HouseArtId = (typeof HOUSE_ART_IDS)[number]
 

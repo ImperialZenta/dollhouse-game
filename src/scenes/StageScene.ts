@@ -81,6 +81,15 @@ import {
   roomArtKey,
   roomArtReady,
 } from '../house/art'
+import {
+  SEAM_PILLAR_CANVAS_WIDTH,
+  SEAM_PILLAR_DEPTH,
+  SEAM_PILLAR_WIDTH,
+  SEAM_THRESHOLD_DEPTH,
+  SEAM_THRESHOLD_HEIGHT,
+  SEAM_THRESHOLD_WIDTH,
+  interiorSeams,
+} from '../house/seams'
 import { parseItems, type FurnitureItem } from '../furniture/items'
 import {
   CARRY_SLIDE_MS,
@@ -1020,6 +1029,7 @@ export class StageScene extends Phaser.Scene {
         this.houseShownAt = this.time.now
       }
       this.restoreVisitor()
+      this.paintSeamPosts(placement)
       this.syncDoorbell(this.visitElapsed(this.time.now))
       if (frame) {
         this.cameras.main.scrollX = frame.scrollX
@@ -3001,6 +3011,41 @@ export class StageScene extends Phaser.Scene {
     const visitor = VISIT_RULES.visitors.find((entry) => entry.id === present.id)
     if (visitor) {
       this.paintVisitor(visitor)
+    }
+  }
+
+  /**
+   * Cutaway posts on the four interior seams.
+   * The threshold stays on the floor behind the doll. The 68 px pillar draws in front,
+   * so she steps behind it through the open doorway on both sides.
+   */
+  private paintSeamPosts(placement: HousePlacement): void {
+    for (const seam of interiorSeams(placement.rooms)) {
+      if (houseArtReady(this, 'seam-threshold')) {
+        this.add
+          .image(seam.x, seam.floorY, houseArtKey('seam-threshold'))
+          .setOrigin(0.5, 0.5)
+          .setDisplaySize(SEAM_THRESHOLD_WIDTH, SEAM_THRESHOLD_HEIGHT)
+          .setDepth(SEAM_THRESHOLD_DEPTH)
+      } else {
+        this.add
+          .rectangle(seam.x, seam.floorY, SEAM_THRESHOLD_WIDTH, SEAM_THRESHOLD_HEIGHT, 0x9c683a)
+          .setDepth(SEAM_THRESHOLD_DEPTH)
+      }
+
+      const height = seam.bottom - seam.top
+      if (houseArtReady(this, 'seam-pillar')) {
+        this.add
+          .image(seam.x, seam.top, houseArtKey('seam-pillar'))
+          .setOrigin(0.5, 0)
+          .setDisplaySize(SEAM_PILLAR_CANVAS_WIDTH, height)
+          .setDepth(SEAM_PILLAR_DEPTH)
+      } else {
+        this.add
+          .rectangle(seam.x, seam.top, SEAM_PILLAR_WIDTH, height, 0x9c683a)
+          .setOrigin(0.5, 0)
+          .setDepth(SEAM_PILLAR_DEPTH)
+      }
     }
   }
 
