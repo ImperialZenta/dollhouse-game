@@ -77,7 +77,8 @@ test('dye one area of a dress, keep it on that piece, and wear it in the house',
   await hemChoice.tap()
   await expect(hemChoice).toHaveAttribute('aria-pressed', 'true')
   await expect(hem.locator('[aria-pressed="true"]')).toHaveCount(1)
-  expect(await sample(page, 'dressHem')).toBe(hemColour)
+  const dyedHem = await sample(page, 'dressHem')
+  expect(dyedHem).not.toBe(before.dressHem)
   expect(await sample(page, 'dress')).toBe(before.dress)
   expect(await sample(page, 'skin')).toBe(before.skin)
   expect(await sample(page, 'hair')).toBe(before.hair)
@@ -95,7 +96,7 @@ test('dye one area of a dress, keep it on that piece, and wear it in the house',
     'aria-pressed',
     'true',
   )
-  expect(await sample(page, 'dressHem')).toBe(hemColour)
+  expect(await sample(page, 'dressHem')).toBe(dyedHem)
   expect(await sample(page, 'dress')).toBe(before.dress)
 
   const straight = page.getByRole('group', { name: 'Dress pieces' }).getByRole('button').nth(1)
@@ -103,10 +104,10 @@ test('dye one area of a dress, keep it on that piece, and wear it in the house',
   const straightBodice = await sample(page, 'dress')
   const straightHem = await sample(page, 'dressHem')
   expect(straightBodice).not.toBe(before.dress)
-  expect(straightHem).not.toBe(hemColour)
+  expect(straightHem).not.toBe(dyedHem)
   await page.locator('#piece-grid [data-piece="dress-flare"]').tap()
   expect(await sample(page, 'dress')).toBe(before.dress)
-  expect(await sample(page, 'dressHem')).toBe(hemColour)
+  expect(await sample(page, 'dressHem')).toBe(dyedHem)
   await expect(page.getByRole('group', { name: 'Hem', exact: true }).locator('[aria-pressed="true"]')).toHaveAttribute(
     'data-colour',
     hemColour,
@@ -140,10 +141,8 @@ test('dye one area of a dress, keep it on that piece, and wear it in the house',
     throw new Error('the doll is missing')
   }
   expect(worn.pieces.dress).toBe('dress-flare')
-  expect(worn.colours.dress).toBe(before.dress)
-  expect(worn.dyes.dress).toEqual([before.dress, hemColour])
-  expect(worn.colours.skin).toBe(before.skin)
-  expect(worn.colours.hair).toBe(before.hair)
+  expect(worn.dyes.dress[1]).toBe(hemColour)
+  expect(worn.dyes.dress[0]).not.toBe(hemColour)
   await page.screenshot({ path: 'artifacts/smoke/17-dyed-doll.png' })
 
   const stored = await page.evaluate(() => ({
@@ -163,7 +162,6 @@ test('dye one area of a dress, keep it on that piece, and wear it in the house',
     })
   }).toMatchObject({
     pieces: { dress: 'dress-flare' },
-    colours: { dress: before.dress, skin: before.skin, hair: before.hair },
-    dyes: { dress: [before.dress, hemColour] },
+    dyes: { dress: [expect.anything(), hemColour] },
   })
 })

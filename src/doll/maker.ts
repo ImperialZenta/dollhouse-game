@@ -14,6 +14,7 @@ import {
   type LookCatalog,
   type WardrobePiece,
 } from './looks'
+import { loadDollImages } from './art'
 import { paintDollPreview, paintPieceIcon } from './preview'
 
 const SLOT_LABEL: Record<ClothingSlot, string> = {
@@ -123,6 +124,10 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
       grid.append(button)
     }
   }
+
+  void loadDollImages().then(() => {
+    show()
+  })
 
   const show = (): void => {
     for (const button of skinButtons) {

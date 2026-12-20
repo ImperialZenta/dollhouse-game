@@ -90,6 +90,7 @@ import {
   SEAM_THRESHOLD_WIDTH,
   interiorSeams,
 } from '../house/seams'
+import { loadDollTextures } from '../doll/art'
 import { parseItems, type FurnitureItem } from '../furniture/items'
 import {
   CARRY_SLIDE_MS,
@@ -380,7 +381,11 @@ export class StageScene extends Phaser.Scene {
 
   preload(): void {
     const ids = parseItems(itemsJson).map((item) => item.id)
-    this.furnitureLoad = Promise.all([loadFurnitureTextures(this, ids), loadHouseTextures(this)]).then(() => undefined)
+    this.furnitureLoad = Promise.all([
+      loadFurnitureTextures(this, ids),
+      loadHouseTextures(this),
+      loadDollTextures(this),
+    ]).then(() => undefined)
   }
 
   /** The doll maker and a restored house wait until furniture files have settled. */
@@ -408,6 +413,7 @@ export class StageScene extends Phaser.Scene {
       Promise.all([
         loadFurnitureTextures(this, parseItems(itemsJson).map((item) => item.id)),
         loadHouseTextures(this),
+        loadDollTextures(this),
       ]).then(() => undefined)
     this.furnitureLoad = ready
     void ready.then(() => {
