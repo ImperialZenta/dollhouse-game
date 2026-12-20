@@ -1,5 +1,17 @@
 import Phaser from 'phaser'
 import type { DollSnapshot, DollStand } from './doll'
+import {
+  DOLL_ART_HEIGHT,
+  DOLL_ART_HOUSE_SCALE,
+  DOLL_ART_SIT_SEAT_ROW,
+  DOLL_ART_WIDTH,
+  dollArtKey,
+  dollArtUrl,
+  dollImage,
+  dollLayerPiece,
+  type DollPoseKind,
+} from './art'
+import { dyeDollLayer } from './dyeArt'
 import { figureLayout } from './figure'
 import { idlePose, usingPose } from './idle'
 import { SIT_FACING, SIT_HEIGHT_SCALE } from './sit'
@@ -37,7 +49,9 @@ export interface PlayerDollView {
 }
 
 /**
- * Grey-box doll in world space, drawn as separate layers on one container.
+ * Doll in world space, drawn as separate layers on one container.
+ * Illustrated 512 px/unit layers draw at half size when their PNG is present.
+ * A missing PNG keeps the grey-box shape for that layer.
  * The container sits on the floor line, so zoom, scroll, walking and climbing
  * move every layer together. The head only bobs while she is standing still.
  */
@@ -57,6 +71,7 @@ export function createPlayerDoll(
   const worn = copyLook(look)
   const marks = layerMarks(layout)
   const nodes = new Map<DollLayerId, Phaser.GameObjects.Graphics>()
+  const sprites = new Map<DollLayerId, Phaser.GameObjects.Image>()
   const head = scene.add.container(0, layout.head.cy)
   head.setName('doll-layer-head')
 
@@ -86,14 +101,32 @@ export function createPlayerDoll(
   let looking = false
   let sitting = false
 
+  const showPose = (next: DollPoseKind): void => {
+    for (const id of DOLL_LAYERS) {
+      const sprite = ensureSprite(scene, container, sprites, worn, id, next, objectName)
+      const graphics = nodes.get(id)
+      if (sprite) {
+        graphics?.setVisible(false)
+        sprite.setVisible(true)
+        placeSprite(sprite, next)
+      } else {
+        graphics?.setVisible(true)
+      }
+    }
+  }
+
+  showPose('stand')
+
   return {
     setPose(pose: DollPose): void {
       sitting = pose.sitting === true
       container.setPosition(pose.feetX, pose.feetY)
-      const scaleY = sitting ? SIT_HEIGHT_SCALE : 1
+      const illustratedSit = sitting && spritesHaveSit(worn)
+      const scaleY = sitting && !illustratedSit ? SIT_HEIGHT_SCALE : 1
       container.setScale(sitting ? SIT_FACING : pose.facing, scaleY)
-      const drop = sitting ? Math.max(0, pose.floorY - pose.feetY) : 0
+      const drop = sitting && !illustratedSit ? Math.max(0, pose.floorY - pose.feetY) : 0
       shoes?.setY(scaleY > 0 ? drop / scaleY : 0)
+      showPose(illustratedSit ? 'sit' : 'stand')
       walking = pose.walking
       using = pose.using === true
       looking = pose.looking === true
@@ -112,18 +145,22 @@ export function createPlayerDoll(
         sway = pose.swayRadians
         container.setRotation(pose.swayRadians)
         head.setY(headRestY + pose.headBob * height)
+        bobSprites(sprites, pose.headBob * height)
         return
       }
       if (walking) {
         sway = 0
         container.setRotation(0)
         head.setY(headRestY)
+        bobSprites(sprites, 0)
         return
       }
       const pose = idlePose(timeMs)
       sway = pose.swayRadians * (looking ? 1.4 : 1)
       container.setRotation(sway)
-      head.setY(headRestY + pose.headBob * height)
+      const bob = sitting ? 0 : pose.headBob * height
+      head.setY(headRestY + bob)
+      bobSprites(sprites, bob)
     },
     read(): DollSnapshot {
       return {
@@ -161,6 +198,71 @@ export function createPlayerDoll(
     destroy(): void {
       container.destroy(true)
     },
+  }
+
+  function spritesHaveSit(current: DollLook): boolean {
+    return DOLL_LAYERS.every((id) => dollImage(dollArtUrl(id, dollLayerPiece(current, id), 'sit')) !== null)
+  }
+}
+
+function ensureSprite(
+  scene: Phaser.Scene,
+  container: Phaser.GameObjects.Container,
+  sprites: Map<DollLayerId, Phaser.GameObjects.Image>,
+  look: DollLook,
+  id: DollLayerId,
+  pose: DollPoseKind,
+  objectName: string,
+): Phaser.GameObjects.Image | null {
+  const piece = dollLayerPiece(look, id)
+  const sourceKey = dollArtKey(id, piece, pose)
+  if (!scene.textures.exists(sourceKey)) {
+    sprites.get(id)?.setVisible(false)
+    return null
+  }
+  const dyes = id === 'body' || id === 'face' ? [look.colours.skin] : [...look.dyes[id]]
+  const dyedKey = `${objectName}-${sourceKey}-${dyes.join('-')}-${look.colours.skin}`
+  if (!scene.textures.exists(dyedKey)) {
+    const source = scene.textures.get(sourceKey).getSourceImage()
+    if (!(source instanceof HTMLImageElement) && !(source instanceof HTMLCanvasElement)) {
+      return null
+    }
+    const dyed = dyeDollLayer(source, {
+      layer: id,
+      skin: look.colours.skin,
+      dyes: id === 'body' || id === 'face' ? [look.colours.skin] : look.dyes[id],
+    })
+    scene.textures.addCanvas(dyedKey, dyed)
+  }
+  let sprite = sprites.get(id)
+  if (!sprite) {
+    sprite = scene.add.image(0, 0, dyedKey)
+    sprite.setName(`doll-art-${id}`)
+    sprites.set(id, sprite)
+    container.add(sprite)
+  } else {
+    sprite.setTexture(dyedKey)
+  }
+  return sprite
+}
+
+function placeSprite(sprite: Phaser.GameObjects.Image, pose: DollPoseKind): void {
+  sprite.setDisplaySize(DOLL_ART_WIDTH * DOLL_ART_HOUSE_SCALE, DOLL_ART_HEIGHT * DOLL_ART_HOUSE_SCALE)
+  if (pose === 'sit') {
+    sprite.setOrigin(0.5, DOLL_ART_SIT_SEAT_ROW / DOLL_ART_HEIGHT)
+    sprite.setPosition(0, 0)
+    return
+  }
+  sprite.setOrigin(0.5, 1)
+  sprite.setPosition(0, 0)
+}
+
+function bobSprites(sprites: Map<DollLayerId, Phaser.GameObjects.Image>, bob: number): void {
+  for (const id of DOLL_LAYERS) {
+    if (layerParent(id) !== 'head') {
+      continue
+    }
+    sprites.get(id)?.setY(bob)
   }
 }
 
