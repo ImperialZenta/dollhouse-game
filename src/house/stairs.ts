@@ -17,6 +17,9 @@ export const STAIR_RISE_PX = 47
 export const STAIR_TREAD_PX = 43
 export const STAIR_FLIGHT_RISE_PX = 423
 
+/** Rails and newels painted above the upper floor line. The shaft itself stays 1268 px. */
+export const STAIR_RAIL_OVERHANG = 140
+
 export interface StairPoint {
   x: number
   y: number
@@ -76,26 +79,28 @@ function placeStair(rooms: readonly PlacedPixelRoom[], connector: StairConnector
 /**
  * 27 risers: up-right, landing, up-left, landing, up-right.
  * Flight 1 starts just right of the foyer front door.
+ * Landing heights follow the painted side-view stairs, and flight 3 ends on the upper floor line.
  */
 function switchbackClimb(left: number, _width: number, lowerY: number, upperY: number): StairPoint[] {
-  // Painted switchback sits to the right of the foyer door so a visitor can stand beside the door.
-  const startX = left + 680
-  const leftX = left + 620
-  const rightX = left + 1190
+  const startX = left + 610
+  const landing1X = left + 1170
+  const landing2X = left + 340
+  const arriveX = left + 1170
+  // Painted landing surfaces on the side-view switchback. Two flights of 423 px, then the upper floor.
+  const landing1Y = lowerY - STAIR_FLIGHT_RISE_PX
+  const landing2Y = landing1Y - STAIR_FLIGHT_RISE_PX
   const climb: StairPoint[] = [{ x: startX, y: lowerY }]
 
-  addFlight(climb, startX, rightX, lowerY, lowerY - STAIR_FLIGHT_RISE_PX)
-  const landing1Y = lowerY - STAIR_FLIGHT_RISE_PX
-  climb.push({ x: rightX, y: landing1Y })
+  addFlight(climb, startX, landing1X, lowerY, landing1Y)
+  climb.push({ x: landing1X, y: landing1Y })
 
-  addFlight(climb, rightX, leftX, landing1Y, lowerY - STAIR_FLIGHT_RISE_PX * 2)
-  const landing2Y = lowerY - STAIR_FLIGHT_RISE_PX * 2
-  climb.push({ x: leftX, y: landing2Y })
+  addFlight(climb, landing1X, landing2X, landing1Y, landing2Y)
+  climb.push({ x: landing2X, y: landing2Y })
 
-  addFlight(climb, leftX, rightX, landing2Y, upperY)
+  addFlight(climb, landing2X, arriveX, landing2Y, upperY)
   const last = climb[climb.length - 1]
   if (last) {
-    last.x = rightX
+    last.x = arriveX
     last.y = upperY
   }
   return climb

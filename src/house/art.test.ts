@@ -51,10 +51,11 @@ describe('room and house-trim art files', () => {
       expect(existsSync(path)).toBe(true)
     }
     expect(pngSize(resolve('public/assets/house/front-door.png'))).toEqual({ width: 256, height: 495 })
-    expect(pngSize(resolve('public/assets/house/stairs.png'))).toEqual({ width: 1434, height: 1268 })
+    expect(pngSize(resolve('public/assets/house/stairs.png'))).toEqual({ width: 1434, height: 1408 })
     expect(pngSize(resolve('public/assets/house/side-wall.png'))).toEqual({ width: 256, height: 2446 })
     expect(pngSize(resolve('public/assets/house/roof.png')).width).toBe(6170)
     expect(pngSize(resolve('public/assets/house/floor-slab.png'))).toEqual({ width: 6170, height: 90 })
+    expect(pngSize(resolve('public/assets/house/foyer-gap.png'))).toEqual({ width: 1434, height: 90 })
     expect(pngSize(resolve('public/assets/house/base.png'))).toEqual({ width: 6170, height: 128 })
   })
 })

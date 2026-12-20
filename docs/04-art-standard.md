@@ -137,10 +137,10 @@ The house is wider than the tablet view on purpose, so the child can scroll. Roo
 
 From `src/house/stairs.ts`:
 
-- The painted stair canvas fills the foyer bay: **1434 x 1268 px**.
-- The climb is a side-view 3-flight switchback: **27** risers of about **47 px**, **423 px** rise per flight, **43 px** treads.
+- The painted stair canvas fills the foyer bay: **1434 x 1408 px**. The lower **1268 px** is the shaft. The top **140 px** holds the rails and newels that rise above the upper floor line.
+- The climb is a side-view 3-flight switchback: **27** risers of about **47 px**, **423 px** rise per flight, **43 px** treads. Steps are seen from the side, with the tread depth in profile.
 - Flight 1 rises up-right from the lower foyer floor just right of the front door. Flight 2 turns left to the landing above the door. Flight 3 rises up-right to the Upper Hall.
-- The shaft runs from the upper floor line down to the lower floor line: **4.95** units = **1268 px**.
+- The shaft runs from the upper floor line down to the lower floor line: **4.95** units = **1268 px**. The top landing surface sits on that upper floor line.
 
 Keep the foyer and Upper Hall floors readable around the painted switchback. The Living room and Bedroom floors stay open.
 
@@ -388,6 +388,7 @@ Soft top-left lighting. Warm, toy-like, storybook. Ages 5-10 should read the sil
 public/assets/rooms/<id>.png
 public/assets/rooms/<id>-locked.png          optional dim variant; overlay is also fine
 public/assets/house/stairs.png
+public/assets/house/foyer-gap.png
 public/assets/house/front-door.png
 public/assets/furniture/<id>.png
 public/assets/furniture/<id>-tint.png

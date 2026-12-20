@@ -32,7 +32,7 @@ import {
   type PixelRect,
   type RoomRecord,
 } from '../house/layout'
-import { STAIR_WIDTH_OF_DOLL, stairwaysFor, type Stairway } from '../house/stairs'
+import { STAIR_RAIL_OVERHANG, STAIR_WIDTH_OF_DOLL, stairwaysFor, type Stairway } from '../house/stairs'
 import {
   EDGE_OVERSCROLL_OF_NARROWEST_ROOM,
   cameraScrollBounds,
@@ -1136,6 +1136,13 @@ export class StageScene extends Phaser.Scene {
       const skipLeft = foyer && hall ? Math.min(foyer.rect.x, hall.rect.x) : null
       const skipRight = foyer && hall ? Math.max(foyer.rect.x + foyer.rect.width, hall.rect.x + hall.rect.width) : null
       this.paintFloorSlab(house.x, floorGap.top, house.width, floorGap.height, skipLeft, skipRight)
+      if (foyer && hall && houseArtReady(this, 'foyer-gap')) {
+        this.add
+          .image(foyer.rect.x, floorGap.top, houseArtKey('foyer-gap'))
+          .setOrigin(0, 0)
+          .setDisplaySize(foyer.rect.width, floorGap.height)
+          .setDepth(1)
+      }
     }
 
     const baseHeight = house.y + house.height - bottomOfRooms
@@ -1171,6 +1178,7 @@ export class StageScene extends Phaser.Scene {
           .image(span.x, top, houseArtKey('floor-slab'))
           .setOrigin(0, 0)
           .setDisplaySize(span.width, height)
+          .setDepth(2)
       } else {
         this.add.rectangle(span.x, top, span.width, height, FLOOR_COLOUR).setOrigin(0, 0)
       }
@@ -1188,6 +1196,7 @@ export class StageScene extends Phaser.Scene {
 
     if (roomArtReady(this, room.id)) {
       const picture = this.add.image(rect.x, rect.y, roomArtKey(room.id)).setOrigin(0, 0).setDisplaySize(rect.width, rect.height)
+      picture.setDepth(1)
       picture.setAlpha(alpha)
     } else {
       this.add.rectangle(rect.x, rect.y, rect.width, rect.height, colour, alpha).setOrigin(0, 0)
@@ -1634,10 +1643,10 @@ export class StageScene extends Phaser.Scene {
     const { column, climb } = stair
     if (houseArtReady(this, 'stairs')) {
       this.add
-        .image(column.x, column.y, houseArtKey('stairs'))
+        .image(column.x, column.y - STAIR_RAIL_OVERHANG, houseArtKey('stairs'))
         .setOrigin(0, 0)
-        .setDisplaySize(column.width, column.height)
-        .setDepth(2)
+        .setDisplaySize(column.width, column.height + STAIR_RAIL_OVERHANG)
+        .setDepth(6)
       return
     }
 
