@@ -31,18 +31,12 @@ function houseWorld(pieces: readonly VisitPiece[]): { world: VisitWorld; doorX: 
   const height = living.rect.height * parseDoll(dollJson).heightOfRoom
   const stairs = stairwaysFor(placement.rooms, house.connectors, figureLayout(height).dress.hemWidth * STAIR_WIDTH_OF_DOLL)
   const door = frontDoorFor(placement.rooms)
-  const flight = stairs.find((stair) => stair.lowerId === 'living-room')
+  const flight = stairs.find((stair) => stair.lowerId === 'kitchen')
   if (!door || !flight) {
     throw new Error('the front door or the stairs are missing')
   }
   const rules = parseVisitors(visitorsJson)
-  const feetX = standClearOfStairs(
-    door.stand.x,
-    living.rect.x + living.rect.width,
-    flight.column.x + flight.column.width,
-    40,
-    40,
-  )
+  const feetX = standClearOfStairs(door.stand.x, living.rect.x + living.rect.width, null, 40, 40)
   const world: VisitWorld = {
     rooms: placement.rooms,
     stairs,

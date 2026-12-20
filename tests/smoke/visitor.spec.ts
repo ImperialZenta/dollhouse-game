@@ -113,18 +113,18 @@ test('a visitor arrives at the front door and a second one does not', async ({ p
   }
   expect(arrived.feetX).toBeGreaterThan(living.x)
   expect(arrived.feetX).toBeLessThan(living.x + living.width)
-  expect(arrived.door.x).toBeGreaterThanOrEqual(living.x)
-  expect(arrived.door.x).toBeLessThan(living.x + living.width * 0.25)
+  expect(arrived.door.x).toBeGreaterThanOrEqual(0)
+  expect(arrived.door.x + arrived.door.width).toBeLessThanOrEqual(living.x + 2)
 
   const stairs = await page.evaluate(() => {
     const stage = (window as unknown as { __stage?: { readStairs: () => StairRect[] } }).__stage
     return stage?.readStairs() ?? []
   })
-  const flight = stairs.find((stair) => stair.lowerId === 'living-room')
+  const flight = stairs.find((stair) => stair.lowerId === 'kitchen')
   if (!flight) {
-    throw new Error('the living-room stairs are missing')
+    throw new Error('the right-wall stairs are missing')
   }
-  expect(arrived.feetX).toBeGreaterThan(flight.x + flight.width)
+  expect(arrived.feetX).toBeLessThan(flight.x)
 
   await setElapsed(page, 30_200)
   const popping = await readVisitor(page)

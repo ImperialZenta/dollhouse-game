@@ -37,9 +37,9 @@
     {
       "id": "living-room-stairs",
       "kind": "stairs",
-      "lower": "living-room",
+      "lower": "kitchen",
       "upper": "bedroom",
-      "along": 0.2
+      "along": 0.92
     }
   ]
 }

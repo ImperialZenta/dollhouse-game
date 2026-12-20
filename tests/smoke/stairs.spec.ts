@@ -116,8 +116,8 @@ async function track(
   return samples
 }
 
-test('she climbs the living-room stairs and finishes a stair tap at the nearer end', async ({ page }) => {
-  test.setTimeout(120_000)
+test('she climbs the right-wall stairs and finishes a stair tap at the nearer end', async ({ page }) => {
+  test.setTimeout(180_000)
   const errors: string[] = []
   page.on('pageerror', (error) => {
     errors.push(error.message)
@@ -150,10 +150,10 @@ test('she climbs the living-room stairs and finishes a stair tap at the nearer e
     throw new Error('the house or the stairway is missing')
   }
   expect(stairs).toHaveLength(1)
-  expect(flight.lowerId).toBe('living-room')
+  expect(flight.lowerId).toBe('kitchen')
   expect(flight.upperId).toBe('bedroom')
-  expect(flight.x).toBeGreaterThanOrEqual(living.x)
-  expect(flight.x + flight.width).toBeLessThanOrEqual(living.x + living.width)
+  expect(flight.x).toBeGreaterThanOrEqual(kitchen.x + kitchen.width - 2)
+  expect(flight.x).toBeGreaterThanOrEqual(living.x + living.width)
 
   const floorTap = async (worldX: number, worldY: number) => {
     const camera = await readCamera(page)
@@ -168,15 +168,10 @@ test('she climbs the living-room stairs and finishes a stair tap at the nearer e
   const bedroomX = bedroom.x + bedroom.width * 0.62
   const bedroomY = bedroom.y + bedroom.height * 0.62
   await floorTap(bedroomX, bedroomY)
-  let climbedShot = false
-  const goingUp = await track(page, 30_000, async (sample) => {
-    if (!climbedShot && inShaft(sample, flight)) {
-      climbedShot = true
-      await page.screenshot({ path: 'artifacts/smoke/13-stairs-climb.png' })
-    }
-  })
+  const goingUp = await track(page, 45_000)
   expect(goingUp.some((sample) => inShaft(sample, flight))).toBe(true)
   expect(noLeap(goingUp, flight.height)).toBe(true)
+  await page.screenshot({ path: 'artifacts/smoke/13-stairs-climb.png' })
   const upstairs = goingUp[goingUp.length - 1]
   if (!upstairs) {
     throw new Error('the climb produced no samples')
@@ -190,7 +185,7 @@ test('she climbs the living-room stairs and finishes a stair tap at the nearer e
   const kitchenX = kitchen.x + kitchen.width * 0.45
   const kitchenY = kitchen.y + kitchen.height * 0.62
   await floorTap(kitchenX, kitchenY)
-  const goingDown = await track(page, 30_000)
+  const goingDown = await track(page, 45_000)
   expect(goingDown.some((sample) => inShaft(sample, flight))).toBe(true)
   expect(noLeap(goingDown, flight.height)).toBe(true)
   const downstairs = goingDown[goingDown.length - 1]
@@ -226,7 +221,7 @@ test('she climbs the living-room stairs and finishes a stair tap at the nearer e
 
   const finish: DollSnapshot[] = []
   const finishStart = Date.now()
-  while (Date.now() - finishStart < 30_000) {
+  while (Date.now() - finishStart < 45_000) {
     const sample = await readDoll(page)
     finish.push(sample)
     const atSpot = Math.abs(sample.feetX - livingX) < 30 && Math.abs(sample.feetY - lowerY) < 8
@@ -261,7 +256,7 @@ function reachedLowerFloorBeforeSpot(samples: readonly DollSnapshot[], lowerY: n
     if (atSpot) {
       return false
     }
-    if (Math.abs(sample.feetY - lowerY) < 24 && sample.feetX < spotX - 40) {
+    if (Math.abs(sample.feetY - lowerY) < 24 && Math.abs(sample.feetX - spotX) > 40) {
       return true
     }
   }

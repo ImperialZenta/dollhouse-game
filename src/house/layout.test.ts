@@ -117,7 +117,7 @@ describe('rooms.json layout', () => {
 
   it('reads the stair connector and rejects one into a locked room', () => {
     expect(parseHouse(roomsJson).connectors).toEqual([
-      { id: 'living-room-stairs', lower: 'living-room', upper: 'bedroom', along: 0.2 },
+      { id: 'living-room-stairs', lower: 'kitchen', upper: 'bedroom', along: 0.92 },
     ])
 
     const locked = {

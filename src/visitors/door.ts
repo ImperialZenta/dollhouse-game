@@ -9,7 +9,7 @@ import {
 
 export interface FrontDoor {
   roomId: string
-  /** The door slab, sitting on the floor of the leftmost open lower room. */
+  /** The door slab, set into the outer left side wall. */
   slab: PixelRect
   /** Feet on the floor, just inside the door. */
   stand: { x: number; y: number }
@@ -18,8 +18,9 @@ export interface FrontDoor {
 }
 
 /**
- * The front door is the left wall of the leftmost unlocked downstairs room.
- * In the shipped house that room is the Living room.
+ * The front door sits in the outer left side wall of the leftmost unlocked
+ * downstairs room. In the shipped house that room is the Living room.
+ * Visitors enter and leave at that left wall doorway.
  */
 export function frontDoorFor(rooms: readonly PlacedPixelRoom[]): FrontDoor | null {
   const lower = rooms
@@ -32,15 +33,17 @@ export function frontDoorFor(rooms: readonly PlacedPixelRoom[]): FrontDoor | nul
   }
 
   const rect = placed.rect
-  const side = roomSideWidth(rect.width)
   const floorY = roomFloorLine(rect)
   const doorHeight = Math.round(Math.max(worldClamp(36), doorwayAboveFloor(rect.height)))
   const doorWidth = Math.round(Math.max(worldClamp(28), Math.min(worldClamp(72), rect.width * 0.1)))
-  const x = rect.x + Math.max(0, side * 0.2)
+  const wallWidth = Math.max(rect.x, doorWidth + worldClamp(16))
+  const x = Math.max(worldClamp(8), Math.round((wallWidth - doorWidth) / 2))
   const y = floorY - doorHeight
   const radius = Math.max(worldClamp(16), Math.min(worldClamp(26), doorWidth * 0.42))
-  const inside = x + doorWidth + Math.max(worldClamp(8), doorWidth * 0.45)
-  const standX = Math.min(rect.x + rect.width - worldClamp(4), Math.max(rect.x + side, inside))
+  const standX = Math.min(
+    rect.x + rect.width - worldClamp(4),
+    Math.max(rect.x + roomSideWidth(rect.width), rect.x + Math.max(worldClamp(8), doorWidth * 0.45)),
+  )
 
   return {
     roomId: placed.room.id,

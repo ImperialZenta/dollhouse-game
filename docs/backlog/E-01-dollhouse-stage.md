@@ -343,9 +343,9 @@ Illustrated interiors and house trim for each room at 256 px/unit. This is house
 | **I want** | to see a cozy illustrated room and house around my doll |
 | **So that** | the dollhouse looks like a real toy home I can play in |
 
-**Parent:** F-01.05 · **Priority:** Could · **State:** Ready · **Estimate:** 5 · **Depends on:** DH-047
+**Parent:** F-01.05 · **Priority:** Could · **State:** In Progress · **Estimate:** 5 · **Depends on:** DH-047
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Andrew Rose reviewed and approved the v3 room and house-trim mock on 19 December 2026 (America/Vancouver), noting that visual tweaks can come later, and moved DH-042 to Ready. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). This is illustrated room and house-trim art only. Doll and clothing art stays on DH-040. Furniture art stays on DH-047. DH-047 switches the world from 32 to 256 px per unit, so this story depends on DH-047.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Andrew Rose reviewed and approved the v3 room and house-trim mock on 19 December 2026 (America/Vancouver), noting that visual tweaks can come later, and moved DH-042 to Ready. Moved to In Progress on 19 December 2026 (America/Vancouver). Andrew asked to build DH-042. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). This is illustrated room and house-trim art only. Doll and clothing art stays on DH-040. Furniture art stays on DH-047. DH-047 switches the world from 32 to 256 px per unit, so this story depends on DH-047.
 
 **Estimate reason:** Medium ambiguity on painted floor alignment with 2.5D furniture, several systems (four rooms, stairs, front door, shell trim, locked overlay, fallback), new illustrated interiors, feel-heavy on a tablet, canvas sizes and fallback are checkable while look-clean needs the Android tablet.
 
