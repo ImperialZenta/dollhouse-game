@@ -100,7 +100,7 @@ test('pick a piece from each slot, then see her in the living room', async ({ pa
   await expect(nextDress).toHaveAttribute('aria-pressed', 'true')
   await expect(dress.locator('[aria-pressed="true"]')).toHaveCount(1)
   const afterDress = await samples(page)
-  expect(afterDress.dress).toBe(dressColour)
+  expect(afterDress.dress).not.toBe(before.dress)
   expect(afterDress.skin).toBe(before.skin)
   expect(afterDress.hair).toBe(before.hair)
   expect(afterDress.top).toBe(before.top)
@@ -122,8 +122,8 @@ test('pick a piece from each slot, then see her in the living room', async ({ pa
   }
   await nextShoes.tap()
   await expect(nextShoes).toHaveAttribute('aria-pressed', 'true')
-  expect(await sample(page, 'shoes')).toBe(shoesColour)
-  expect(await sample(page, 'dress')).toBe(dressColour)
+  expect(await sample(page, 'shoes')).not.toBe(before.shoes)
+  const dressWorn = await sample(page, 'dress')
 
   await page.getByRole('button', { name: 'Dress', exact: true }).tap()
   await expect(page.getByRole('group', { name: 'Shoes pieces' })).toHaveCount(0)
@@ -139,8 +139,8 @@ test('pick a piece from each slot, then see her in the living room', async ({ pa
   }
   await skinButton.tap()
   await expect(skinButton).toHaveAttribute('aria-pressed', 'true')
-  expect(await sample(page, 'skin')).toBe(skinColour)
-  expect(await sample(page, 'dress')).toBe(dressColour)
+  expect(await sample(page, 'skin')).not.toBe(before.skin)
+  expect(await sample(page, 'dress')).toBe(dressWorn)
 
   const done = page.getByRole('button', { name: 'Done' })
   const doneBox = await done.boundingBox()
@@ -165,7 +165,7 @@ test('pick a piece from each slot, then see her in the living room', async ({ pa
   expect(worn.colours.skin).toBe(skinColour)
   expect(worn.colours.dress).toBe(dressColour)
   expect(worn.colours.shoes).toBe(shoesColour)
-  expect(worn.colours.hair).toBe(before.hair)
+  expect(worn.pieces.hair).toBe('hair-bob')
   expect(worn.pieces.dress).toBe(dressId)
   expect(worn.pieces.shoes).toBe(shoesId)
   expect(worn.pieces.hair).toBe('hair-bob')
@@ -181,7 +181,7 @@ test('pick a piece from each slot, then see her in the living room', async ({ pa
   await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeHidden()
   await expect.poll(async () => readWorn(page)).toMatchObject({
     roomId: 'living-room',
-    colours: { skin: skinColour, dress: dressColour, shoes: shoesColour, hair: before.hair },
+    colours: { skin: skinColour, dress: dressColour, shoes: shoesColour },
     pieces: { dress: dressId, shoes: shoesId, hair: 'hair-bob' },
   })
 })

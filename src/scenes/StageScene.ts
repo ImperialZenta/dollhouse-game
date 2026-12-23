@@ -74,6 +74,7 @@ import {
   furnitureTintKey,
   loadFurnitureTextures,
 } from '../furniture/art'
+import { loadDollTextures } from '../doll/art'
 import { parseItems, type FurnitureItem } from '../furniture/items'
 import {
   CARRY_SLIDE_MS,
@@ -364,7 +365,7 @@ export class StageScene extends Phaser.Scene {
 
   preload(): void {
     const ids = parseItems(itemsJson).map((item) => item.id)
-    this.furnitureLoad = loadFurnitureTextures(this, ids)
+    this.furnitureLoad = Promise.all([loadFurnitureTextures(this, ids), loadDollTextures(this)]).then(() => undefined)
   }
 
   /** The doll maker and a restored house wait until furniture files have settled. */
@@ -387,7 +388,12 @@ export class StageScene extends Phaser.Scene {
     this.input.on('pointerup', this.onPointerUp)
     this.input.on('pointerupoutside', this.onPointerUp)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.onShutdown)
-    const ready = this.furnitureLoad ?? loadFurnitureTextures(this, parseItems(itemsJson).map((item) => item.id))
+    const ready =
+      this.furnitureLoad ??
+      Promise.all([
+        loadFurnitureTextures(this, parseItems(itemsJson).map((item) => item.id)),
+        loadDollTextures(this),
+      ]).then(() => undefined)
     this.furnitureLoad = ready
     void ready.then(() => {
       this.furnitureArtReady = true
