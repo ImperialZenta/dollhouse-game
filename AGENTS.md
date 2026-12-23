@@ -68,6 +68,14 @@ Any status change updates the story in its epic file, its row in docs/backlog/IN
 
 The story ID, its new state, the PR link, and three steps Andrew can follow on the tablet to check it.
 
+## Pull requests
+
+- Keep each PR under 500 changed lines (excluding lockfiles and generated files). Split larger stories into multiple small PRs linked to the same story, and do not mix refactors with behaviour changes.
+- Never write "tests pass" from memory. Paste the exact `npm run lint`, `npm test`, and `npm run smoke` results from the final commit, and do not mark the PR ready until CI is green.
+- Include a test that fails without your change (for visual-only or art-swap stories, attach a landscape tablet screenshot from the final commit). Do not delete, skip, or loosen an existing test without explaining why in the PR body.
+- List any new dependency and anything changed outside the story's scope.
+- End the PR body with a **Problems I hit** section listing failed commands, workarounds, or stale instructions (write "None" if there were none).
+
 ## Story PR run log and close-out
 
 Every story PR must include a "Run log" section in its description:
