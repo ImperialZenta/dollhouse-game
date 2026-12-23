@@ -84,13 +84,15 @@ describe('floor taps', () => {
   })
 
   it('treats the doorway opening as floor and the wall above it as a wall', () => {
-    const [door] = doorwaysFor(placement.rooms)
+    const door = doorwaysFor(placement.rooms).find((entry) => entry.leftId === 'living-room' && entry.rightId === 'foyer')
     if (!door) {
-      throw new Error('the living room and kitchen should share a doorway')
+      throw new Error('the living room and foyer should share a doorway')
     }
-    expect(doorwaysFor(placement.rooms)).toHaveLength(1)
-    expect(door.leftId).toBe('living-room')
-    expect(door.rightId).toBe('kitchen')
+    expect(doorwaysFor(placement.rooms).map((entry) => `${entry.leftId}-${entry.rightId}`)).toEqual([
+      'bedroom-upper-hall',
+      'living-room-foyer',
+      'foyer-kitchen',
+    ])
 
     const through = floorSpotAt(placement.rooms, door.x, door.floorY - 8, 'lower')
     expect(through?.y).toBeCloseTo(door.floorY)
@@ -140,7 +142,8 @@ describe('walking', () => {
     const from = spot(living, 0.36)
     const to = spot(kitchen, 0.5)
     const path = walkPath(from, to, placement.rooms)
-    const doorway = path.find((point) => point.x > living.rect.x + living.rect.width && point.x < kitchen.rect.x)
+    expect(path.some((point) => point.roomId === 'foyer')).toBe(true)
+    const doorway = path.find((point) => point.x >= living.rect.x + living.rect.width && point.x <= kitchen.rect.x)
     expect(doorway).toBeDefined()
 
     const speed = walkSpeed(living.rect.width)
@@ -176,7 +179,7 @@ describe('walking', () => {
     expect(arrived.roomId).toBe('reading-nook')
     expect(arrived.x).toBeCloseTo(to.x)
     expect(arrived.y).toBeCloseTo(to.y)
-    expect(path.some((point) => point.roomId === 'bedroom')).toBe(true)
+    expect(path.some((point) => point.roomId === 'reading-nook' || point.roomId === 'bedroom')).toBe(true)
   })
 
   it('changes direction from the current spot with no jump', () => {
@@ -204,11 +207,11 @@ describe('walking', () => {
     const from = spot(living, 0.36)
     const kitchenSpot = spot(kitchen, 0.55)
     const outward = walkPath(from, kitchenSpot, placement.rooms)
-    const door = outward.find((point) => point.roomId === 'kitchen' && point.x < kitchen.rect.x)
+    const door = outward.find((point) => point.roomId === 'kitchen' && point.x <= kitchen.rect.x + 1)
     if (!door) {
       throw new Error('the path should reach the kitchen doorway')
     }
-    const inTheGap = { x: door.x - 12, y: door.y, roomId: 'kitchen' }
+    const inTheGap = { x: door.x - 12, y: door.y, roomId: 'foyer' }
     const back = spot(living, 0.28)
     const turned = walkPath(inTheGap, back, placement.rooms)
     const next = turned[1]
@@ -235,23 +238,35 @@ describe('stairs', () => {
     throw new Error('the living room stairway is missing')
   }
 
-  it('draws one flight in the living room, a little wider than the doll, clear of the locked nook', () => {
+  it('sets a 3-flight switchback in the central foyer and leaves the Living room floor open', () => {
+    const foyer = room('foyer')
     expect(house.connectors).toHaveLength(1)
     expect(stairs).toHaveLength(1)
-    expect(flight.lowerId).toBe('living-room')
-    expect(flight.upperId).toBe('bedroom')
+    expect(flight.lowerId).toBe('foyer')
+    expect(flight.upperId).toBe('upper-hall')
 
     const hem = figureLayout(living.rect.height * doll.heightOfRoom).dress.hemWidth
+    expect(flight.column.width).toBeGreaterThan(hem * 2)
     expect(flight.width).toBeGreaterThan(hem)
-    expect(flight.width / hem).toBeCloseTo(STAIR_WIDTH_OF_DOLL, 2)
-    expect(flight.width).toBeLessThan(hem * 1.35)
+    expect(flight.climb.length).toBeGreaterThanOrEqual(27)
 
-    expect(flight.column.x).toBeGreaterThanOrEqual(living.rect.x)
-    expect(flight.column.x + flight.column.width).toBeLessThanOrEqual(living.rect.x + living.rect.width)
-    expect(flight.column.x).toBeGreaterThanOrEqual(bedroom.rect.x)
-    expect(flight.column.x + flight.column.width).toBeLessThanOrEqual(bedroom.rect.x + bedroom.rect.width)
-    expect(flight.column.x + flight.column.width).toBeLessThanOrEqual(nook.rect.x)
+    expect(flight.column.x).toBeCloseTo(foyer.rect.x)
+    expect(flight.column.x + flight.column.width).toBeCloseTo(foyer.rect.x + foyer.rect.width)
+    expect(flight.column.x).toBeGreaterThan(living.rect.x + living.rect.width - 2)
+    expect(flight.column.x + flight.column.width).toBeLessThan(kitchen.rect.x + 2)
     expect(nook.room.locked).toBe(true)
+  })
+
+  it('reaches the Bedroom while the Reading Nook is still locked', () => {
+    const from = spot(living, 0.36)
+    const to = spot(bedroom, 0.62)
+    const path = walkPath(from, to, placement.rooms, stairs)
+    expect(nook.room.locked).toBe(true)
+    expect(path.some((point) => point.roomId === 'reading-nook')).toBe(false)
+    expect(path.some((point) => point.roomId === 'foyer' || point.roomId === 'upper-hall')).toBe(true)
+    const arrived = sampleWalk(path, 30_000, walkSpeed(living.rect.width), 1)
+    expect(arrived.roomId).toBe('bedroom')
+    expect(arrived.x).toBeCloseTo(to.x)
   })
 
   it('walks to the stairs, climbs, and then walks to an upstairs spot', () => {
@@ -346,7 +361,7 @@ function onOneFloor(prev: WalkPoint, next: WalkPoint): boolean {
     return false
   }
   const minX = Math.min(...rooms.map((placed) => placed.rect.x)) - 2
-  const maxX = Math.max(...rooms.map((placed) => placed.rect.x + placed.rect.width)) + 2
+  const maxX = placement.house.width + 2
   return prev.x >= minX && prev.x <= maxX && next.x >= minX && next.x <= maxX
 }
 

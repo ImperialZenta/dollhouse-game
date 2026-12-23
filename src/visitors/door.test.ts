@@ -12,18 +12,21 @@ describe('front door', () => {
   const door = frontDoorFor(placement.rooms)
   const living = placement.rooms.find((placed) => placed.room.id === 'living-room')
 
-  it('stands on the Living room floor, just inside the left door', () => {
-    if (!door || !living) {
-      throw new Error('the living room should have a front door')
+  it('sets the front door on the foyer back wall, with its bottom on the lower floor line', () => {
+    const foyer = placement.rooms.find((placed) => placed.room.id === 'foyer')
+    if (!door || !living || !foyer) {
+      throw new Error('the foyer should have a front door')
     }
-    const floorY = roomFloorLine(living.rect)
-    expect(door.roomId).toBe('living-room')
-    expect(door.slab.x).toBeGreaterThanOrEqual(living.rect.x)
-    expect(door.slab.x).toBeLessThan(living.rect.x + living.rect.width * 0.2)
+    const floorY = roomFloorLine(foyer.rect)
+    expect(door.roomId).toBe('foyer')
+    expect(door.slab.x).toBeGreaterThanOrEqual(foyer.rect.x)
+    expect(door.slab.x + door.slab.width).toBeLessThanOrEqual(foyer.rect.x + foyer.rect.width)
+    expect(door.slab.width).toBe(256)
+    expect(door.slab.height).toBe(495)
     expect(door.slab.y + door.slab.height).toBeCloseTo(floorY)
     expect(door.stand.y).toBeCloseTo(floorY)
-    expect(door.stand.x).toBeGreaterThan(door.slab.x + door.slab.width)
-    expect(door.stand.x).toBeLessThan(living.rect.x + living.rect.width)
+    expect(door.stand.x).toBeGreaterThan(foyer.rect.x)
+    expect(door.stand.x).toBeLessThan(foyer.rect.x + foyer.rect.width)
     expect(door.bell.y).toBeGreaterThan(door.slab.y)
     expect(door.bell.y).toBeLessThan(door.slab.y + door.bell.radius)
     expect(door.bell.x).toBeCloseTo(door.slab.x + door.slab.width / 2)
@@ -45,23 +48,26 @@ describe('front door', () => {
     expect(frontDoorFor([locked])).toBeNull()
   })
 
-  it('leaves a gap between the stairs and the child doll', () => {
+  it('keeps the Living room floor open, with the stairs in the central foyer', () => {
     const doll = parseDoll(dollJson)
     const living = placement.rooms.find((placed) => placed.room.id === 'living-room')
-    if (!door || !living) {
-      throw new Error('the living room should have a front door')
+    const foyer = placement.rooms.find((placed) => placed.room.id === 'foyer')
+    const kitchen = placement.rooms.find((placed) => placed.room.id === 'kitchen')
+    if (!door || !living || !foyer || !kitchen) {
+      throw new Error('the foyer should have a front door')
     }
     const height = living.rect.height * doll.heightOfRoom
     const hem = figureLayout(height).dress.hemWidth
     const flight = stairwaysFor(placement.rooms, parseHouse(roomsJson).connectors, hem * STAIR_WIDTH_OF_DOLL)[0]
     if (!flight) {
-      throw new Error('the living room should have stairs')
+      throw new Error('the foyer stairs should be placed')
     }
-    const playerX = living.rect.x + doll.standAt * living.rect.width
-    const feetX = standClearOfStairs(door.stand.x, living.rect.x + living.rect.width, flight.column.x + flight.column.width, hem, hem)
-    const gap = playerX - feetX
-    expect(gap).toBeGreaterThan(hem)
-    expect(feetX).toBeGreaterThan(flight.column.x + flight.column.width)
+    expect(flight.column.x).toBeCloseTo(foyer.rect.x)
+    expect(flight.lowerId).toBe('foyer')
+    expect(flight.column.x).toBeGreaterThan(living.rect.x + living.rect.width - 2)
+    expect(door.stand.x).toBeLessThan(foyer.rect.x + foyer.rect.width)
+    const feetX = standClearOfStairs(door.stand.x, foyer.rect.x + foyer.rect.width, null, hem, hem)
+    expect(feetX).toBe(door.stand.x)
   })
 
   it('steps the visitor past a stair column so her name is not on the stairs', () => {

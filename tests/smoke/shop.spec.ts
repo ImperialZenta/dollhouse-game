@@ -152,11 +152,17 @@ test('Grow my house shows the Reading Nook cost and how much fame is still neede
   }
 
   await buy.tap()
-  expect(await readWallet(page)).toBe(0)
-  expect(await nookLocked(page)).toBe(false)
-  await expect(page.locator('#fame-readout')).toHaveAttribute('aria-label', 'Fame 0')
-  await expect(panel).toBeHidden()
-  await expect(grow).toHaveAttribute('aria-expanded', 'false')
+  // Sample the 700 ms reveal glide before slower DOM checks, so a busy runner
+  // cannot finish the glide before this assertion.
+  await expect
+    .poll(async () => {
+      const gliding = await page.evaluate(() => {
+        const stage = (window as unknown as { __stage?: { read?: () => { gliding: boolean } | null } }).__stage
+        return stage?.read?.()?.gliding
+      })
+      return gliding
+    })
+    .toBe(true)
 
   const sparkle = await page.evaluate(() => {
     const stage = (window as unknown as { __stage?: { readSparkle?: () => { showing: boolean; shown: boolean } } }).__stage
@@ -165,11 +171,11 @@ test('Grow my house shows the Reading Nook cost and how much fame is still neede
   expect(sparkle?.shown).toBe(true)
   expect(sparkle?.showing).toBe(true)
 
-  const during = await page.evaluate(() => {
-    const stage = (window as unknown as { __stage?: { read?: () => { gliding: boolean } | null } }).__stage
-    return stage?.read?.()?.gliding
-  })
-  expect(during).toBe(true)
+  expect(await readWallet(page)).toBe(0)
+  expect(await nookLocked(page)).toBe(false)
+  await expect(page.locator('#fame-readout')).toHaveAttribute('aria-label', 'Fame 0')
+  await expect(panel).toBeHidden()
+  await expect(grow).toHaveAttribute('aria-expanded', 'false')
 
   const labels = await page.evaluate(() => {
     const stage = (window as unknown as { __stage?: { readDoll?: () => { labels: string[] } | null } }).__stage

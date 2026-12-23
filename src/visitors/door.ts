@@ -1,7 +1,6 @@
 import {
   doorwayAboveFloor,
   roomFloorLine,
-  roomSideWidth,
   worldClamp,
   type PixelRect,
   type PlacedPixelRoom,
@@ -9,7 +8,7 @@ import {
 
 export interface FrontDoor {
   roomId: string
-  /** The door slab, sitting on the floor of the leftmost open lower room. */
+  /** The door slab, on the back wall of the lower central foyer. */
   slab: PixelRect
   /** Feet on the floor, just inside the door. */
   stand: { x: number; y: number }
@@ -18,29 +17,29 @@ export interface FrontDoor {
 }
 
 /**
- * The front door is the left wall of the leftmost unlocked downstairs room.
- * In the shipped house that room is the Living room.
+ * The front door sits on the back wall of the lower foyer.
+ * Visitors enter and leave through that foyer doorway.
  */
 export function frontDoorFor(rooms: readonly PlacedPixelRoom[]): FrontDoor | null {
-  const lower = rooms
-    .filter((placed) => placed.room.level === 'lower' && !placed.room.locked)
-    .slice()
-    .sort((a, b) => a.rect.x - b.rect.x)
-  const placed = lower[0]
+  const foyer = rooms.find((placed) => placed.room.id === 'foyer' && !placed.room.locked)
+  const placed =
+    foyer ??
+    rooms
+      .filter((entry) => entry.room.level === 'lower' && !entry.room.locked)
+      .slice()
+      .sort((a, b) => a.rect.x - b.rect.x)[0]
   if (!placed) {
     return null
   }
 
   const rect = placed.rect
-  const side = roomSideWidth(rect.width)
   const floorY = roomFloorLine(rect)
   const doorHeight = Math.round(Math.max(worldClamp(36), doorwayAboveFloor(rect.height)))
-  const doorWidth = Math.round(Math.max(worldClamp(28), Math.min(worldClamp(72), rect.width * 0.1)))
-  const x = rect.x + Math.max(0, side * 0.2)
+  const doorWidth = 256
+  const x = Math.round(rect.x + Math.max(worldClamp(16), rect.width * 0.08))
   const y = floorY - doorHeight
   const radius = Math.max(worldClamp(16), Math.min(worldClamp(26), doorWidth * 0.42))
-  const inside = x + doorWidth + Math.max(worldClamp(8), doorWidth * 0.45)
-  const standX = Math.min(rect.x + rect.width - worldClamp(4), Math.max(rect.x + side, inside))
+  const standX = Math.min(rect.x + rect.width - worldClamp(8), x + doorWidth + worldClamp(18))
 
   return {
     roomId: placed.room.id,
