@@ -343,9 +343,9 @@ Illustrated interiors and house trim for each room at 256 px/unit. This is house
 | **I want** | to see a cozy illustrated room and house around my doll |
 | **So that** | the dollhouse looks like a real toy home I can play in |
 
-**Parent:** F-01.05 · **Priority:** Could · **State:** Testing · **Estimate:** 5 · **Depends on:** DH-047
+**Parent:** F-01.05 · **Priority:** Could · **State:** Done · **Estimate:** 5 · **Depends on:** DH-047
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Andrew Rose reviewed and approved the v3 room and house-trim mock on 19 December 2026 (America/Vancouver), noting that visual tweaks can come later, and moved DH-042 to Ready. Moved to In Progress on 19 December 2026 (America/Vancouver). Andrew asked to build DH-042. Moved to Testing on 19 December 2026 (America/Vancouver) after CI passed on PR #68. After the 19 December 2026 playtest, Andrew approved a central foyer redesign: slim outer walls, the front door on the lower foyer back wall, and a 3-flight switchback in the foyer so the Bedroom is reachable while the Reading Nook is locked. On 20 December 2026 (America/Vancouver) Andrew approved Option B: mirror-matched 3/4 interior doorways with the near jamb removed, and a 68 px cutaway seam pillar as the front jamb on all four interior seams. On 26 December 2026 (America/Vancouver) Andrew approved the tall Option B seam mockup: full-height angled side walls, about 790 px openings, shared baseboard miters, and the foyer front door seated on the back-wall/floor seam. On 27 December 2026 (America/Vancouver) Andrew playtested PR 68 and approved a doorway header rework: remove the flat wooden block, fill wallpaper to the ceiling, and add a sloping header beam on all four interior doorways. DH-042 stays Testing. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). This is illustrated room and house-trim art only. Doll and clothing art stays on DH-040. Furniture art stays on DH-047. DH-047 switches the world from 32 to 256 px per unit, so this story depends on DH-047.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Andrew Rose reviewed and approved the v3 room and house-trim mock on 19 December 2026 (America/Vancouver), noting that visual tweaks can come later, and moved DH-042 to Ready. Moved to In Progress on 19 December 2026 (America/Vancouver). Andrew asked to build DH-042. Moved to Testing on 19 December 2026 (America/Vancouver) after CI passed on PR #68. After the 19 December 2026 playtest, Andrew approved a central foyer redesign: slim outer walls, the front door on the lower foyer back wall, and a 3-flight switchback in the foyer so the Bedroom is reachable while the Reading Nook is locked. On 20 December 2026 (America/Vancouver) Andrew approved Option B: mirror-matched 3/4 interior doorways with the near jamb removed, and a 68 px cutaway seam pillar as the front jamb on all four interior seams. On 26 December 2026 (America/Vancouver) Andrew approved the tall Option B seam mockup: full-height angled side walls, about 790 px openings, shared baseboard miters, and the foyer front door seated on the back-wall/floor seam. On 27 December 2026 (America/Vancouver) Andrew playtested PR 68 and approved a doorway header rework: remove the flat wooden block, fill wallpaper to the ceiling, and add a sloping header beam on all four interior doorways. Close-out 27 December 2026 (America/Vancouver): Done. Playtest result (pass): "Test OK. The doors are showing better." Reported by Andrew Rose in Grok Bot chat, Dec 27, 2026 4:16 PM PT. Playtest time: 20 minutes overall across tests dialing in the look and feel of the foyer and doors. Actual runs 7, rework 6, gap 2. Cursor cost: $420.15 list / $0.00 charged, excluding this close-out run (worker bc-56f8cca1-04ba-565e-8231-51456bf978f4 $412.67 across 24 runs, plus matched coordinator launch/rework dispatch runs $7.47 across 18 runs). The frozen estimate stays 5. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). This is illustrated room and house-trim art only. Doll and clothing art stays on DH-040. Furniture art stays on DH-047. DH-047 switches the world from 32 to 256 px per unit, so this story depends on DH-047.
 
 **Estimate reason:** Medium ambiguity on painted floor alignment with 2.5D furniture, several systems (four rooms, stairs, front door, shell trim, locked overlay, fallback), new illustrated interiors, feel-heavy on a tablet, canvas sizes and fallback are checkable while look-clean needs the Android tablet.
 
@@ -402,6 +402,72 @@ Feature: DH-042 Illustrated room backgrounds and house trim (256 px/unit)
     Given the illustrated rooms and house trim are in the build
     When I run npm test and npm run smoke
     Then both commands pass
+```
+
+---
+
+### DH-054 - Set back furniture and doll floor depth line
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | furniture and my doll to sit further back on the floor, not on the front lip of the house |
+| **So that** | the rooms look like they have a real floor I can play on |
+
+**Parent:** F-01.05 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-042
+
+Requested by Andrew Rose after the DH-042 playtest on 27 December 2026 (America/Vancouver). State stays Draft. Unestimated and unfunded. Outside the locked 96-run baseline. Not started.
+
+**Estimate reason:** Unestimated. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone.
+
+**Note:** Move the line where furniture sits and where the doll walks back from the front edge of the house to a point between the front edge and the back wall. The living-room sofa, doll, and plant currently sit on the front lip. Reference screenshot from the close-out: living-room sofa, doll, and plant on that front lip. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+
+#### Open questions
+
+- [ ] How far back should the furniture and doll floor depth line sit between the front edge and the back wall? Default if unanswered: stay Draft until Andrew names the depth.
+
+```gherkin
+Feature: DH-054 Set back furniture and doll floor depth line
+
+  Scenario: Furniture and the doll sit back from the front lip
+    Given the house is open on the tablet in landscape
+    And a sofa and a plant are placed in the Living room
+    When I look at the Living room floor
+    Then the sofa, the plant, and the doll sit on a floor line between the front edge of the house and the back wall
+    And they do not sit on the front lip of the house
+```
+
+---
+
+### DH-055 - Foyer staircase visual art update
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | the central foyer staircase to look like a cozy toy stair |
+| **So that** | climbing between floors feels like playing in a real dollhouse |
+
+**Parent:** F-01.05 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-042
+
+Requested by Andrew Rose after the DH-042 playtest on 27 December 2026 (America/Vancouver). State stays Draft. Unestimated and unfunded. Outside the locked 96-run baseline. Not started.
+
+**Estimate reason:** Unestimated. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone.
+
+**Note:** Update the visual look and art of the central foyer staircase. Functionally it works: the doll can climb from the lower foyer to the Upper Hall, including while the Reading Nook is locked. The look does not yet match the rest of the illustrated house. Keep the existing 3-flight switchback path, landings, and Bedroom reachability. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+
+#### Open questions
+
+- [ ] What should the new foyer staircase look like? Default if unanswered: stay Draft until Andrew approves a look.
+
+```gherkin
+Feature: DH-055 Foyer staircase visual art update
+
+  Scenario: The foyer staircase looks finished and still works
+    Given the house is open on the tablet in landscape
+    When I look at the central foyer
+    Then the 3-flight switchback staircase uses the updated illustrated art
+    And the doll can still climb from the lower foyer to the Upper Hall
+    And on a fresh house with the Reading Nook locked, tapping the Bedroom floor still reaches the Bedroom
 ```
 
 ---
