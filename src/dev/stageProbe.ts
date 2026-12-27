@@ -89,6 +89,7 @@ declare global {
   interface Window {
     __stage?: {
       read: () => StageReadout | null
+      pause: () => void
       readDoll: () => DollReadout | null
       readLayers: () => LayerPoint[]
       readRooms: () => { id: string; level: string; locked: boolean; x: number; y: number; width: number; height: number }[]
@@ -156,6 +157,9 @@ export function installStageProbe(game: Phaser.Game): void {
         return null
       }
       return scene.readCamera()
+    },
+    pause: () => {
+      game.scene.pause('stage')
     },
     readDoll: () => {
       const scene = game.scene.getScene('stage')
