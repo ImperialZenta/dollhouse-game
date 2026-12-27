@@ -105,8 +105,9 @@ The doll stands on `roomFloorLine`: the top edge of the floor band. Furniture si
 On the 1178 px canvas:
 
 - Floor line is **118 px** up from the bottom edge (`y = 1060` from the top).
-- Doorway top is **495 px** above that floor line (`y = 565` from the top).
+- Doorway top is **495 px** above that floor line (`y = 565` from the top) for the walk-through clearance.
 - Standing doll is **392 px** tall, so a doorway of **495 px** clears her head by about **103 px**.
+- Illustrated interior seams use tall Option B openings about **790 px** high, well above the doll. The 68 px cutaway pillar is the front jamb. The angled header joins that pillar. There is no separate near vertical jamb.
 - Keep the doorway opening empty of painted furniture, lamps, and tall plants. Side walls open below the doorway top when two unlocked rooms share a level (`drawSideWall` in `StageScene`).
 
 The `12` / `14` / `36` clamps in `layout.ts` are runtime pixel floors and caps written for the current 32 PPU world. At 256 PPU authoring they do not change the fractions above. DH-047 retunes those runtime clamps with the 32 to 256 world-scale switch. They remain the source of truth if a later room size is added.
@@ -144,7 +145,9 @@ From `src/house/stairs.ts`:
 
 Keep the foyer and Upper Hall floors readable around the painted switchback. The Living room and Bedroom floors stay open.
 
-The front door sits on the back wall of the lower foyer (`src/visitors/door.ts`). It is a slab **256 px** wide and **495 px** tall (doorway clearance), sitting on the floor line, with a fanlight and welcome mat. Visitors stand just right of the door, then walk into the Living room or Kitchen.
+The front door sits on the back wall of the lower foyer (`src/visitors/door.ts`). It is a slab **256 px** wide and **495 px** tall, with a fanlight and welcome mat. The casing and threshold sit on the back-wall/floor seam at `y = 848`. The welcome mat sits on the wooden floor just in front of the threshold. The back-wall baseboard stops at the left and right outer casing. About **78 px** of clear yellow back wall stays between the Living Room-Lower Foyer stub wall and the left edge of the front door trim. Visitors stand just right of the door, then walk into the Living room or Kitchen.
+
+All 6 room backgrounds share the same floor band and back-wall baseboard height, so each back-wall baseboard miters into its angled stub-wall baseboard.
 
 ## 3. Doll and wardrobe layers
 
@@ -413,7 +416,7 @@ Ids stay exactly as in the JSON. Never rename or renumber an id.
 ### Quick QA checklist
 
 1. Drop the standing doll silhouette (392 px on the 384 x 512 canvas) next to the chair, sofa, bed, table, and doorway. The doll should read as about one third of the 1178 px room.
-2. Check doorway clearance: 495 px opening, doll 392 px, and the 3-flight switchback in the central foyer.
+2. Check doorway clearance: 495 px walk-through opening, tall Option B interior seams about 790 px, doll 392 px, and the 3-flight switchback in the central foyer.
 3. Confirm every furniture bottom sits on the floor line, with no transparent gap under the legs.
 4. Confirm chair and sofa seat lines at 140 px, bed seat line at 151 px, and the sitting doll lands on those lines.
 5. Flip the standing doll to face left. Layers still line up.

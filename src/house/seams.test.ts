@@ -66,5 +66,11 @@ describe('interior seam pillars', () => {
     }
     const pillarRight = seam.x + SEAM_PILLAR_WIDTH / 2
     expect(door.slab.x - pillarRight).toBeGreaterThanOrEqual(48)
+    const foyer = placed.rooms.find((room) => room.room.id === 'foyer')
+    expect(foyer).toBeTruthy()
+    if (!foyer) {
+      return
+    }
+    expect(door.slab.x - (foyer.rect.x + 224)).toBe(78)
   })
 })

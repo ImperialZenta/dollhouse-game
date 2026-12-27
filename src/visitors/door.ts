@@ -1,5 +1,4 @@
 import {
-  doorwayAboveFloor,
   roomFloorLine,
   worldClamp,
   type PixelRect,
@@ -34,10 +33,12 @@ export function frontDoorFor(rooms: readonly PlacedPixelRoom[]): FrontDoor | nul
 
   const rect = placed.rect
   const floorY = roomFloorLine(rect)
-  const doorHeight = Math.round(Math.max(worldClamp(36), doorwayAboveFloor(rect.height)))
+  const doorHeight = 495
   const doorWidth = 256
-  const x = Math.round(rect.x + Math.max(worldClamp(16), rect.width * 0.08))
-  const y = floorY - doorHeight
+  // Casing and threshold occupy the top 450 px. Seat that threshold on the back-wall/floor line at y=848.
+  // Leave 78 px of clear back wall after the Living Room stub wall ends at x=224.
+  const x = Math.round(rect.x + 302)
+  const y = rect.y + 398
   const radius = Math.max(worldClamp(16), Math.min(worldClamp(26), doorWidth * 0.42))
   const standX = Math.min(rect.x + rect.width - worldClamp(8), x + doorWidth + worldClamp(18))
 

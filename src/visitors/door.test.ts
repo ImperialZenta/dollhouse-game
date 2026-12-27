@@ -12,18 +12,19 @@ describe('front door', () => {
   const door = frontDoorFor(placement.rooms)
   const living = placement.rooms.find((placed) => placed.room.id === 'living-room')
 
-  it('sets the front door on the foyer back wall, with its bottom on the lower floor line', () => {
+  it('sets the front door on the foyer back wall, with the threshold on the back-wall floor seam', () => {
     const foyer = placement.rooms.find((placed) => placed.room.id === 'foyer')
     if (!door || !living || !foyer) {
       throw new Error('the foyer should have a front door')
     }
     const floorY = roomFloorLine(foyer.rect)
     expect(door.roomId).toBe('foyer')
-    expect(door.slab.x).toBeGreaterThanOrEqual(foyer.rect.x)
+    expect(door.slab.x).toBe(foyer.rect.x + 302)
     expect(door.slab.x + door.slab.width).toBeLessThanOrEqual(foyer.rect.x + foyer.rect.width)
     expect(door.slab.width).toBe(256)
     expect(door.slab.height).toBe(495)
-    expect(door.slab.y + door.slab.height).toBeCloseTo(floorY)
+    expect(door.slab.y).toBe(foyer.rect.y + 398)
+    expect(door.slab.y + 450).toBeCloseTo(foyer.rect.y + 848)
     expect(door.stand.y).toBeCloseTo(floorY)
     expect(door.stand.x).toBeGreaterThan(foyer.rect.x)
     expect(door.stand.x).toBeLessThan(foyer.rect.x + foyer.rect.width)
