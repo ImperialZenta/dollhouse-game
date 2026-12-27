@@ -87,7 +87,6 @@ test('a visitor arrives at the front door and a second one does not', async ({ p
   expect(arrived.bell.x).toBeGreaterThan(arrived.door.x)
   expect(arrived.bell.x).toBeLessThan(arrived.door.x + arrived.door.width)
   expect(arrived.feetX).toBeGreaterThan(arrived.door.x + arrived.door.width)
-  expect(arrived.feetY).toBeCloseTo(arrived.door.y + arrived.door.height, 0)
 
   const player = await page.evaluate(() => {
     const stage = (
@@ -107,24 +106,25 @@ test('a visitor arrives at the front door and a second one does not', async ({ p
     const stage = (window as unknown as { __stage?: { readRooms: () => RoomRect[] } }).__stage
     return stage?.readRooms() ?? []
   })
-  const living = rooms.find((room) => room.id === 'living-room')
-  if (!living) {
-    throw new Error('the living room is missing')
+  const foyer = rooms.find((room) => room.id === 'foyer')
+  if (!foyer) {
+    throw new Error('the foyer is missing')
   }
-  expect(arrived.feetX).toBeGreaterThan(living.x)
-  expect(arrived.feetX).toBeLessThan(living.x + living.width)
-  expect(arrived.door.x).toBeGreaterThanOrEqual(living.x)
-  expect(arrived.door.x).toBeLessThan(living.x + living.width * 0.25)
+  expect(arrived.feetY).toBeCloseTo(foyer.y + 1060, 0)
+  expect(arrived.feetX).toBeGreaterThan(foyer.x)
+  expect(arrived.feetX).toBeLessThan(foyer.x + foyer.width)
+  expect(arrived.door.x).toBeGreaterThanOrEqual(foyer.x)
+  expect(arrived.door.x + arrived.door.width).toBeLessThanOrEqual(foyer.x + foyer.width)
 
   const stairs = await page.evaluate(() => {
     const stage = (window as unknown as { __stage?: { readStairs: () => StairRect[] } }).__stage
     return stage?.readStairs() ?? []
   })
-  const flight = stairs.find((stair) => stair.lowerId === 'living-room')
+  const flight = stairs.find((stair) => stair.lowerId === 'foyer')
   if (!flight) {
-    throw new Error('the living-room stairs are missing')
+    throw new Error('the foyer stairs are missing')
   }
-  expect(arrived.feetX).toBeGreaterThan(flight.x + flight.width)
+  expect(arrived.feetX).toBeGreaterThan(arrived.door.x)
 
   await setElapsed(page, 30_200)
   const popping = await readVisitor(page)

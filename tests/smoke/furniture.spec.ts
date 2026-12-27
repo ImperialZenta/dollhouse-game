@@ -554,33 +554,28 @@ test('a weak snap lets pieces sit flush, and a small pull lets go', async ({ pag
     throw new Error('the smoke viewport is missing')
   }
   const rooms = await readRooms(page)
-  let room: RoomBox | null = null
-  let chairWorld: { x: number; y: number } | null = null
-  let tableWorld: { x: number; y: number } | null = null
-  let openWorld: { x: number; y: number } | null = null
-  for (const candidate of rooms) {
-    if (candidate.locked) {
-      continue
-    }
-    const chairSpot = openFloor(candidate, 0.34)
-    const tableSpot = openFloor(candidate, 0.68)
-    const openSpot = openFloor(candidate, 0.16)
-    const chairClient = await project(page, chairSpot.x, chairSpot.y)
-    const tableClient = await project(page, tableSpot.x, tableSpot.y)
-    const openClient = await project(page, openSpot.x, openSpot.y)
+  const room = rooms.find((candidate) => candidate.id === 'living-room') ?? null
+  if (!room) {
+    throw new Error('the living room is missing')
+  }
+  const chairWorld = openFloor(room, 0.34)
+  const tableWorld = openFloor(room, 0.68)
+  const openWorld = openFloor(room, 0.16)
+  const cdp = await page.context().newCDPSession(page)
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const chairClient = await project(page, chairWorld.x, chairWorld.y)
+    const tableClient = await project(page, tableWorld.x, tableWorld.y)
+    const openClient = await project(page, openWorld.x, openWorld.y)
     if (onScreen(chairClient, view) && onScreen(tableClient, view) && onScreen(openClient, view)) {
-      room = candidate
-      chairWorld = chairSpot
-      tableWorld = tableSpot
-      openWorld = openSpot
       break
     }
+    const from = { x: view.width / 2, y: view.height * 0.55 }
+    await drag(page, cdp, from, { x: from.x + 240, y: from.y }, 280)
+    await page.waitForTimeout(500)
+    if (attempt === 7) {
+      throw new Error('the living room snap spots stayed off screen')
+    }
   }
-  if (!room || !chairWorld || !tableWorld || !openWorld) {
-    throw new Error('no room has the chair, the table, and an open spot on screen')
-  }
-
-  const cdp = await page.context().newCDPSession(page)
   const furniture = page.locator('#furniture-button')
   const card = (itemId: string) => page.locator(`.furniture-piece[data-item="${itemId}"]`)
   await tapHouseAction(page, 'Furniture')

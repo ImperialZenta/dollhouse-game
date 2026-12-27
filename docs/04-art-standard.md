@@ -54,7 +54,7 @@ Pixel canvases are whole numbers.
 
 1. Compute `units * 256` for house, rooms, furniture, and the in-house doll.
 2. Round to the nearest integer. A value of `n.5` rounds up.
-3. Room height: `4.6 * 256 = 1177.6`, so every room canvas is **1178 px** tall. Widths stay exact: `10 * 256 = 2560`, `6.5 * 256 = 1664`.
+3. Room height: `4.6 * 256 = 1177.6`, so every room canvas is **1178 px** tall. Widths stay exact: `10 * 256 = 2560`, `6.5 * 256 = 1664`. The foyer width `5.60 * 256 = 1433.6` rounds to **1434**.
 
 Use the same nearest-integer rule for furniture, the doll, and house trim. Paper-doll canvases use `units * 512` with the same rounding.
 
@@ -62,13 +62,15 @@ Use the same nearest-integer rule for furniture, the doll, and house trim. Paper
 
 ### Rooms in `src/data/rooms.json`
 
-Every room is `4.6` units tall. Wide rooms are `10` units. Narrow rooms are `6.5` units.
+Every room is `4.6` units tall. Wide rooms are `10` units. Narrow rooms are `6.5` units. The central foyer and Upper Hall are `5.60` units.
 
 | Room id | Name | Level | World size | Canvas at 256 PPU |
 |---|---|---|---|---|
 | `living-room` | Living room | lower | `10 x 4.6` | **2560 x 1178 px** |
+| `foyer` | Foyer | lower | `5.6 x 4.6` | **1434 x 1178 px** |
 | `kitchen` | Kitchen | lower | `6.5 x 4.6` | **1664 x 1178 px** |
 | `bedroom` | Bedroom | upper | `10 x 4.6` | **2560 x 1178 px** |
+| `upper-hall` | Upper Hall | upper | `5.6 x 4.6` | **1434 x 1178 px** |
 | `reading-nook` | Reading Nook | upper | `6.5 x 4.6` | **1664 x 1178 px** |
 
 Room colours in the grey-box data, for palette reference only:
@@ -76,8 +78,10 @@ Room colours in the grey-box data, for palette reference only:
 | Room id | Grey-box fill |
 |---|---|
 | `living-room` | `#f0c36a` |
+| `foyer` | `#f3e2b8` |
 | `kitchen` | `#8fbf8a` |
 | `bedroom` | `#e7a0b0` |
+| `upper-hall` | `#f3e2b8` |
 | `reading-nook` | `#a9b4c9` |
 
 Walls in the grey box are that fill darkened by `0.34` (`darken` in `layout.ts`).
@@ -101,8 +105,9 @@ The doll stands on `roomFloorLine`: the top edge of the floor band. Furniture si
 On the 1178 px canvas:
 
 - Floor line is **118 px** up from the bottom edge (`y = 1060` from the top).
-- Doorway top is **495 px** above that floor line (`y = 565` from the top).
+- Doorway top is **495 px** above that floor line (`y = 565` from the top) for the walk-through clearance.
 - Standing doll is **392 px** tall, so a doorway of **495 px** clears her head by about **103 px**.
+- Illustrated interior seams use tall Option B openings about **790 px** high, well above the doll. The 68 px cutaway pillar is the front jamb. The angled header joins that pillar. There is no separate near vertical jamb.
 - Keep the doorway opening empty of painted furniture, lamps, and tall plants. Side walls open below the doorway top when two unlocked rooms share a level (`drawSideWall` in `StageScene`).
 
 The `12` / `14` / `36` clamps in `layout.ts` are runtime pixel floors and caps written for the current 32 PPU world. At 256 PPU authoring they do not change the fractions above. DH-047 retunes those runtime clamps with the 32 to 256 world-scale switch. They remain the source of truth if a later room size is added.
@@ -113,12 +118,13 @@ The `12` / `14` / `36` clamps in `layout.ts` are runtime pixel floors and caps w
 
 | Piece | Units | Pixels at 256 PPU |
 |---|---|---|
-| Side wall (`SIDE_WALL`) | `3.21` | `822` px (`821.76`) |
+| Side wall (`SIDE_WALL`) | `1.0` | `256` px |
 | Roof (`ROOF`) | `0.85` | `218` px (`217.6`) |
 | Base (`BASE`) | `0.5` | `128` px |
-| Gap between rooms on one level (`ROOM_GAP`) | `0.3` | `77` px (`76.8`) |
+| Central foyer (`FOYER_WIDTH`) | `5.60` | `1434` px |
+| Gap between rooms on one level (`ROOM_GAP`) | `0` | `0` px |
 | Gap between levels (`FLOOR_GAP`) | `0.35` | `90` px (`89.6`) |
-| House bounds | `23.22 x 10.9` | `5944 x 2790` px |
+| House bounds | `24.10 x 10.9` | `6170 x 2790` px |
 
 The house is wider than the tablet view on purpose, so the child can scroll. Room art is the interior canvas. Shell trim (roof, outer side walls, floor slab between levels) can live as separate tiles that match the table above.
 
@@ -127,19 +133,21 @@ The house is wider than the tablet view on purpose, so the child can scroll. Roo
 `rooms.json` has one stair connector:
 
 - id `living-room-stairs`
-- from `living-room` up to `bedroom`
-- `along: 0.2` (center at 20% of the living-room width)
+- from `foyer` up to `upper-hall`
+- `along: 0.5`
 
 From `src/house/stairs.ts`:
 
-- Flight width is the doll hem times `STAIR_WIDTH_OF_DOLL` (`1.18`).
-- Doll hem is `height * 0.48` = `0.735264` units = `188` px. Flight width is about **222 px** (`222.11`).
-- The climb uses **7** steps (`STEP_COUNT`).
-- The shaft runs from the upper floor line down to the lower floor line: **4.95** units = **1267 px** (`1267.2`).
+- The painted stair canvas fills the foyer bay: **1434 x 1408 px**. The lower **1268 px** is the shaft. The top **140 px** holds the rails and newels that rise above the upper floor line.
+- The climb is a side-view 3-flight switchback: **27** risers of about **47 px**, **423 px** rise per flight, **43 px** treads. Steps are seen from the side, with the tread depth in profile.
+- Flight 1 rises up-right from the lower foyer floor just right of the front door. Flight 2 turns left to the landing above the door. Flight 3 rises up-right to the Upper Hall.
+- The shaft runs from the upper floor line down to the lower floor line: **4.95** units = **1268 px**. The top landing surface sits on that upper floor line.
 
-Keep a clear stair column in the Living room and the Bedroom, about **222 px** wide, centered near `x = 512` px on the Living room canvas (`0.2 * 2560`). Furniture placement already treats the floor as open; painted stairs still need that column readable.
+Keep the foyer and Upper Hall floors readable around the painted switchback. The Living room and Bedroom floors stay open.
 
-The front door is the left wall of the leftmost open downstairs room (`src/visitors/door.ts`). On the Living room that is a slab about **256 px** wide (`roomWidth * 0.10`) and **495 px** tall (doorway clearance), sitting on the floor line. Current 32 PPU runtime clamps in `door.ts` move with the DH-047 scale switch.
+The front door sits on the back wall of the lower foyer (`src/visitors/door.ts`). It is a slab **256 px** wide and **495 px** tall, with a fanlight and welcome mat. The casing and threshold sit on the back-wall/floor seam at `y = 848`. The welcome mat sits on the wooden floor just in front of the threshold. The back-wall baseboard stops at the left and right outer casing. About **78 px** of clear yellow back wall stays between the Living Room-Lower Foyer stub wall and the left edge of the front door trim. Visitors stand just right of the door, then walk into the Living room or Kitchen.
+
+All 6 room backgrounds share the same floor band and back-wall baseboard height, so each back-wall baseboard miters into its angled stub-wall baseboard.
 
 ## 3. Doll and wardrobe layers
 
@@ -383,6 +391,7 @@ Soft top-left lighting. Warm, toy-like, storybook. Ages 5-10 should read the sil
 public/assets/rooms/<id>.png
 public/assets/rooms/<id>-locked.png          optional dim variant; overlay is also fine
 public/assets/house/stairs.png
+public/assets/house/foyer-gap.png
 public/assets/house/front-door.png
 public/assets/furniture/<id>.png
 public/assets/furniture/<id>-tint.png
@@ -397,6 +406,7 @@ public/assets/doll/sit/<slot>/<piece-id>.png
 Examples:
 
 - `public/assets/rooms/living-room.png` - 2560 x 1178
+- `public/assets/rooms/foyer.png` and `public/assets/rooms/upper-hall.png` - 1434 x 1178
 - `public/assets/furniture/chair.png` and `public/assets/furniture/chair-tint.png` - 256 x 333
 - `public/assets/doll/dress/dress-flare.png` - 384 x 512 in the house, or 768 x 1024 as a 512 PPU paper-doll master
 - `public/assets/doll/sit/top/top-shirt.png` - matching sitting layer on the same canvas family
@@ -406,7 +416,7 @@ Ids stay exactly as in the JSON. Never rename or renumber an id.
 ### Quick QA checklist
 
 1. Drop the standing doll silhouette (392 px on the 384 x 512 canvas) next to the chair, sofa, bed, table, and doorway. The doll should read as about one third of the 1178 px room.
-2. Check doorway clearance: 495 px opening, doll 392 px, stair column about 222 px in the Living room and Bedroom.
+2. Check doorway clearance: 495 px walk-through opening, tall Option B interior seams about 790 px, doll 392 px, and the 3-flight switchback in the central foyer.
 3. Confirm every furniture bottom sits on the floor line, with no transparent gap under the legs.
 4. Confirm chair and sofa seat lines at 140 px, bed seat line at 151 px, and the sitting doll lands on those lines.
 5. Flip the standing doll to face left. Layers still line up.

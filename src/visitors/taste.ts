@@ -417,8 +417,13 @@ function stepDoorPass(state: VisitActivity, elapsed: number, world: VisitWorld):
 }
 
 function reachedMeet(feetX: number, pass: { meetX: number; throughX: number }): boolean {
+  // The foyer door sits between the Living room and the Kitchen, so a visitor
+  // can stand on either side of the meet. She has arrived only when she is
+  // close to the meet, including a small step toward the slab.
   const outward = pass.throughX < pass.meetX ? -1 : 1
-  return (feetX - pass.meetX) * outward >= -1.5
+  const along = (feetX - pass.meetX) * outward
+  const span = Math.abs(pass.throughX - pass.meetX)
+  return along >= -1.5 && along <= span + 1.5
 }
 
 function passFade(feetX: number, meetX: number, throughX: number): number {

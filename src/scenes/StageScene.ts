@@ -32,7 +32,7 @@ import {
   type PixelRect,
   type RoomRecord,
 } from '../house/layout'
-import { STAIR_WIDTH_OF_DOLL, stairwaysFor, type Stairway } from '../house/stairs'
+import { STAIR_RAIL_OVERHANG, STAIR_WIDTH_OF_DOLL, stairwaysFor, type Stairway } from '../house/stairs'
 import {
   EDGE_OVERSCROLL_OF_NARROWEST_ROOM,
   cameraScrollBounds,
@@ -74,6 +74,22 @@ import {
   furnitureTintKey,
   loadFurnitureTextures,
 } from '../furniture/art'
+import {
+  houseArtKey,
+  houseArtReady,
+  loadHouseTextures,
+  roomArtKey,
+  roomArtReady,
+} from '../house/art'
+import {
+  SEAM_PILLAR_CANVAS_WIDTH,
+  SEAM_PILLAR_DEPTH,
+  SEAM_PILLAR_WIDTH,
+  SEAM_THRESHOLD_DEPTH,
+  SEAM_THRESHOLD_HEIGHT,
+  SEAM_THRESHOLD_WIDTH,
+  interiorSeams,
+} from '../house/seams'
 import { parseItems, type FurnitureItem } from '../furniture/items'
 import {
   CARRY_SLIDE_MS,
@@ -364,7 +380,7 @@ export class StageScene extends Phaser.Scene {
 
   preload(): void {
     const ids = parseItems(itemsJson).map((item) => item.id)
-    this.furnitureLoad = loadFurnitureTextures(this, ids)
+    this.furnitureLoad = Promise.all([loadFurnitureTextures(this, ids), loadHouseTextures(this)]).then(() => undefined)
   }
 
   /** The doll maker and a restored house wait until furniture files have settled. */
@@ -387,7 +403,12 @@ export class StageScene extends Phaser.Scene {
     this.input.on('pointerup', this.onPointerUp)
     this.input.on('pointerupoutside', this.onPointerUp)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.onShutdown)
-    const ready = this.furnitureLoad ?? loadFurnitureTextures(this, parseItems(itemsJson).map((item) => item.id))
+    const ready =
+      this.furnitureLoad ??
+      Promise.all([
+        loadFurnitureTextures(this, parseItems(itemsJson).map((item) => item.id)),
+        loadHouseTextures(this),
+      ]).then(() => undefined)
     this.furnitureLoad = ready
     void ready.then(() => {
       this.furnitureArtReady = true
@@ -1008,6 +1029,7 @@ export class StageScene extends Phaser.Scene {
         this.houseShownAt = this.time.now
       }
       this.restoreVisitor()
+      this.paintSeamPosts(placement)
       this.syncDoorbell(this.visitElapsed(this.time.now))
       if (frame) {
         this.cameras.main.scrollX = frame.scrollX
@@ -1098,16 +1120,79 @@ export class StageScene extends Phaser.Scene {
 
     const topOfRooms = Math.min(...rooms.map((placed) => placed.rect.y))
     const bottomOfRooms = Math.max(...rooms.map((placed) => placed.rect.y + placed.rect.height))
-    const roof = this.add.graphics()
-    roof.fillStyle(ROOF_COLOUR, 1)
-    roof.fillTriangle(house.x, topOfRooms, house.x + house.width / 2, house.y, house.x + house.width, topOfRooms)
+    const leftWall = Math.min(...rooms.map((placed) => placed.rect.x))
+    const rightWall = Math.max(...rooms.map((placed) => placed.rect.x + placed.rect.width))
+
+    if (houseArtReady(this, 'side-wall')) {
+      this.add.image(house.x, topOfRooms, houseArtKey('side-wall')).setOrigin(0, 0).setDisplaySize(leftWall, bottomOfRooms - topOfRooms)
+      this.add
+        .image(rightWall, topOfRooms, houseArtKey('side-wall'))
+        .setOrigin(0, 0)
+        .setDisplaySize(house.x + house.width - rightWall, bottomOfRooms - topOfRooms)
+    }
+
+    if (houseArtReady(this, 'roof')) {
+      this.add.image(house.x, house.y, houseArtKey('roof')).setOrigin(0, 0).setDisplaySize(house.width, topOfRooms - house.y)
+    } else {
+      const roof = this.add.graphics()
+      roof.fillStyle(ROOF_COLOUR, 1)
+      roof.fillTriangle(house.x, topOfRooms, house.x + house.width / 2, house.y, house.x + house.width, topOfRooms)
+    }
 
     const floorGap = gapBetweenLevels(rooms)
     if (floorGap) {
-      this.add.rectangle(house.x, floorGap.top, house.width, floorGap.height, FLOOR_COLOUR).setOrigin(0, 0)
+      const foyer = rooms.find((placed) => placed.room.id === 'foyer')
+      const hall = rooms.find((placed) => placed.room.id === 'upper-hall')
+      const skipLeft = foyer && hall ? Math.min(foyer.rect.x, hall.rect.x) : null
+      const skipRight = foyer && hall ? Math.max(foyer.rect.x + foyer.rect.width, hall.rect.x + hall.rect.width) : null
+      this.paintFloorSlab(house.x, floorGap.top, house.width, floorGap.height, skipLeft, skipRight)
+      if (foyer && hall && houseArtReady(this, 'foyer-gap')) {
+        this.add
+          .image(foyer.rect.x, floorGap.top, houseArtKey('foyer-gap'))
+          .setOrigin(0, 0)
+          .setDisplaySize(foyer.rect.width, floorGap.height)
+          .setDepth(1)
+      }
     }
 
-    this.add.rectangle(house.x, bottomOfRooms, house.width, house.y + house.height - bottomOfRooms, FLOOR_COLOUR).setOrigin(0, 0)
+    const baseHeight = house.y + house.height - bottomOfRooms
+    if (houseArtReady(this, 'base')) {
+      this.add.image(house.x, bottomOfRooms, houseArtKey('base')).setOrigin(0, 0).setDisplaySize(house.width, baseHeight)
+    } else {
+      this.add.rectangle(house.x, bottomOfRooms, house.width, baseHeight, FLOOR_COLOUR).setOrigin(0, 0)
+    }
+  }
+
+  /** Floor slab under the side columns. The central stairwell stays open. */
+  private paintFloorSlab(
+    houseX: number,
+    top: number,
+    houseWidth: number,
+    height: number,
+    skipLeft: number | null,
+    skipRight: number | null,
+  ): void {
+    const spans: { x: number; width: number }[] = []
+    if (skipLeft === null || skipRight === null || skipRight <= skipLeft) {
+      spans.push({ x: houseX, width: houseWidth })
+    } else {
+      spans.push({ x: houseX, width: Math.max(0, skipLeft - houseX) })
+      spans.push({ x: skipRight, width: Math.max(0, houseX + houseWidth - skipRight) })
+    }
+    for (const span of spans) {
+      if (span.width <= 0) {
+        continue
+      }
+      if (houseArtReady(this, 'floor-slab')) {
+        this.add
+          .image(span.x, top, houseArtKey('floor-slab'))
+          .setOrigin(0, 0)
+          .setDisplaySize(span.width, height)
+          .setDepth(2)
+      } else {
+        this.add.rectangle(span.x, top, span.width, height, FLOOR_COLOUR).setOrigin(0, 0)
+      }
+    }
   }
 
   private drawRoom(room: RoomRecord, rect: PixelRect, doors: { left: boolean; right: boolean }): void {
@@ -1119,11 +1204,17 @@ export class StageScene extends Phaser.Scene {
     const floorDepth = roomFloorDepth(rect.height)
     const doorTop = roomFloorLine(rect) - doorwayAboveFloor(rect.height)
 
-    this.add.rectangle(rect.x, rect.y, rect.width, rect.height, colour, alpha).setOrigin(0, 0)
-    this.add.rectangle(rect.x, rect.y, rect.width, backDepth, wall, alpha).setOrigin(0, 0)
-    this.drawSideWall(rect.x, rect.y, sideWidth, rect.height, doorTop, doors.left, wall, alpha)
-    this.drawSideWall(rect.x + rect.width - sideWidth, rect.y, sideWidth, rect.height, doorTop, doors.right, wall, alpha)
-    this.add.rectangle(rect.x, rect.y + rect.height - floorDepth, rect.width, floorDepth, wall, alpha).setOrigin(0, 0)
+    if (roomArtReady(this, room.id)) {
+      const picture = this.add.image(rect.x, rect.y, roomArtKey(room.id)).setOrigin(0, 0).setDisplaySize(rect.width, rect.height)
+      picture.setDepth(1)
+      picture.setAlpha(alpha)
+    } else {
+      this.add.rectangle(rect.x, rect.y, rect.width, rect.height, colour, alpha).setOrigin(0, 0)
+      this.add.rectangle(rect.x, rect.y, rect.width, backDepth, wall, alpha).setOrigin(0, 0)
+      this.drawSideWall(rect.x, rect.y, sideWidth, rect.height, doorTop, doors.left, wall, alpha)
+      this.drawSideWall(rect.x + rect.width - sideWidth, rect.y, sideWidth, rect.height, doorTop, doors.right, wall, alpha)
+      this.add.rectangle(rect.x, rect.y + rect.height - floorDepth, rect.width, floorDepth, wall, alpha).setOrigin(0, 0)
+    }
 
     if (room.locked) {
       this.add.rectangle(rect.x, rect.y, rect.width, rect.height, 0x5c5853, 0.4).setOrigin(0, 0)
@@ -1560,6 +1651,15 @@ export class StageScene extends Phaser.Scene {
 
   private drawStair(stair: Stairway): void {
     const { column, climb } = stair
+    if (houseArtReady(this, 'stairs')) {
+      this.add
+        .image(column.x, column.y - STAIR_RAIL_OVERHANG, houseArtKey('stairs'))
+        .setOrigin(0, 0)
+        .setDisplaySize(column.width, column.height + STAIR_RAIL_OVERHANG)
+        .setDepth(6)
+      return
+    }
+
     const rail = Math.max(worldClamp(3), column.width * 0.08)
     const shaft = this.add.graphics()
     shaft.setDepth(1)
@@ -2914,7 +3014,52 @@ export class StageScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * Cutaway posts on the four interior seams.
+   * Each pillar runs from that room's ceiling, past the walk line, and stops at the
+   * front floor edge with the plinth on the floor. The threshold stays behind the doll.
+   * The 68 px pillar draws in front, so she steps behind it through the open doorway.
+   */
+  private paintSeamPosts(placement: HousePlacement): void {
+    for (const seam of interiorSeams(placement.rooms)) {
+      if (houseArtReady(this, 'seam-threshold')) {
+        this.add
+          .image(seam.x, seam.floorY, houseArtKey('seam-threshold'))
+          .setOrigin(0.5, 0.5)
+          .setDisplaySize(SEAM_THRESHOLD_WIDTH, SEAM_THRESHOLD_HEIGHT)
+          .setDepth(SEAM_THRESHOLD_DEPTH)
+      } else {
+        this.add
+          .rectangle(seam.x, seam.floorY, SEAM_THRESHOLD_WIDTH, SEAM_THRESHOLD_HEIGHT, 0x9c683a)
+          .setDepth(SEAM_THRESHOLD_DEPTH)
+      }
+
+      const height = seam.bottom - seam.top
+      if (houseArtReady(this, 'seam-pillar')) {
+        this.add
+          .image(seam.x, seam.top, houseArtKey('seam-pillar'))
+          .setOrigin(0.5, 0)
+          .setDisplaySize(SEAM_PILLAR_CANVAS_WIDTH, height)
+          .setDepth(SEAM_PILLAR_DEPTH)
+      } else {
+        this.add
+          .rectangle(seam.x, seam.top, SEAM_PILLAR_WIDTH, height, 0x9c683a)
+          .setOrigin(0.5, 0)
+          .setDepth(SEAM_PILLAR_DEPTH)
+      }
+    }
+  }
+
   private paintFrontDoor(door: FrontDoor): void {
+    if (houseArtReady(this, 'front-door')) {
+      this.add
+        .image(door.slab.x, door.slab.y, houseArtKey('front-door'))
+        .setOrigin(0, 0)
+        .setDisplaySize(door.slab.width, door.slab.height)
+        .setDepth(3)
+      return
+    }
+
     const pad = worldClamp(5)
     const frame = this.add.rectangle(
       door.slab.x - pad,
@@ -2959,11 +3104,16 @@ export class StageScene extends Phaser.Scene {
     }
     const fontSize = Math.max(worldClamp(12), Math.round(height * 0.3))
     const hem = figureLayout(height).dress.hemWidth
-    const stair = this.stairs.find((flight) => flight.lowerId === door.roomId)
+    const stair = this.stairs.find(
+      (flight) => flight.column.x < room.rect.x + room.rect.width && flight.column.x + flight.column.width > room.rect.x,
+    )
+    const stairsFillRoom = Boolean(
+      stair && stair.column.x >= room.rect.x - 2 && stair.column.x + stair.column.width <= room.rect.x + room.rect.width + 2,
+    )
     const feetX = standClearOfStairs(
       stand.feetX,
       room.rect.x + room.rect.width,
-      stair ? stair.column.x + stair.column.width : null,
+      stair && !stairsFillRoom ? stair.column.x + stair.column.width : null,
       hem,
       hem,
     )

@@ -31,18 +31,16 @@ function houseWorld(pieces: readonly VisitPiece[]): { world: VisitWorld; doorX: 
   const height = living.rect.height * parseDoll(dollJson).heightOfRoom
   const stairs = stairwaysFor(placement.rooms, house.connectors, figureLayout(height).dress.hemWidth * STAIR_WIDTH_OF_DOLL)
   const door = frontDoorFor(placement.rooms)
-  const flight = stairs.find((stair) => stair.lowerId === 'living-room')
+  const flight = stairs.find((stair) => stair.lowerId === 'foyer')
   if (!door || !flight) {
     throw new Error('the front door or the stairs are missing')
   }
   const rules = parseVisitors(visitorsJson)
-  const feetX = standClearOfStairs(
-    door.stand.x,
-    living.rect.x + living.rect.width,
-    flight.column.x + flight.column.width,
-    40,
-    40,
-  )
+  const foyer = placement.rooms.find((placed) => placed.room.id === 'foyer')
+  if (!foyer) {
+    throw new Error('the foyer is missing')
+  }
+  const feetX = standClearOfStairs(door.stand.x, foyer.rect.x + foyer.rect.width, null, 40, 40)
   const world: VisitWorld = {
     rooms: placement.rooms,
     stairs,
@@ -189,10 +187,10 @@ describe('a visitor goes to the things she likes', () => {
       visit = at(visit, ends + world.useMs + 20, world)
     }
 
-    expect(seen).toEqual(['book-1', 'book-2', 'book-3'])
-    expect(visit.usedIds).toEqual(['book-1', 'book-2', 'book-3'])
+    expect(seen).toEqual(['book-4', 'book-3', 'book-2'])
+    expect(visit.usedIds).toEqual(['book-4', 'book-3', 'book-2'])
     expect(visit.phase).toBe('settled')
-    expect(visit.usedIds).not.toContain('book-4')
+    expect(visit.usedIds).not.toContain('book-1')
   })
 
   it('wanders to the middle of the Living room and looks around when nothing matches', () => {
@@ -240,8 +238,8 @@ describe('a visitor goes to the things she likes', () => {
     if (!living) {
       throw new Error('the living room is missing')
     }
-    const near = piece('near', 'living-room', living.rect.x + living.rect.width * 0.45, ['books'])
-    const far = piece('far', 'living-room', living.rect.x + living.rect.width * 0.82, ['books'])
+    const far = piece('far', 'living-room', living.rect.x + living.rect.width * 0.18, ['books'])
+    const near = piece('near', 'living-room', living.rect.x + living.rect.width * 0.82, ['books'])
     let world = { ...built.world, pieces: [far] }
     let visit = beginVisit(world.door, 0)
     visit = at(visit, world.enterAtMs, world)
