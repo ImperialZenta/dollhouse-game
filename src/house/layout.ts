@@ -251,9 +251,38 @@ export function darken(colour: number, amount: number): number {
   return (red << 16) | (green << 8) | blue
 }
 
-/** The painted floor band inside a room. The doll stands on its top edge. */
-export function roomFloorDepth(roomHeight: number): number {
+/**
+ * Back-wall/floor seam on the 1178 px room canvas.
+ * The illustrated baseboard meets the floorboards here.
+ */
+export const ROOM_BACK_BASEBOARD_Y = 848
+const ART_ROOM_CANVAS_HEIGHT = 1178
+
+/** The painted floor band and front lip. Seam pillars still stop on this edge. */
+export function roomPaintedFloorDepth(roomHeight: number): number {
   return Math.round(Math.max(worldClamp(12), roomHeight * 0.1))
+}
+
+export function roomPaintedFloorLine(rect: PixelRect): number {
+  return rect.y + rect.height - roomPaintedFloorDepth(rect.height)
+}
+
+/**
+ * How far the stand line sits above the bottom of the room.
+ * Furniture and the doll stand about 1/3 back from the front floor edge
+ * toward the back baseboard. Tiny rooms keep the painted band when that
+ * span is not positive.
+ */
+export function roomFloorDepth(roomHeight: number): number {
+  const painted = roomPaintedFloorDepth(roomHeight)
+  const frontFromTop = roomHeight - painted
+  const backFromTop = Math.round(roomHeight * (ROOM_BACK_BASEBOARD_Y / ART_ROOM_CANVAS_HEIGHT))
+  const span = frontFromTop - backFromTop
+  if (!(span > 0)) {
+    return painted
+  }
+  const standFromTop = frontFromTop - span / 3
+  return Math.round(roomHeight - standFromTop)
 }
 
 export function roomFloorLine(rect: PixelRect): number {

@@ -1,4 +1,4 @@
-import { roomFloorLine, type PlacedPixelRoom } from './layout'
+import { roomFloorLine, roomPaintedFloorLine, type PlacedPixelRoom } from './layout'
 
 /** Shared cutaway post on each interior seam. 0.27 u at 256 px/unit is 68 px. */
 export const SEAM_PILLAR_WIDTH = 68
@@ -6,8 +6,8 @@ export const SEAM_PILLAR_WIDTH = 68
 /** Pillar canvas includes the crown and plinth, which sit a little wider than the shaft. */
 export const SEAM_PILLAR_CANVAS_WIDTH = 100
 /**
- * Ceiling to the front floor edge. Side rooms paint a 10 px lip on the floor line,
- * and the slab face starts on the next row. 1060 + 10 = 1070.
+ * Ceiling to the front floor edge. Side rooms paint a 10 px lip on the painted
+ * floor line, and the slab face starts on the next row. 1060 + 10 = 1070.
  */
 export const SEAM_PILLAR_CANVAS_HEIGHT = 1070
 
@@ -43,7 +43,7 @@ export interface InteriorSeam {
 
 /** Front floor edge for a room. The seam pillar stops here and does not enter the slab. */
 export function roomFrontFloorEdge(rect: PlacedPixelRoom['rect']): number {
-  return roomFloorLine(rect) + SEAM_FRONT_LIP
+  return roomPaintedFloorLine(rect) + SEAM_FRONT_LIP
 }
 
 /**

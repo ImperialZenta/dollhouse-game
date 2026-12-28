@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import roomsJson from '../data/rooms.json'
-import { layoutHouse, parseHouse, placeHouse, roomFloorLine } from './layout'
+import { layoutHouse, parseHouse, placeHouse, roomFloorLine, roomPaintedFloorLine } from './layout'
 import { frontDoorFor } from '../visitors/door'
 import {
   SEAM_FRONT_LIP,
@@ -48,7 +48,8 @@ describe('interior seam pillars', () => {
       }
       expect(seam.top).toBe(left.rect.y)
       expect(seam.bottom).toBe(roomFrontFloorEdge(left.rect))
-      expect(seam.bottom).toBe(roomFloorLine(left.rect) + SEAM_FRONT_LIP)
+      expect(seam.bottom).toBe(roomPaintedFloorLine(left.rect) + SEAM_FRONT_LIP)
+      expect(seam.floorY).toBe(roomFloorLine(left.rect))
       expect(seam.bottom).toBeLessThan(left.rect.y + left.rect.height)
       expect(seam.bottom - seam.top).toBe(SEAM_PILLAR_CANVAS_HEIGHT)
       expect(seam.bottom).toBeGreaterThan(seam.floorY)

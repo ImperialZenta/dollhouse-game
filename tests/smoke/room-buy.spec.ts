@@ -5,6 +5,7 @@ import { finishDollMaker } from './finishDollMaker'
 import { tap } from './touch'
 import { tapToPlay } from './tapToPlay'
 import { tapHouseAction } from './houseActions'
+import { standFloorY } from './floorStand'
 
 const fameJson = JSON.parse(readFileSync(new URL('../../src/data/fame.json', import.meta.url), 'utf8')) as {
   readingNookCost: number
@@ -102,8 +103,7 @@ async function project(page: Page, worldX: number, worldY: number): Promise<{ x:
 function openFloor(room: RoomBox, along: number): { x: number; y: number } {
   const side = Math.max(96, Math.min(room.width * 0.06, 288))
   const back = Math.max(112, room.height * 0.14)
-  const floorDepth = Math.max(96, room.height * 0.1)
-  const floorY = room.y + room.height - floorDepth
+  const floorY = standFloorY(room)
   const innerLeft = room.x + side
   const innerWidth = Math.max(0, room.width - side * 2)
   return {

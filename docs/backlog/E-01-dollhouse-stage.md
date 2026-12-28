@@ -414,9 +414,9 @@ Feature: DH-042 Illustrated room backgrounds and house trim (256 px/unit)
 | **I want** | furniture and my doll to sit further back on the floor, not on the front lip of the house |
 | **So that** | the rooms look like they have a real floor I can play on |
 
-**Parent:** F-01.05 · **Priority:** Could · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-042
+**Parent:** F-01.05 · **Priority:** Could · **State:** Done · **Estimate:** 2 · **Depends on:** DH-042
 
-Requested by Andrew Rose after the DH-042 playtest on 27 December 2026 (America/Vancouver). Moved to Ready on 27 December 2026 (America/Vancouver). Estimate 2. Unfunded. Outside the locked 96-run baseline. Not started. Do not build until Andrew asks.
+Requested by Andrew Rose after the DH-042 playtest on 27 December 2026 (America/Vancouver). Moved to Ready on 27 December 2026 (America/Vancouver). Estimate 2. Unfunded. Outside the locked 96-run baseline. Andrew asked to build DH-054. Moved to In Progress on 27 December 2026 (America/Vancouver). Moved to Testing on 27 December 2026 (America/Vancouver) after PR #73 opened and own checks passed. Close-out 28 December 2026 (America/Vancouver): Done. Playtest result (pass): "DH-054 is working as intended". Reported by Andrew Rose in Grok Bot chat, Dec 28, 2026, 1:40 PM PT. Earlier pass report at 11:39 AM PT. Playtest time: 25 minutes, including the server-URL troubleshooting time. Actual runs 1, rework 0, gap -1. Cursor cost: $21.41 list / $0.00 charged, excluding this close-out run. The frozen estimate stays 2.
 
 **Estimate reason:** Low-medium ambiguity now that the about 1/3 floor depth is named, furniture placement, doll walk, visitors and tests, a familiar floor-line change, medium feel on a tablet, the depth line is partly checkable while look-clean needs the Android tablet.
 
