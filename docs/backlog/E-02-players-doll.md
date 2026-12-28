@@ -651,11 +651,11 @@ Feature: DH-052 Full-screen paper-doll dress-up overlay
 
 **Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-040
 
-Requested by Andrew Rose after the DH-040 playtest on 27 December 2026 (America/Vancouver). State stays Draft. Unestimated and unfunded. Outside the locked 96-run baseline. Not started. Do not mark Ready until the approved PNGs are handed into the repo.
+Requested by Andrew Rose after the DH-040 playtest on 27 December 2026 (America/Vancouver). State stays Draft until the 34 approved 512 px/unit PNGs are pushed into the repo. Unestimated and unfunded. Outside the locked 96-run baseline. Not started. Do not mark Ready until those files are in the repo.
 
 **Estimate reason:** Unestimated. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone.
 
-**Note:** Replace the simple outlined placeholder doll and wardrobe shapes shipped in DH-040 (PR 67) with the 34 approved 512 px/unit illustrated PNGs (standing and sitting: body, face, 3 hair, 3 top, 3 dress, 3 shoes, 3 accessory) approved by Andrew Rose on Dec 19, 2026. Verify layer alignment, skin-tone/dye tinting with shading preserved, and sitting pose across chair, bed, and sofa. The 34 approved PNGs are already generated and saved on Andrew's assistant computer (/workspace/doll-art-512/public/assets/doll/) and will be handed off into the repo when DH-056 is prepped to Ready. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+**Note:** Replace the simple outlined placeholder doll and wardrobe shapes shipped in DH-040 (PR 67) with the 34 approved 512 px/unit illustrated PNGs (standing and sitting: body, face, 3 hair, 3 top, 3 dress, 3 shoes, 3 accessory) approved by Andrew Rose on Dec 19, 2026. Verify layer alignment, skin-tone/dye tinting with shading preserved, and sitting pose across chair, bed, and sofa. Visiting dolls must render clothing and shoes in front of the body layer. On 27 December 2026 (America/Vancouver) Andrew reported that visiting doll Lila's dress and shoes rendered behind her body. The 34 approved PNGs are already generated and saved on Andrew's assistant computer (/workspace/doll-art-512/public/assets/doll/) and will be handed off into the repo when DH-056 is prepped to Ready. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
 
 #### Open questions
 
@@ -672,10 +672,18 @@ Feature: DH-056 Swap in approved 512 px/unit illustrated doll and starter wardro
     And standing and sitting layers stay aligned
     And a skin-tone swatch and a dye tint the art while shading still reads
 
+  Scenario: Visiting dolls wear clothes and shoes in front of the body
+    Given a visiting doll such as Lila is in the house
+    When I look at that visiting doll
+    Then her clothing renders in front of her body layer
+    And her shoes render in front of her body layer
+    And her dress and shoes do not render behind her body
+
   Scenario: Checks stay green
     Given the approved illustrated doll and wardrobe are in the build
     When I run npm test and npm run smoke
     Then both commands pass
+    And an automated test checks that visiting dolls render clothing and shoes in front of the body layer
 ```
 
 ---

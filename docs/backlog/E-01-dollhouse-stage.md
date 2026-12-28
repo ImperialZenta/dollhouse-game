@@ -414,17 +414,19 @@ Feature: DH-042 Illustrated room backgrounds and house trim (256 px/unit)
 | **I want** | furniture and my doll to sit further back on the floor, not on the front lip of the house |
 | **So that** | the rooms look like they have a real floor I can play on |
 
-**Parent:** F-01.05 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-042
+**Parent:** F-01.05 · **Priority:** Could · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-042
 
-Requested by Andrew Rose after the DH-042 playtest on 27 December 2026 (America/Vancouver). State stays Draft. Unestimated and unfunded. Outside the locked 96-run baseline. Not started.
+Requested by Andrew Rose after the DH-042 playtest on 27 December 2026 (America/Vancouver). Moved to Ready on 27 December 2026 (America/Vancouver). Estimate 2. Unfunded. Outside the locked 96-run baseline. Not started. Do not build until Andrew asks.
 
-**Estimate reason:** Unestimated. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone.
+**Estimate reason:** Low-medium ambiguity now that the about 1/3 floor depth is named, furniture placement, doll walk, visitors and tests, a familiar floor-line change, medium feel on a tablet, the depth line is partly checkable while look-clean needs the Android tablet.
 
-**Note:** Move the line where furniture sits and where the doll walks back from the front edge of the house to a point between the front edge and the back wall. The living-room sofa, doll, and plant currently sit on the front lip. Reference screenshot from the close-out: living-room sofa, doll, and plant on that front lip. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+**Note:** Move the line where furniture sits and where the doll walks back from the front edge of the house. The floor depth line sits about 1/3 back from the front edge toward the back baseboard, consistent across rooms, so furniture and the doll sit clearly on the floorboards without crowding the back wall or baseboard. The living-room sofa, doll, and plant currently sit on the front lip. Reference screenshot from the close-out: living-room sofa, doll, and plant on that front lip. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
 
 #### Open questions
 
-- [ ] How far back should the furniture and doll floor depth line sit between the front edge and the back wall? Default if unanswered: stay Draft until Andrew names the depth.
+Resolved:
+
+- [x] How far back should the furniture and doll floor depth line sit between the front edge and the back wall? Resolved 27 December 2026 (America/Vancouver): the floor depth line sits about 1/3 back from the front edge toward the back baseboard, consistent across rooms, so furniture and the doll sit clearly on the floorboards without crowding the back wall or baseboard. Folded into the acceptance criteria.
 
 ```gherkin
 Feature: DH-054 Set back furniture and doll floor depth line
@@ -433,8 +435,16 @@ Feature: DH-054 Set back furniture and doll floor depth line
     Given the house is open on the tablet in landscape
     And a sofa and a plant are placed in the Living room
     When I look at the Living room floor
-    Then the sofa, the plant, and the doll sit on a floor line between the front edge of the house and the back wall
+    Then the sofa, the plant, and the doll sit on a floor depth line about 1/3 back from the front edge toward the back baseboard
+    And they sit clearly on the floorboards
+    And they do not crowd the back wall or the baseboard
     And they do not sit on the front lip of the house
+
+  Scenario: The same floor depth line holds across rooms
+    Given the house is open on the tablet in landscape
+    When I look at each unlocked room floor
+    Then furniture and the doll in that room sit on a floor depth line about 1/3 back from the front edge toward the back baseboard
+    And that about 1/3 depth is consistent across rooms
 ```
 
 ---
@@ -447,17 +457,19 @@ Feature: DH-054 Set back furniture and doll floor depth line
 | **I want** | the central foyer staircase to look like a cozy toy stair |
 | **So that** | climbing between floors feels like playing in a real dollhouse |
 
-**Parent:** F-01.05 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-042
+**Parent:** F-01.05 · **Priority:** Could · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-042
 
-Requested by Andrew Rose after the DH-042 playtest on 27 December 2026 (America/Vancouver). State stays Draft. Unestimated and unfunded. Outside the locked 96-run baseline. Not started.
+Requested by Andrew Rose after the DH-042 playtest on 27 December 2026 (America/Vancouver). Moved to Ready on 27 December 2026 (America/Vancouver). Estimate 3. Unfunded. Outside the locked 96-run baseline. Not started. Do not build until Andrew asks.
 
-**Estimate reason:** Unestimated. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone.
+**Estimate reason:** Medium ambiguity on blending the illustrated staircase into the foyer, stairs art plus a tintable runner layer, door clearance and doll climb, a new illustrated look, feel-heavy on a tablet, door clearance and foot contact are partly checkable while look-clean needs the Android tablet.
 
-**Note:** Update the visual look and art of the central foyer staircase. Functionally it works: the doll can climb from the lower foyer to the Upper Hall, including while the Reading Nook is locked. The look does not yet match the rest of the illustrated house. Keep the existing 3-flight switchback path, landings, and Bedroom reachability. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+**Note:** Update the visual look and art of the central foyer staircase. Functionally it works: the doll can climb from the lower foyer to the Upper Hall, including while the Reading Nook is locked. Keep the existing 3-flight switchback path, 2 mid-landings, and Bedroom reachability. Andrew Rose approved Option B from the Dec 27, 2026 mockups: warm illustrated wood matching the house trim, blending seamlessly into the foyer scene with no slapped-on overlay look; a woven fabric stair runner down the center of the treads and across both landings, defaulting to soft sage green, built as a separate tintable and swappable layer so the runner color can be changed; and clean door clearance so the mid-landings and stair flights do not intersect or overlap the interior doorways or the front door. Andrew's two Dec 27, 2026 notes still apply: (a) the staircase art must blend seamlessly with the foyer scene instead of looking slapped on as an overlay, and (b) include a test or check that the doll's feet actually touch the stairs while traveling up and down instead of floating. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
 
 #### Open questions
 
-- [ ] What should the new foyer staircase look like? Default if unanswered: stay Draft until Andrew approves a look.
+Resolved:
+
+- [x] What should the new foyer staircase look like? Resolved 27 December 2026 (America/Vancouver): Option B from the Dec 27 mockups. Warm illustrated wood 3-flight switchback staircase (2 mid-landings) matching the house trim, blending seamlessly into the foyer scene, with no slapped-on overlay look. A woven fabric stair runner down the center of the treads and across both landings, defaulting to soft sage green, built as a separate tintable and swappable layer so the runner color can be changed. Clean door clearance: the mid-landings and stair flights must not intersect or overlap the interior doorways or the front door. Doll stair-contact check: include a test or verification that the doll's feet actually touch the stairs while traveling up and down instead of floating. Folded into the acceptance criteria.
 
 ```gherkin
 Feature: DH-055 Foyer staircase visual art update
@@ -465,9 +477,32 @@ Feature: DH-055 Foyer staircase visual art update
   Scenario: The foyer staircase looks finished and still works
     Given the house is open on the tablet in landscape
     When I look at the central foyer
-    Then the 3-flight switchback staircase uses the updated illustrated art
+    Then the 3-flight switchback staircase with 2 mid-landings uses warm illustrated wood matching the house trim
+    And the staircase blends seamlessly into the foyer scene
+    And the staircase does not look slapped on as an overlay
     And the doll can still climb from the lower foyer to the Upper Hall
     And on a fresh house with the Reading Nook locked, tapping the Bedroom floor still reaches the Bedroom
+
+  Scenario: The stair runner is a separate tintable layer
+    Given the house is open on the tablet in landscape
+    When I look at the central foyer staircase
+    Then a woven fabric stair runner runs down the center of the treads and across both landings
+    And the runner defaults to soft sage green
+    And the runner is a separate tintable and swappable layer
+    And the runner color can be changed
+
+  Scenario: Stairs keep clear of the doorways
+    Given the house is open on the tablet in landscape
+    When I look at the central foyer
+    Then the mid-landings and stair flights do not intersect or overlap the interior doorways
+    And the mid-landings and stair flights do not intersect or overlap the front door
+
+  Scenario: The doll's feet touch the stairs
+    Given the house is open on the tablet in landscape
+    When the doll travels up and down the foyer staircase
+    Then the doll's feet actually touch the stairs
+    And the doll does not float above the treads or landings
+    And a test or verification checks that stair contact
 ```
 
 ---
