@@ -1,8 +1,30 @@
 import type { DollColours } from './doll'
+import {
+  DOLL_ART_HEIGHT,
+  DOLL_ART_STANDING_HEIGHT,
+  DOLL_ART_WIDTH,
+  dollArtUrl,
+  dollImage,
+  dollLayerPiece,
+} from './art'
+import { dyeDollLayer } from './dyeArt'
 import { figureLayout, type FigureLayout } from './figure'
 import { DOLL_LAYERS, layerMarks, type ClothingSlot, type DollLayerId, type LayerMark } from './layers'
 import type { DollLook, PieceShapes, SlotDyes } from './looks'
 import { dressHemLocalY, paintLayer, type Pen } from './paint'
+
+/** Sample points on the standing master canvas, from the top-left. */
+const ART_SAMPLES: Record<DollLayerId, SamplePoint> = {
+  body: { x: 384, y: 620 },
+  dress: { x: 384, y: 700 },
+  shoes: { x: 338, y: 986 },
+  top: { x: 384, y: 560 },
+  hair: { x: 384, y: 300 },
+  face: { x: 384, y: 430 },
+  accessory: { x: 268, y: 308 },
+}
+
+const ART_HEM_SAMPLE = { x: 384, y: 950 }
 
 export interface SamplePoint {
   x: number
@@ -35,16 +57,23 @@ export function paintDollPreview(canvas: HTMLCanvasElement, look: DollLook): voi
 
   const dollHeight = canvas.height * 0.86
   const layout = figureLayout(dollHeight)
-  const samples = previewSamples(canvas.width, canvas.height)
+  const illustrated = DOLL_LAYERS.every((id) => dollImage(dollArtUrl(id, dollLayerPiece(look, id), 'stand')) !== null)
+  const samples = illustrated ? artPreviewSamples(canvas.width, canvas.height) : previewSamples(canvas.width, canvas.height)
   for (const id of DOLL_LAYERS) {
     const name = id === 'face' ? 'skin' : id
     canvas.dataset[`${name}X`] = String(samples[id].x)
     canvas.dataset[`${name}Y`] = String(samples[id].y)
   }
   if (look.dyes.dress.length > 1) {
-    const hemY = dressHemLocalY(layout.dress, look.shapes.dress)
-    canvas.dataset.dressHemX = String(Math.round(canvas.width / 2))
-    canvas.dataset.dressHemY = String(Math.round(canvas.height * 0.94 + hemY))
+    if (illustrated) {
+      const hem = artPoint(canvas.width, canvas.height, ART_HEM_SAMPLE)
+      canvas.dataset.dressHemX = String(hem.x)
+      canvas.dataset.dressHemY = String(hem.y)
+    } else {
+      const hemY = dressHemLocalY(layout.dress, look.shapes.dress)
+      canvas.dataset.dressHemX = String(Math.round(canvas.width / 2))
+      canvas.dataset.dressHemY = String(Math.round(canvas.height * 0.94 + hemY))
+    }
   } else {
     delete canvas.dataset.dressHemX
     delete canvas.dataset.dressHemY
@@ -52,6 +81,10 @@ export function paintDollPreview(canvas: HTMLCanvasElement, look: DollLook): voi
 
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   ctx.globalAlpha = 1
+  if (illustrated) {
+    paintIllustratedPreview(ctx, canvas.width, canvas.height, look)
+    return
+  }
   ctx.save()
   ctx.translate(canvas.width / 2, canvas.height * 0.94)
   const pen = canvasPen(ctx)
@@ -62,6 +95,50 @@ export function paintDollPreview(canvas: HTMLCanvasElement, look: DollLook): voi
     paintLayer(id, pen, layout, look.colours, look.shapes, look.dyes)
   }
   ctx.restore()
+}
+
+function artPreviewSamples(width: number, height: number): Record<DollLayerId, SamplePoint> {
+  const samples = {} as Record<DollLayerId, SamplePoint>
+  for (const id of DOLL_LAYERS) {
+    samples[id] = artPoint(width, height, ART_SAMPLES[id])
+  }
+  return samples
+}
+
+function artPoint(width: number, height: number, point: SamplePoint): SamplePoint {
+  const dollHeight = height * 0.86
+  const scale = dollHeight / DOLL_ART_STANDING_HEIGHT
+  const feetY = height * 0.94
+  return {
+    x: Math.round(width / 2 + (point.x - DOLL_ART_WIDTH / 2) * scale),
+    y: Math.round(feetY - (DOLL_ART_HEIGHT - point.y) * scale),
+  }
+}
+
+function paintIllustratedPreview(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  look: DollLook,
+): void {
+  const dollHeight = height * 0.86
+  const scale = dollHeight / DOLL_ART_STANDING_HEIGHT
+  const drawW = DOLL_ART_WIDTH * scale
+  const drawH = DOLL_ART_HEIGHT * scale
+  const left = width / 2 - drawW / 2
+  const top = height * 0.94 - drawH
+  for (const id of DOLL_LAYERS) {
+    const image = dollImage(dollArtUrl(id, dollLayerPiece(look, id), 'stand'))
+    if (!image) {
+      continue
+    }
+    const dyed = dyeDollLayer(image, {
+      layer: id,
+      skin: look.colours.skin,
+      dyes: id === 'body' || id === 'face' ? [look.colours.skin] : look.dyes[id],
+    })
+    ctx.drawImage(dyed, left, top, drawW, drawH)
+  }
 }
 
 const ICON_SCALE: Record<ClothingSlot, number> = {
@@ -86,12 +163,40 @@ export function paintPieceIcon(
   const size = canvas.width
   const worn = colours.length > 0 ? colours : ['#000000']
   ctx.clearRect(0, 0, size, size)
+  const pieceId = iconPieceId(slot, shape)
+  const image = pieceId ? dollImage(dollArtUrl(slot, pieceId, 'stand')) : null
+  if (image) {
+    const dyed = dyeDollLayer(image, { layer: slot, skin: '#e8b896', dyes: worn })
+    const crop = iconCrop(slot)
+    ctx.drawImage(dyed, crop.x, crop.y, crop.w, crop.h, 8, 8, size - 16, size - 16)
+    return
+  }
   const layout = figureLayout(size * ICON_SCALE[slot])
   const anchor = iconAnchor(slot, layout)
   ctx.save()
   ctx.translate(size / 2 - anchor.x, size / 2 - anchor.y)
   paintLayer(slot, canvasPen(ctx), layout, iconColours(slot, worn[0] ?? '#000000'), iconShapes(slot, shape), iconDyes(slot, worn))
   ctx.restore()
+}
+
+function iconPieceId(slot: ClothingSlot, shape: PieceShapes[ClothingSlot]): string | null {
+  return `${slot}-${shape}`
+}
+
+function iconCrop(slot: ClothingSlot): { x: number; y: number; w: number; h: number } {
+  if (slot === 'hair') {
+    return { x: 230, y: 220, w: 320, h: 280 }
+  }
+  if (slot === 'top') {
+    return { x: 270, y: 450, w: 230, h: 220 }
+  }
+  if (slot === 'dress') {
+    return { x: 160, y: 500, w: 450, h: 520 }
+  }
+  if (slot === 'shoes') {
+    return { x: 280, y: 910, w: 210, h: 110 }
+  }
+  return { x: 210, y: 250, w: 180, h: 160 }
 }
 
 function iconAnchor(slot: ClothingSlot, layout: FigureLayout): SamplePoint {
