@@ -94,18 +94,21 @@ These fractions are of the room rectangle. Paint guides below use the 1178 px ca
 
 | Band | Code | Exact at 4.6 units / 256 PPU | On the 1178 px canvas |
 |---|---|---|---|
-| Floor band | `roomFloorDepth`: `max(12, roomHeight * 0.10)` | `117.76` px | **118 px** |
+| Painted floor lip | `roomPaintedFloorDepth`: `max(12, roomHeight * 0.10)` | `117.76` px | **118 px** |
+| Stand line | `roomFloorDepth`: about 1/3 back from that lip toward the back baseboard | `188.67` px | **189 px** |
 | Ceiling / back band | `roomBackDepth`: `max(14, roomHeight * 0.14)` | `164.864` px | **165 px** |
 | Side wall, wide room | `roomSideWidth`: `max(12, min(width * 0.06, 36))` | `153.6` px | **154 px** |
 | Side wall, narrow room | same | `99.84` px | **100 px** |
 | Doorway clearance | `doorwayAboveFloor`: `roomHeight * 0.42` | `494.592` px | **495 px** above the floor line |
 
-The doll stands on `roomFloorLine`: the top edge of the floor band. Furniture sits on that same line.
+The doll stands on `roomFloorLine`: about 1/3 back from the painted front floor edge toward the back baseboard. Furniture sits on that same line. Seam pillars still stop on the painted front lip.
 
 On the 1178 px canvas:
 
-- Floor line is **118 px** up from the bottom edge (`y = 1060` from the top).
-- Doorway top is **495 px** above that floor line (`y = 565` from the top) for the walk-through clearance.
+- Painted front floor edge is **118 px** up from the bottom edge (`y = 1060` from the top).
+- Back baseboard meets the floor at `y = 848`.
+- Floor stand line is **189 px** up from the bottom edge (`y = 989` from the top).
+- Doorway top is **495 px** above that floor line (`y = 494` from the top) for the walk-through clearance.
 - Standing doll is **392 px** tall, so a doorway of **495 px** clears her head by about **103 px**.
 - Illustrated interior seams use tall Option B openings about **790 px** high, well above the doll. The 68 px cutaway pillar is the front jamb. The angled header joins that pillar. There is no separate near vertical jamb.
 - Keep the doorway opening empty of painted furniture, lamps, and tall plants. Side walls open below the doorway top when two unlocked rooms share a level (`drawSideWall` in `StageScene`).
@@ -295,7 +298,7 @@ Canvas sizes use `units * 256`, then nearest integer. Exact products are in pare
 
 Default grey-box fills, for reference: bed `#c4a484`, table `#b9896a`, chair `#8d6a4a`, sofa `#c46b6b`, lamp `#e0b84a`, bookshelf `#7d5a40`, stove `#6e6a66`, fridge `#d7e2ea`, rug `#8f4d3a`, plant `#6a8f5a`, wardrobe `#6f5344`, desk `#a9845a`. Grey-box outline is `#3f3a34` (`PIECE_OUTLINE` in `src/furniture/tint.ts`).
 
-Tallest pieces are the bookshelf and wardrobe at **563 px**. Room interior above the floor line is about **1060 px**, so those pieces sit well below the ceiling band. The standing doll is **392 px**, shorter than the lamp (**461 px**) and taller than the chair back (**333 px**).
+Tallest pieces are the bookshelf and wardrobe at **563 px**. Room interior above the floor line is about **989 px**, so those pieces sit well below the ceiling band. The standing doll is **392 px**, shorter than the lamp (**461 px**) and taller than the chair back (**333 px**).
 
 ### Anchor and baseline
 

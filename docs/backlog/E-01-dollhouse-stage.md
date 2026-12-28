@@ -414,9 +414,9 @@ Feature: DH-042 Illustrated room backgrounds and house trim (256 px/unit)
 | **I want** | furniture and my doll to sit further back on the floor, not on the front lip of the house |
 | **So that** | the rooms look like they have a real floor I can play on |
 
-**Parent:** F-01.05 · **Priority:** Could · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-042
+**Parent:** F-01.05 · **Priority:** Could · **State:** Testing · **Estimate:** 2 · **Depends on:** DH-042
 
-Requested by Andrew Rose after the DH-042 playtest on 27 December 2026 (America/Vancouver). Moved to Ready on 27 December 2026 (America/Vancouver). Estimate 2. Unfunded. Outside the locked 96-run baseline. Not started. Do not build until Andrew asks.
+Requested by Andrew Rose after the DH-042 playtest on 27 December 2026 (America/Vancouver). Moved to Ready on 27 December 2026 (America/Vancouver). Estimate 2. Unfunded. Outside the locked 96-run baseline. Andrew asked to build DH-054. Moved to In Progress on 27 December 2026 (America/Vancouver). Moved to Testing on 27 December 2026 (America/Vancouver) after the PR opened and own checks passed.
 
 **Estimate reason:** Low-medium ambiguity now that the about 1/3 floor depth is named, furniture placement, doll walk, visitors and tests, a familiar floor-line change, medium feel on a tablet, the depth line is partly checkable while look-clean needs the Android tablet.
 

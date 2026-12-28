@@ -22,6 +22,7 @@ describe('doll.json', () => {
     const { stand } = placeDoll(placement, dollJson)
     expect(stand.roomId).toBe('living-room')
     expect(stand.feetY).toBeCloseTo(roomFloorLine(living.rect))
+    expect(stand.feetY).toBeCloseTo(living.rect.y + 989)
     expect(stand.floorY).toBe(stand.feetY)
     expect(stand.feetX).toBeGreaterThan(living.rect.x)
     expect(stand.feetX).toBeLessThan(living.rect.x + living.rect.width)

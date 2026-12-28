@@ -110,7 +110,7 @@ test('a visitor arrives at the front door and a second one does not', async ({ p
   if (!foyer) {
     throw new Error('the foyer is missing')
   }
-  expect(arrived.feetY).toBeCloseTo(foyer.y + 1060, 0)
+  expect(arrived.feetY).toBeCloseTo(foyer.y + 989, 0)
   expect(arrived.feetX).toBeGreaterThan(foyer.x)
   expect(arrived.feetX).toBeLessThan(foyer.x + foyer.width)
   expect(arrived.door.x).toBeGreaterThanOrEqual(foyer.x)

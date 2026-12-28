@@ -12,7 +12,11 @@ import {
   placeHouse,
   roomBackDepth,
   roomFloorDepth,
+  roomFloorLine,
+  roomPaintedFloorDepth,
+  roomPaintedFloorLine,
   roomPixelHeight,
+  ROOM_BACK_BASEBOARD_Y,
   roomSideWidth,
   unlockOwnedRooms,
   type RoomRecord,
@@ -99,11 +103,38 @@ describe('rooms.json layout', () => {
     expect(chair).toEqual({ width: 256, height: 333 })
     expect(artPixels(10)).toBe(2560)
     expect(roomPixelHeight(4.6)).toBe(1178)
-    expect(roomFloorDepth(1178)).toBe(118)
+    expect(roomPaintedFloorDepth(1178)).toBe(118)
+    expect(roomFloorDepth(1178)).toBe(189)
     expect(roomBackDepth(1178)).toBe(165)
     expect(roomSideWidth(2560)).toBe(154)
     expect(roomSideWidth(1664)).toBe(100)
     expect(doorwayAboveFloor(1178)).toBe(495)
+  })
+
+  it('stands furniture and the doll about 1/3 back from the front floor edge', () => {
+    const placedHouse = placeHouse(layoutHouse(rooms))
+    const living = placedHouse.rooms.find((entry) => entry.room.id === 'living-room')
+    expect(living).toBeTruthy()
+    if (!living) {
+      return
+    }
+
+    const front = roomPaintedFloorLine(living.rect)
+    const back = living.rect.y + ROOM_BACK_BASEBOARD_Y
+    const stand = roomFloorLine(living.rect)
+    expect(front - living.rect.y).toBe(1060)
+    expect(stand - living.rect.y).toBe(989)
+    expect(stand).toBeLessThan(front)
+    expect(stand).toBeGreaterThan(back)
+    expect((front - stand) / (front - back)).toBeCloseTo(1 / 3, 2)
+
+    for (const placed of placedHouse.rooms) {
+      const roomFront = roomPaintedFloorLine(placed.rect)
+      const roomBack = placed.rect.y + Math.round(placed.rect.height * (ROOM_BACK_BASEBOARD_Y / 1178))
+      const roomStand = roomFloorLine(placed.rect)
+      expect(roomStand - placed.rect.y).toBe(989)
+      expect((roomFront - roomStand) / (roomFront - roomBack)).toBeCloseTo(1 / 3, 2)
+    }
   })
 
   it('lets the camera fit the house so part of it still runs off a landscape tablet', () => {

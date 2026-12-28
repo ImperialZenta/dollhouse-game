@@ -4,6 +4,7 @@ import { finishDollMaker } from './finishDollMaker'
 import { tap } from './touch'
 import { tapToPlay } from './tapToPlay'
 import { tapHouseAction } from './houseActions'
+import { standFloorY } from './floorStand'
 
 interface VisitorReadout {
   id: string
@@ -126,8 +127,7 @@ async function project(page: Page, worldX: number, worldY: number): Promise<{ x:
 function openFloor(room: RoomBox, along: number): { x: number; y: number } {
   const side = Math.max(96, Math.min(room.width * 0.06, 288))
   const back = Math.max(112, room.height * 0.14)
-  const floorDepth = Math.max(96, room.height * 0.1)
-  const floorY = room.y + room.height - floorDepth
+  const floorY = standFloorY(room)
   const innerLeft = room.x + side
   const innerWidth = Math.max(0, room.width - side * 2)
   return {
@@ -173,7 +173,7 @@ test('with nothing she likes, she looks around the middle of the Living room', a
   if (!living) {
     throw new Error('the living room is missing')
   }
-  const floorY = living.y + living.height - Math.max(96, living.height * 0.1)
+  const floorY = standFloorY(living)
   expect(looking.roomId).toBe('living-room')
   expect(looking.feetX).toBeCloseTo(living.x + living.width / 2, 0)
   expect(looking.feetY).toBeCloseTo(floorY, 0)
