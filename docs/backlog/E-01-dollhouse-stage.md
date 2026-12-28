@@ -457,9 +457,9 @@ Feature: DH-054 Set back furniture and doll floor depth line
 | **I want** | the central foyer staircase to look like a cozy toy stair |
 | **So that** | climbing between floors feels like playing in a real dollhouse |
 
-**Parent:** F-01.05 · **Priority:** Could · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-042
+**Parent:** F-01.05 · **Priority:** Could · **State:** In Progress · **Estimate:** 3 · **Depends on:** DH-042
 
-Requested by Andrew Rose after the DH-042 playtest on 27 December 2026 (America/Vancouver). Moved to Ready on 27 December 2026 (America/Vancouver). Estimate 3. Unfunded. Outside the locked 96-run baseline. Moved to In Progress on 27 December 2026 (America/Vancouver). Andrew asked to build DH-055. Moved to Testing on 27 December 2026 (America/Vancouver) after CI passed on PR #72.
+Requested by Andrew Rose after the DH-042 playtest on 27 December 2026 (America/Vancouver). Moved to Ready on 27 December 2026 (America/Vancouver). Estimate 3. Unfunded. Outside the locked 96-run baseline. Moved to In Progress on 27 December 2026 (America/Vancouver). Andrew asked to build DH-055. Moved to Testing on 27 December 2026 (America/Vancouver) after CI passed on PR #72. Moved back to In Progress on 28 December 2026 (America/Vancouver) for the preview rework: remove the Upper Hall railing left of the stair top and keep the single newel post.
 
 **Estimate reason:** Medium ambiguity on blending the illustrated staircase into the foyer, stairs art plus a tintable runner layer, door clearance and doll climb, a new illustrated look, feel-heavy on a tablet, door clearance and foot contact are partly checkable while look-clean needs the Android tablet.
 

@@ -281,6 +281,61 @@ test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays lo
   expect(recoloured).toBe('#c45c78')
 })
 
+test('the upper foyer floor has no railing left of the stair top, and the stair newel stays', async ({ page }) => {
+  await page.goto('/assets/rooms/upper-hall.png')
+  const hall = await samplePng(page, [
+    [500, 1040],
+    [700, 1048],
+    [900, 1020],
+    [414, 1040],
+    [1062, 1040],
+  ])
+  for (const pixel of hall) {
+    expect(pixel.a).toBe(255)
+    // The old balustrade used dark rail and spindle wood around rgb(96,62,34) and rgb(146,98,54).
+    expect(pixel.r).toBeGreaterThan(170)
+    expect(pixel.g).toBeGreaterThan(120)
+  }
+
+  await page.goto('/assets/house/stairs.png')
+  const newel = await samplePng(page, [
+    [1130, 80],
+    [1130, 110],
+  ])
+  for (const pixel of newel) {
+    expect(pixel.a).toBe(255)
+    expect(pixel.r).toBeGreaterThan(90)
+    expect(pixel.g).toBeGreaterThan(60)
+  }
+})
+
+async function samplePng(
+  page: Page,
+  points: readonly (readonly [number, number])[],
+): Promise<{ r: number; g: number; b: number; a: number }[]> {
+  return page.evaluate(async (samplePoints) => {
+    const image = document.querySelector('img')
+    if (!image) {
+      throw new Error('the art image is missing')
+    }
+    if (!image.complete) {
+      await image.decode()
+    }
+    const canvas = document.createElement('canvas')
+    canvas.width = image.naturalWidth
+    canvas.height = image.naturalHeight
+    const context = canvas.getContext('2d')
+    if (!context) {
+      throw new Error('the art canvas is missing')
+    }
+    context.drawImage(image, 0, 0)
+    return samplePoints.map(([x, y]) => {
+      const pixel = context.getImageData(x, y, 1, 1).data
+      return { r: pixel[0] ?? 0, g: pixel[1] ?? 0, b: pixel[2] ?? 0, a: pixel[3] ?? 0 }
+    })
+  }, points)
+}
+
 function feetTouchStairs(samples: readonly DollSnapshot[], flight: StairShaft): boolean {
   let saw = false
   for (const sample of samples) {
