@@ -74,6 +74,20 @@ describe('foyer staircase look', () => {
     expect(parseStairLook({ runnerColour: '#c45c78', runnerArt: 'stairs-runner' }).runnerColour).toBe('#c45c78')
   })
 
+  it('starts and ends the climb on the DH-054 floor line', () => {
+    const flight = stairs()[0]
+    const hall = placement.rooms.find((placed) => placed.room.id === 'upper-hall')
+    if (!flight || !foyer || !hall) {
+      throw new Error('the foyer stairs or the upper hall are missing')
+    }
+    expect(roomFloorLine(foyer.rect) - foyer.rect.y).toBe(989)
+    expect(roomFloorLine(hall.rect) - hall.rect.y).toBe(989)
+    expect(flight.climb[0]?.y).toBe(roomFloorLine(foyer.rect))
+    expect(flight.climb[flight.climb.length - 1]?.y).toBe(roomFloorLine(hall.rect))
+    expect(flight.column.y).toBe(roomFloorLine(hall.rect))
+    expect(flight.column.y + flight.column.height).toBe(roomFloorLine(foyer.rect))
+  })
+
   it('keeps the doll on the stair treads while she climbs and descends', () => {
     if (!living || !bedroom || !foyer) {
       throw new Error('the house rooms are missing')

@@ -147,10 +147,11 @@ test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays lo
   const foyer = rooms.find((placed) => placed.id === 'foyer')
   const kitchen = rooms.find((placed) => placed.id === 'kitchen')
   const bedroom = rooms.find((placed) => placed.id === 'bedroom')
+  const hall = rooms.find((placed) => placed.id === 'upper-hall')
   const nook = rooms.find((placed) => placed.id === 'reading-nook')
   const stairs = await readStairs(page)
   const flight = stairs[0]
-  if (!living || !foyer || !kitchen || !bedroom || !nook || !flight) {
+  if (!living || !foyer || !kitchen || !bedroom || !hall || !nook || !flight) {
     throw new Error('the house or the stairway is missing')
   }
   expect(stairs).toHaveLength(1)
@@ -159,6 +160,8 @@ test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays lo
   expect(flight.x).toBeGreaterThanOrEqual(living.x + living.width - 2)
   expect(flight.x + flight.width).toBeLessThanOrEqual(kitchen.x + 2)
   expect(nook.locked).toBe(true)
+  expect(flight.y).toBeCloseTo(hall.y + 989, 0)
+  expect(flight.y + flight.height).toBeCloseTo(foyer.y + 989, 0)
 
   const floorTap = async (worldX: number, worldY: number) => {
     const camera = await readCamera(page)
@@ -186,6 +189,7 @@ test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays lo
   expect(upstairs.roomId).toBe('bedroom')
   expect(upstairs.feetX).toBeCloseTo(bedroomX, 0)
   expect(upstairs.feetY).toBeCloseTo(upstairs.floorY, 0)
+  expect(upstairs.floorY).toBeCloseTo(bedroom.y + 989, 0)
   expect(errors).toEqual([])
 
   const nookX = nook.x + nook.width * 0.5
@@ -255,6 +259,7 @@ test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays lo
   expect(home.roomId).toBe('living-room')
   expect(home.feetX).toBeCloseTo(livingX, 0)
   expect(home.feetY).toBeCloseTo(home.floorY, 0)
+  expect(home.floorY).toBeCloseTo(living.y + 989, 0)
   expect(errors).toEqual([])
   await page.screenshot({ path: 'artifacts/smoke/15-stairs-retarget.png' })
 
