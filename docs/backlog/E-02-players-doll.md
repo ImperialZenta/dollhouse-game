@@ -187,7 +187,7 @@ Feature: DH-010 Design my doll
 
 A kid-scaled wardrobe: separate slots, a collection grid, dyes, a saved look, later real doll and clothing art, and a full-screen dress-up overlay. Room wall and background art is DH-042, not this feature.
 
-Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) was funded from banked runs and is complete (30 November 2026): 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) was approved and not funded. Value review result, decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT: not funded. The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. DH-038 is Ready. DH-039 stays Draft. DH-040 is Done after Andrew Rose's tablet playtest on 27 December 2026 (America/Vancouver). Tranche 2 stays unfunded. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver).
+Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) was funded from banked runs and is complete (30 November 2026): 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) was approved and not funded. Value review result, decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT: not funded. The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. DH-038 is In Progress. DH-039 stays Draft. DH-040 is Done after Andrew Rose's tablet playtest on 27 December 2026 (America/Vancouver). Tranche 2 stays unfunded. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver).
 
 ### DH-035 - Layered doll slots
 
@@ -408,7 +408,7 @@ Feature: DH-053 Collapsible radial action menu
 | **I want** | my outfit to be there when I come back |
 | **So that** | I do not have to make my doll again |
 
-**Parent:** F-02.04 · **Priority:** Should · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-028, DH-037, DH-053
+**Parent:** F-02.04 · **Priority:** Should · **State:** In Progress · **Estimate:** 3 · **Depends on:** DH-028, DH-037, DH-053
 
 **Funding:** Tranche 2 - approved, not funded. Value review result: not funded.
 

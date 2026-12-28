@@ -45,13 +45,14 @@ test('the radial menu opens, runs an action, and closes from outside', async ({ 
     false,
   )
 
+  await expect(page.getByRole('button', { name: 'Dress up' })).toBeHidden()
   await expect(page.getByRole('button', { name: 'Furniture' })).toBeHidden()
   await expect(page.getByRole('button', { name: 'Grow my house' })).toBeHidden()
   await expect(page.getByRole('button', { name: 'Settings' })).toBeHidden()
 
   await toggle.tap()
   await expect(toggle).toHaveText('\u00d7')
-  for (const name of ['Furniture', 'Grow my house', 'Settings']) {
+  for (const name of ['Dress up', 'Furniture', 'Grow my house', 'Settings']) {
     const action = page.getByRole('button', { name, exact: true })
     await expect(action).toBeVisible()
     const box = await action.boundingBox()

@@ -1,9 +1,9 @@
 /**
  * Collapsible radial action menu in the bottom-left corner.
  *
- * Closed, it is one plus button. Open, that button becomes × and Furniture,
- * Grow my house and Settings fan out in an arc. Fame stays a pill at the top
- * left. The room-lock padlock stays in the bottom-right corner.
+ * Closed, it is one plus button. Open, that button becomes × and Dress up,
+ * Furniture, Grow my house and Settings fan out in an arc. Fame stays a pill
+ * at the top left. The room-lock padlock stays in the bottom-right corner.
  */
 import type { PixelRect } from '../house/layout'
 import { lockButtonRect } from '../house/roomLock'
@@ -17,13 +17,13 @@ export const RADIAL_MARGIN_CSS_PX = 16
 /** Distance from the plus centre to each action centre. */
 export const RADIAL_FAN_RADIUS_CSS_PX = 176
 
-export const RADIAL_ACTION_COUNT = 3
+export const RADIAL_ACTION_COUNT = 4
 
 /**
  * Fan from nearly right of the plus toward straight up, so the arc stays
  * in the bottom-left and clear of the lock.
  */
-export const RADIAL_ANGLES_DEG: readonly number[] = [28, 59, 90]
+export const RADIAL_ANGLES_DEG: readonly number[] = [12, 38, 64, 90]
 
 export const RADIAL_OPEN_LABEL = 'Open house actions'
 
@@ -202,6 +202,11 @@ function decorateAction(control: HTMLElement): void {
   control.classList.add('radial-action')
   control.style.minWidth = `${RADIAL_BUTTON_CSS_PX}px`
   control.style.minHeight = `${RADIAL_BUTTON_CSS_PX}px`
+  if (control.id === 'dress-up-button') {
+    control.setAttribute('aria-label', 'Dress up')
+    control.replaceChildren(dressIcon(), actionLabel('Dress up'))
+    return
+  }
   if (control.id === 'furniture-button') {
     control.setAttribute('aria-label', 'Furniture')
     control.replaceChildren(furnitureIcon(), actionLabel('Furniture'))
@@ -224,6 +229,18 @@ function actionLabel(text: string): HTMLSpanElement {
   label.className = 'radial-label'
   label.textContent = text
   return label
+}
+
+function dressIcon(): SVGSVGElement {
+  const svg = svgIcon('radial-icon')
+  const bodice = document.createElementNS('http://www.w3.org/2000/svg', 'polygon')
+  bodice.setAttribute('points', '24,12 40,12 44,26 20,26')
+  bodice.setAttribute('fill', '#3f3a34')
+  const skirt = document.createElementNS('http://www.w3.org/2000/svg', 'polygon')
+  skirt.setAttribute('points', '20,26 44,26 52,52 12,52')
+  skirt.setAttribute('fill', '#3f3a34')
+  svg.append(bodice, skirt)
+  return svg
 }
 
 function furnitureIcon(): SVGSVGElement {

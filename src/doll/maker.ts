@@ -6,6 +6,7 @@ import {
   chooseDye,
   choosePiece,
   chooseSkin,
+  choicesFromLook,
   lookFromChoices,
   parseLooks,
   startingChoices,
@@ -35,7 +36,7 @@ const TILE_CSS_PX = 96
  * DH-029 hides this screen when that save is already on the tablet. Done is the tap that enters a new house.
  * DH-030 shows it again, with the starting choices, after the save is wiped.
  */
-let reopenDollMaker: (() => void) | null = null
+let reopenDollMaker: ((look?: DollLook) => void) | null = null
 
 /** Hide Make your doll. DH-029 calls this when a save is opened. */
 export function closeDollMaker(): void {
@@ -46,9 +47,12 @@ export function closeDollMaker(): void {
   document.documentElement.classList.remove('making-doll')
 }
 
-/** Show Make your doll from the start. DH-030 calls this after the house is wiped. */
-export function openDollMaker(): void {
-  reopenDollMaker?.()
+/**
+ * Show Make your doll. DH-030 calls this with no look after the house is wiped.
+ * DH-038 passes the current look so Dress up opens on what she is wearing.
+ */
+export function openDollMaker(look?: DollLook): void {
+  reopenDollMaker?.(look)
 }
 
 export function installDollMaker(onDone: (look: DollLook) => void): void {
@@ -199,8 +203,8 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
     }
   }
 
-  const resetChoices = (): void => {
-    choices = startingChoices(catalog, dollJson.colours)
+  const resetChoices = (look?: DollLook): void => {
+    choices = look ? choicesFromLook(look, catalog) : startingChoices(catalog, dollJson.colours)
     openSlot = 'dress'
     finished = false
     renderGrid(openSlot)
@@ -220,8 +224,8 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
     document.documentElement.classList.remove('making-doll')
   })
 
-  reopenDollMaker = () => {
-    resetChoices()
+  reopenDollMaker = (look) => {
+    resetChoices(look)
     root.hidden = false
     document.documentElement.classList.add('making-doll')
   }

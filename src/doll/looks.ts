@@ -222,13 +222,48 @@ export function lookFromChoices(choices: LookChoices, catalog: LookCatalog, body
 }
 
 /**
+ * Rebuild maker choices from a look the doll is already wearing.
+ * Unworn pieces keep their catalog dyes.
+ */
+export function choicesFromLook(look: DollLook, catalog: LookCatalog): LookChoices {
+  const choices = startingChoices(catalog, look.colours)
+  choices.skin = catalog.skin.includes(look.colours.skin) ? look.colours.skin : choices.skin
+  for (const slot of CLOTHING_SLOTS) {
+    const pieceId = look.pieces[slot]
+    const piece = catalog.slots[slot].find((entry) => entry.id === pieceId)
+    if (!piece) {
+      continue
+    }
+    choices.pieces[slot] = piece.id
+    const worn = look.dyes[slot]
+    const areas: Record<string, string> = { ...(choices.dyes[piece.id] ?? {}) }
+    piece.areas.forEach((area, index) => {
+      const colour = worn[index]
+      if (typeof colour === 'string' && HEX.test(colour)) {
+        areas[area.id] = colour
+      }
+    })
+    choices.dyes[piece.id] = areas
+  }
+  return choices
+}
+
+/**
  * A saved look, or null when it does not match the wardrobe.
  * A null means the record is damaged and the game starts fresh.
+ * An older colour-only look (skin, hair and dress) upgrades into slots.
  */
 export function parseSavedLook(value: unknown, catalog: LookCatalog, body: string): DollLook | null {
   if (!isRecord(value)) {
     return null
   }
+  if (isRecord(value.pieces) || isRecord(value.dyes) || isRecord(value.shapes)) {
+    return parseSlottedLook(value, catalog, body)
+  }
+  return upgradeColourLook(value, catalog, body)
+}
+
+function parseSlottedLook(value: Record<string, unknown>, catalog: LookCatalog, body: string): DollLook | null {
   const colours = value.colours
   const dyes = value.dyes
   const shapes = value.shapes
@@ -294,7 +329,70 @@ function acceptedColour(colour: string, fallback: string, dyes: readonly string[
   if (colour.toLowerCase() === fallback.toLowerCase()) {
     return fallback
   }
-  return dyes.find((entry) => entry.toLowerCase() === colour.toLowerCase()) ?? null
+  const dyed = dyes.find((entry) => entry.toLowerCase() === colour.toLowerCase())
+  if (dyed) {
+    return dyed
+  }
+  return HEX.test(colour) ? colour : null
+}
+
+/**
+ * DH-010 stored skin, hair and dress colours. Wear default pieces and tint
+ * them from those colours so an older save still opens a wearable doll.
+ */
+function upgradeColourLook(value: Record<string, unknown>, catalog: LookCatalog, body: string): DollLook | null {
+  const colours = isRecord(value.colours) ? value.colours : value
+  const skin = hexColour(colours.skin)
+  const hair = hexColour(colours.hair)
+  const dress = hexColour(colours.dress)
+  if (!skin || !hair || !dress) {
+    return null
+  }
+  const skinMatch = catalog.skin.find((entry) => entry.toLowerCase() === skin.toLowerCase()) ?? catalog.skin[0]
+  if (!skinMatch) {
+    return null
+  }
+  const top = hexColour(colours.top)
+  const shoes = hexColour(colours.shoes)
+  const accessory = hexColour(colours.accessory)
+  const choices = startingChoices(catalog, {
+    skin: skinMatch,
+    body,
+    hair,
+    top: top ?? catalog.slots.top[0]?.colour ?? hair,
+    dress,
+    shoes: shoes ?? catalog.slots.shoes[0]?.colour ?? dress,
+    accessory: accessory ?? catalog.slots.accessory[0]?.colour ?? dress,
+  })
+  choices.skin = skinMatch
+  tintWornPiece(choices, catalog, 'hair', hair)
+  tintWornPiece(choices, catalog, 'dress', dress)
+  if (top) {
+    tintWornPiece(choices, catalog, 'top', top)
+  }
+  if (shoes) {
+    tintWornPiece(choices, catalog, 'shoes', shoes)
+  }
+  if (accessory) {
+    tintWornPiece(choices, catalog, 'accessory', accessory)
+  }
+  return lookFromChoices(choices, catalog, body)
+}
+
+function tintWornPiece(choices: LookChoices, catalog: LookCatalog, slot: ClothingSlot, colour: string): void {
+  const piece = catalog.slots[slot].find((entry) => entry.id === choices.pieces[slot])
+  if (!piece) {
+    return
+  }
+  const areas: Record<string, string> = { ...(choices.dyes[piece.id] ?? {}) }
+  for (const area of piece.areas) {
+    areas[area.id] = colour
+  }
+  choices.dyes[piece.id] = areas
+}
+
+function hexColour(value: unknown): string | null {
+  return typeof value === 'string' && HEX.test(value) ? value : null
 }
 
 export function copyLook(look: DollLook): DollLook {

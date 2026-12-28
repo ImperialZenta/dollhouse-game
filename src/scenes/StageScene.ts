@@ -863,6 +863,31 @@ export class StageScene extends Phaser.Scene {
     this.drawHouse()
   }
 
+  /** The look she is wearing, or null before the house is shown. */
+  currentLook(): DollLook | null {
+    return this.dollLook ? copyLook(this.dollLook) : null
+  }
+
+  /**
+   * Put a new look on the doll already in the house.
+   * Furniture, camera, fame and her spot stay as they were.
+   */
+  wearLook(look: DollLook): void {
+    if (!this.dollLook) {
+      this.showHouse(look)
+      return
+    }
+    this.rememberFocus()
+    this.dollLook = copyLook(look)
+    if (isUpright(window.innerWidth, window.innerHeight)) {
+      return
+    }
+    this.drawHouse()
+    if (this.seatedOn) {
+      this.syncSeat()
+    }
+  }
+
   /**
    * Put a saved house back. Furniture, colours, fame, the bought room and the
    * doll's looks and spot return. A visitor is not in the record, so the

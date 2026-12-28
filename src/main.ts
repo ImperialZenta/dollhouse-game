@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import itemsJson from './data/items.json';
+import { installDressUp } from './doll/dressUpView';
 import { closeDollMaker, installDollMaker, openDollMaker } from './doll/maker';
 import { attachFameHold } from './fame/devHold';
 import { fameEditorRequested, TOP_UP_FAME } from './fame/editor';
@@ -104,6 +105,15 @@ const putAway = installPutAway(
   },
 );
 
+let houseOpen = false;
+
+installDressUp(houseMenu, () => {
+  const look = stageScene()?.currentLook();
+  if (look) {
+    openDollMaker(look);
+  }
+});
+
 installFurnitureTray(itemsJson, houseMenu, {
   arm(itemId) {
     stageScene()?.armPiece(itemId);
@@ -142,6 +152,7 @@ installNewHouse(houseMenu, () => {
     saveSignals.showBlockedNote();
   }
   saveProgress.forget();
+  houseOpen = false;
   openDollMaker();
 });
 
@@ -160,6 +171,7 @@ function bindHouse(scene: StageScene, look: DollLook, restored: SaveRecord | nul
   if (fameEditor) {
     scene.setWalletView((fame) => fameEditor.setFame(fame));
   }
+  houseOpen = true;
   if (restored) {
     scene.restoreProgress(restored);
     return;
@@ -194,9 +206,14 @@ closeDollMaker();
 
 installDollMaker((look) => {
   const scene = stageScene();
-  if (scene) {
-    bindHouse(scene, look, null);
+  if (!scene) {
+    return;
   }
+  if (houseOpen) {
+    scene.wearLook(look);
+    return;
+  }
+  bindHouse(scene, look, null);
 });
 
 if (savedProgress) {
@@ -204,6 +221,7 @@ if (savedProgress) {
   startSidewaysPlay();
   whenStageReady((scene) => {
     scene.whenFurnitureReady(() => {
+      houseOpen = true;
       bindHouse(scene, savedProgress.doll.looks, savedProgress);
     });
   });
