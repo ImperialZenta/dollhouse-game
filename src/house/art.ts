@@ -12,6 +12,7 @@ export const ROOM_ART_IDS = ['living-room', 'foyer', 'kitchen', 'bedroom', 'uppe
 
 export const HOUSE_ART_IDS = [
   'stairs',
+  'stairs-runner',
   'front-door',
   'roof',
   'side-wall',

@@ -32,7 +32,18 @@ interface RoomReader {
 }
 
 interface StairReader {
-  readStairs: () => { id: string; lowerId: string; upperId: string; x: number; y: number; width: number; height: number }[]
+  readStairs: () => {
+    id: string
+    lowerId: string
+    upperId: string
+    x: number
+    y: number
+    width: number
+    height: number
+    climb: { x: number; y: number }[]
+  }[]
+  readRunner: () => { colour: string; art: string; defaultColour: string } | null
+  setRunnerColour: (colour: string) => void
 }
 
 interface FameReader {
@@ -93,7 +104,18 @@ declare global {
       readDoll: () => DollReadout | null
       readLayers: () => LayerPoint[]
       readRooms: () => { id: string; level: string; locked: boolean; x: number; y: number; width: number; height: number }[]
-      readStairs: () => { id: string; lowerId: string; upperId: string; x: number; y: number; width: number; height: number }[]
+      readStairs: () => {
+        id: string
+        lowerId: string
+        upperId: string
+        x: number
+        y: number
+        width: number
+        height: number
+        climb: { x: number; y: number }[]
+      }[]
+      readRunner: () => { colour: string; art: string; defaultColour: string } | null
+      setRunnerColour: (colour: string) => void
       readFame: () => { fame: number; x: number; y: number; width: number; height: number } | null
       readWallet: () => number
       readSparkle: () => { showing: boolean; shown: boolean }
@@ -123,7 +145,8 @@ function isRoomReader(scene: Phaser.Scene): scene is Phaser.Scene & RoomReader {
 }
 
 function isStairReader(scene: Phaser.Scene): scene is Phaser.Scene & StairReader {
-  return typeof (scene as Partial<StairReader>).readStairs === 'function'
+  const reader = scene as Partial<StairReader>
+  return typeof reader.readStairs === 'function' && typeof reader.readRunner === 'function' && typeof reader.setRunnerColour === 'function'
 }
 
 function isSparkleReader(scene: Phaser.Scene): scene is Phaser.Scene & SparkleReader {
@@ -188,6 +211,20 @@ export function installStageProbe(game: Phaser.Game): void {
         return []
       }
       return scene.readStairs()
+    },
+    readRunner: () => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isStairReader(scene)) {
+        return null
+      }
+      return scene.readRunner()
+    },
+    setRunnerColour: (colour: string) => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isStairReader(scene)) {
+        return
+      }
+      scene.setRunnerColour(colour)
     },
     readFame: () => {
       const scene = game.scene.getScene('stage')

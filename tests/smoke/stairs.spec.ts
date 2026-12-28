@@ -36,6 +36,7 @@ interface StairShaft {
   y: number
   width: number
   height: number
+  climb: { x: number; y: number }[]
 }
 
 async function readDoll(page: Page): Promise<DollSnapshot> {
@@ -175,6 +176,7 @@ test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays lo
   const goingUp = await track(page, 45_000)
   expect(goingUp.some((sample) => inShaft(sample, flight))).toBe(true)
   expect(noLeap(goingUp, flight.height)).toBe(true)
+  expect(feetTouchStairs(goingUp, flight)).toBe(true)
   await page.screenshot({ path: 'artifacts/smoke/13-stairs-climb.png' })
   const upstairs = goingUp[goingUp.length - 1]
   if (!upstairs) {
@@ -200,6 +202,7 @@ test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays lo
   const goingDown = await track(page, 45_000)
   expect(goingDown.some((sample) => inShaft(sample, flight))).toBe(true)
   expect(noLeap(goingDown, flight.height)).toBe(true)
+  expect(feetTouchStairs(goingDown, flight)).toBe(true)
   const downstairs = goingDown[goingDown.length - 1]
   if (!downstairs) {
     throw new Error('the descent produced no samples')
@@ -254,7 +257,64 @@ test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays lo
   expect(home.feetY).toBeCloseTo(home.floorY, 0)
   expect(errors).toEqual([])
   await page.screenshot({ path: 'artifacts/smoke/15-stairs-retarget.png' })
+
+  const runner = await page.evaluate(() => {
+    const stage = (
+      window as unknown as {
+        __stage?: { readRunner: () => { colour: string; defaultColour: string } | null }
+      }
+    ).__stage
+    return stage?.readRunner() ?? null
+  })
+  expect(runner?.defaultColour).toBe('#8fa88a')
+  expect(runner?.colour).toBe('#8fa88a')
+  await page.evaluate(() => {
+    const stage = (window as unknown as { __stage?: { setRunnerColour: (colour: string) => void } }).__stage
+    stage?.setRunnerColour('#c45c78')
+  })
+  const recoloured = await page.evaluate(() => {
+    const stage = (
+      window as unknown as { __stage?: { readRunner: () => { colour: string } | null } }
+    ).__stage
+    return stage?.readRunner()?.colour ?? null
+  })
+  expect(recoloured).toBe('#c45c78')
 })
+
+function feetTouchStairs(samples: readonly DollSnapshot[], flight: StairShaft): boolean {
+  let saw = false
+  for (const sample of samples) {
+    if (!inShaft(sample, flight)) {
+      continue
+    }
+    saw = true
+    if (distanceToClimb(flight.climb, sample.feetX, sample.feetY) > 6) {
+      return false
+    }
+  }
+  return saw
+}
+
+function distanceToClimb(climb: readonly { x: number; y: number }[], x: number, y: number): number {
+  let best = Number.POSITIVE_INFINITY
+  for (let index = 1; index < climb.length; index += 1) {
+    const start = climb[index - 1]
+    const end = climb[index]
+    if (!start || !end) {
+      continue
+    }
+    const dx = end.x - start.x
+    const dy = end.y - start.y
+    const denom = dx * dx + dy * dy
+    let along = 0
+    if (denom > 0.0001) {
+      along = ((x - start.x) * dx + (y - start.y) * dy) / denom
+      along = Math.min(1, Math.max(0, along))
+    }
+    best = Math.min(best, Math.hypot(x - (start.x + dx * along), y - (start.y + dy * along)))
+  }
+  return best
+}
 
 function inShaft(sample: DollSnapshot, flight: StairShaft): boolean {
   const insideX = sample.feetX >= flight.x - 2 && sample.feetX <= flight.x + flight.width + 2
