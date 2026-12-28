@@ -10,7 +10,7 @@ export async function openHouseActions(page: Page): Promise<void> {
   await expect(toggle).toHaveAttribute('aria-expanded', 'true')
 }
 
-/** Open the radial menu, then tap Furniture, Grow my house, or Settings. */
+/** Open the radial menu, then tap Dress up, Furniture, Grow my house, or Settings. */
 export async function tapHouseAction(page: Page, name: string): Promise<void> {
   await openHouseActions(page)
   await page.getByRole('button', { name, exact: true }).tap()

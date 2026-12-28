@@ -185,6 +185,33 @@ describe('progress save', () => {
     expect(readSaveRecord(text.replace('"reading-nook"', '"reading-nook-missing"'), world)).toBeNull()
   })
 
+  it('upgrades an older colour save into the slotted look and keeps one store', () => {
+    const world = gameSaveWorld()
+    const current = toSaveRecord(snapshot({ looks: savedLook() }))
+    const older = {
+      ...current,
+      doll: {
+        ...current.doll,
+        looks: {
+          colours: {
+            skin: '#c68642',
+            body: '#f4efe6',
+            hair: '#a33b24',
+            dress: '#3d6f99',
+          },
+        },
+      },
+    }
+    const record = readSaveRecord(JSON.stringify(older), world)
+    expect(record).not.toBeNull()
+    expect(record?.doll.looks.colours.skin).toBe('#c68642')
+    expect(record?.doll.looks.pieces.dress).toBe('dress-straight')
+    expect(record?.doll.looks.dyes.hair).toEqual(['#a33b24'])
+    expect(record?.doll.looks.dyes.dress).toEqual(['#3d6f99', '#3d6f99'])
+    expect(record?.fame).toBe(15)
+    expect(record?.pieces.map((piece) => piece.type)).toEqual(['chair', 'lamp'])
+  })
+
   it('starts fresh when the record is damaged or storage will not give it back', () => {
     const world = gameSaveWorld()
     expect(readSaveRecord(null, world)).toBeNull()

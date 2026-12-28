@@ -26,7 +26,7 @@ const VIEWS = [
 describe('radial action menu', () => {
   it('keeps the plus and each action at least 64 CSS px', () => {
     expect(RADIAL_BUTTON_CSS_PX).toBeGreaterThanOrEqual(64)
-    expect(RADIAL_ACTION_COUNT).toBe(3)
+    expect(RADIAL_ACTION_COUNT).toBe(4)
   })
 
   it('puts the closed plus in the bottom-left, clear of fame and the lock', () => {
@@ -43,7 +43,7 @@ describe('radial action menu', () => {
     }
   })
 
-  it('fans three finger-sized actions that stay on screen and off the lock', () => {
+  it('fans four finger-sized actions that stay on screen and off the lock', () => {
     for (const view of VIEWS) {
       expect(radialMenuFits(view.width, view.height)).toBe(true)
       const fame = famePillRect(view.width, view.height)

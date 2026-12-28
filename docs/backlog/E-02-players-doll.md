@@ -187,7 +187,7 @@ Feature: DH-010 Design my doll
 
 A kid-scaled wardrobe: separate slots, a collection grid, dyes, a saved look, later real doll and clothing art, and a full-screen dress-up overlay. Room wall and background art is DH-042, not this feature.
 
-Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) was funded from banked runs and is complete (30 November 2026): 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) was approved and not funded. Value review result, decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT: not funded. The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. DH-038 is Ready. DH-039 stays Draft. DH-040 is Done after Andrew Rose's tablet playtest on 27 December 2026 (America/Vancouver). Tranche 2 stays unfunded. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver).
+Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) was funded from banked runs and is complete (30 November 2026): 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) was approved and not funded. Value review result, decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT: not funded. The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. DH-038 is Done after Andrew Rose's tablet playtest on 27 December 2026 (America/Vancouver). DH-039 stays Draft. DH-040 is Done after Andrew Rose's tablet playtest on 27 December 2026 (America/Vancouver). Tranche 2 stays unfunded. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver).
 
 ### DH-035 - Layered doll slots
 
@@ -408,11 +408,11 @@ Feature: DH-053 Collapsible radial action menu
 | **I want** | my outfit to be there when I come back |
 | **So that** | I do not have to make my doll again |
 
-**Parent:** F-02.04 · **Priority:** Should · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-028, DH-037, DH-053
+**Parent:** F-02.04 · **Priority:** Should · **State:** Done · **Estimate:** 3 · **Depends on:** DH-028, DH-037, DH-053
 
 **Funding:** Tranche 2 - approved, not funded. Value review result: not funded.
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Moved to Ready on 19 December 2026 (America/Vancouver). Estimate stays 3. Tranche 2, not funded. The child reopens the doll maker from a Dress up button in the DH-053 radial menu, at least 64 CSS px. This replaces the earlier left-side-menu wording. Depends on DH-053. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). DH-053 is Done.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Moved to Ready on 19 December 2026 (America/Vancouver). Estimate stays 3. Tranche 2, not funded. The child reopens the doll maker from a Dress up button in the DH-053 radial menu, at least 64 CSS px. This replaces the earlier left-side-menu wording. Depends on DH-053. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). DH-053 is Done. Moved to In Progress on 27 December 2026 (America/Vancouver). Andrew asked to build DH-038. Moved to Testing on 27 December 2026 (America/Vancouver) after CI passed on PR #70. Close-out 27 December 2026 (America/Vancouver): Done. Playtest result (pass): Passed, 5 minutes testing. Reported by Andrew Rose in Grok Bot chat, Dec 27, 2026, 7:39 PM PT. Playtest time: 5 minutes. Actual runs 1, rework 0, gap -2. Cursor cost: $18.54 list / $0.00 charged, excluding this close-out run (worker bc-17f8a471-9d04-5a95-a0f7-08dc1bedd64b 1788.26 cents + coordinator launch run #645 65.72 cents = 1853.98 cents). Cycle time ~2.1 hours, from first In Progress on 27 December 2026 about 5:36 PM PT to the pass report on 27 December 2026 7:39 PM PT. The frozen estimate stays 3. Unfunded. Outside the locked 96-run baseline.
 
 **Estimate reason:** Low ambiguity if it only extends DH-028, but the payload grows and an upgrade from the DH-010 colour save is needed, low feel, the record is unit-testable.
 

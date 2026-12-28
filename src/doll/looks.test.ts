@@ -6,8 +6,10 @@ import {
   chooseDye,
   choosePiece,
   chooseSkin,
+  choicesFromLook,
   lookFromChoices,
   parseLooks,
+  parseSavedLook,
   startingChoices,
 } from './looks'
 
@@ -152,5 +154,32 @@ describe('looks.json', () => {
     const catalog = parseLooks(looksJson)
     const choices = startingChoices(catalog, { ...dollJson.colours, hair: '#000000' })
     expect(choices.pieces.hair).toBe(catalog.slots.hair[0]?.id)
+  })
+
+  it('upgrades an older skin, hair and dress colour look into slots', () => {
+    const catalog = parseLooks(looksJson)
+    const upgraded = parseSavedLook(
+      { colours: { skin: '#c68642', body: dollJson.colours.body, hair: '#a33b24', dress: '#3d6f99' } },
+      catalog,
+      dollJson.colours.body,
+    )
+    expect(upgraded).not.toBeNull()
+    expect(upgraded?.colours.skin).toBe('#c68642')
+    expect(upgraded?.colours.hair).toBe('#a33b24')
+    expect(upgraded?.colours.dress).toBe('#3d6f99')
+    expect(upgraded?.pieces.hair).toBe('hair-bob')
+    expect(upgraded?.pieces.dress).toBe('dress-straight')
+    expect(upgraded?.dyes.hair).toEqual(['#a33b24'])
+    expect(upgraded?.dyes.dress).toEqual(['#3d6f99', '#3d6f99'])
+    expect(upgraded?.pieces.top).toBe('top-shirt')
+  })
+
+  it('rebuilds maker choices from the look she is wearing', () => {
+    const catalog = parseLooks(looksJson)
+    const start = startingChoices(catalog, dollJson.colours)
+    const dyed = chooseDye(choosePiece(start, 'hair', 'hair-bun', catalog), 'hair-bun', 'hair', '#3d6f99', catalog)
+    const look = lookFromChoices(dyed, catalog, dollJson.colours.body)
+    const again = lookFromChoices(choicesFromLook(look, catalog), catalog, dollJson.colours.body)
+    expect(again).toEqual(look)
   })
 })
