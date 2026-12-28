@@ -187,7 +187,7 @@ Feature: DH-010 Design my doll
 
 A kid-scaled wardrobe: separate slots, a collection grid, dyes, a saved look, later real doll and clothing art, and a full-screen dress-up overlay. Room wall and background art is DH-042, not this feature.
 
-Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) was funded from banked runs and is complete (30 November 2026): 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) was approved and not funded. Value review result, decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT: not funded. The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. DH-038 is Ready. DH-039 stays Draft. DH-040 is Testing after Andrew Rose reviewed and approved its generated art on 19 December 2026 (America/Vancouver). Tranche 2 stays unfunded. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver).
+Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) was funded from banked runs and is complete (30 November 2026): 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) was approved and not funded. Value review result, decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT: not funded. The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. DH-038 is Ready. DH-039 stays Draft. DH-040 is Done after Andrew Rose's tablet playtest on 27 December 2026 (America/Vancouver). Tranche 2 stays unfunded. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver).
 
 ### DH-035 - Layered doll slots
 
@@ -514,11 +514,11 @@ Feature: DH-039 Outfit tabs and randomize
 | **I want** | my doll and her clothes to look like real drawings |
 | **So that** | she looks like the character I imagined |
 
-**Parent:** F-02.04 · **Priority:** Could · **State:** Testing · **Estimate:** 5 · **Depends on:** DH-047, DH-035, DH-037
+**Parent:** F-02.04 · **Priority:** Could · **State:** Done · **Estimate:** 5 · **Depends on:** DH-047, DH-035, DH-037
 
 **Funding:** Tranche 2 - approved, not funded. Value review result: not funded.
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Andrew Rose reviewed and approved the generated 512 px/unit doll and wardrobe art on 19 December 2026 (America/Vancouver): 34 transparent PNGs (standing and sitting body, face, and 15 starter wardrobe pieces) on the shared `768 x 1024` canvas, and moved DH-040 to Ready. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). The Nov 30 proof-of-one-piece scope is replaced: `docs/04-art-standard.md` already holds the complete brief. This story is doll and clothing art only. Room backgrounds stay on DH-042. The full-screen dress-up overlay is DH-052. DH-038 is not a dependency, so this story does not wait on Save my look. DH-047 switches the world to 256 px per unit, so this story depends on DH-047.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Andrew Rose reviewed and approved the generated 512 px/unit doll and wardrobe art on 19 December 2026 (America/Vancouver): 34 transparent PNGs (standing and sitting body, face, and 15 starter wardrobe pieces) on the shared `768 x 1024` canvas, and moved DH-040 to Ready. Moved to In Progress on 19 December 2026 (America/Vancouver). Andrew asked to build DH-040 specifically, even though DH-042 and DH-038 are earlier in pull order. Moved to Testing on 19 December 2026 (America/Vancouver) after CI passed on PR #67. Close-out 27 December 2026 (America/Vancouver): Done. Playtest result (pass): "Test OK (passed)." Reported by Andrew Rose in Grok Bot chat, Dec 27, 2026 5:26 PM PT. Playtest time: 10 minutes. Actual runs 1, rework 0, gap -4. Cursor cost: $22.96 list / $0.00 charged, excluding this close-out run (worker bc-3c75013f-34c9-5666-9556-c80cf283db54 across 4 DH-040 runs run-661b29bb, run-8d71180f, run-c8170be9 and run-c3876859 = 2295.79385 cents; 0 coordinator launch/rework runs). Cycle time ~192.3 hours, from first In Progress on 19 December 2026 about 5:07 PM PT to the pass report on 27 December 2026 5:26 PM PT. The frozen estimate stays 5. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). The Nov 30 proof-of-one-piece scope is replaced: `docs/04-art-standard.md` already holds the complete brief. This story is doll and clothing art only. Room backgrounds stay on DH-042. The full-screen dress-up overlay is DH-052. DH-038 is not a dependency, so this story does not wait on Save my look. DH-047 switches the world to 256 px per unit, so this story depends on DH-047. The approved 512 px/unit illustrated PNG swap is DH-056.
 
 **Estimate reason:** Medium ambiguity on standing and sitting alignment, many layers (15 starter pieces plus body and face, standing and sitting), a new 512 PPU illustrated pipeline, feel-heavy for dyes, flipping and sitting, file presence and fallback are checkable while look-clean needs the Android tablet.
 
@@ -635,6 +635,45 @@ Feature: DH-052 Full-screen paper-doll dress-up overlay
 
   Scenario: Checks stay green
     Given the dress-up overlay is in the build
+    When I run npm test and npm run smoke
+    Then both commands pass
+```
+
+---
+
+### DH-056 - Swap in approved 512 px/unit illustrated doll and starter wardrobe art
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | my doll and her starter clothes to use the approved illustrated drawings |
+| **So that** | she looks like the doll we already chose |
+
+**Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-040
+
+Requested by Andrew Rose after the DH-040 playtest on 27 December 2026 (America/Vancouver). State stays Draft. Unestimated and unfunded. Outside the locked 96-run baseline. Not started. Do not mark Ready until the approved PNGs are handed into the repo.
+
+**Estimate reason:** Unestimated. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone.
+
+**Note:** Replace the simple outlined placeholder doll and wardrobe shapes shipped in DH-040 (PR 67) with the 34 approved 512 px/unit illustrated PNGs (standing and sitting: body, face, 3 hair, 3 top, 3 dress, 3 shoes, 3 accessory) approved by Andrew Rose on Dec 19, 2026. Verify layer alignment, skin-tone/dye tinting with shading preserved, and sitting pose across chair, bed, and sofa. The 34 approved PNGs are already generated and saved on Andrew's assistant computer (/workspace/doll-art-512/public/assets/doll/) and will be handed off into the repo when DH-056 is prepped to Ready. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+
+#### Open questions
+
+- [ ] Have the 34 approved PNGs been handed into the repo? Default if unanswered: stay Draft until those files are in the repo.
+
+```gherkin
+Feature: DH-056 Swap in approved 512 px/unit illustrated doll and starter wardrobe art
+
+  Scenario: Approved illustrated doll and starter wardrobe
+    Given DH-040 has shipped the placeholder doll and wardrobe shapes
+    And the 34 approved 512 px/unit PNGs are in public/assets/doll/
+    When I look at my doll standing, and sitting on a chair, a bed and a sofa
+    Then I see the approved illustrated body, face, 3 hair, 3 top, 3 dress, 3 shoes and 3 accessory pieces
+    And standing and sitting layers stay aligned
+    And a skin-tone swatch and a dye tint the art while shading still reads
+
+  Scenario: Checks stay green
+    Given the approved illustrated doll and wardrobe are in the build
     When I run npm test and npm run smoke
     Then both commands pass
 ```
