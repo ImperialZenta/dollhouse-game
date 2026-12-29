@@ -187,7 +187,7 @@ Feature: DH-010 Design my doll
 
 A kid-scaled wardrobe: separate slots, a collection grid, dyes, a saved look, later real doll and clothing art, and a full-screen dress-up overlay. Room wall and background art is DH-042, not this feature.
 
-Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) was funded from banked runs and is complete (30 November 2026): 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) was approved and not funded. Value review result, decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT: not funded. The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. DH-038 is Done after Andrew Rose's tablet playtest on 27 December 2026 (America/Vancouver). DH-039 stays Draft. DH-040 is Done after Andrew Rose's tablet playtest on 27 December 2026 (America/Vancouver). Tranche 2 stays unfunded. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver).
+Approved in two tranches. Reported by Andrew Rose in Grok Bot chat, Nov 29, 2026, 10:09 PM PT. Tranche 1 (DH-035, DH-036, DH-037) was funded from banked runs and is complete (30 November 2026): 4 runs used, 9 returned. Tranche 2 (DH-038, DH-039, DH-040) was approved and not funded. Value review result, decided by Andrew Rose in Grok Bot chat, Nov 30, 2026, 7:05 PM PT: not funded. The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. DH-038 is Done after Andrew Rose's tablet playtest on 27 December 2026 (America/Vancouver). DH-039 moved to Ready on 28 December 2026 (America/Vancouver), estimate 3 frozen at Ready. DH-040 is Done after Andrew Rose's tablet playtest on 27 December 2026 (America/Vancouver). Tranche 2 stays unfunded. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). DH-052 moved to Ready on 28 December 2026 (America/Vancouver), estimate 5 frozen at Ready, Depends on DH-040, DH-038 and DH-056. DH-057 doll hair motion is a later unfunded Draft.
 
 ### DH-035 - Layered doll slots
 
@@ -465,28 +465,34 @@ Feature: DH-038 Save my look
 | **I want** | a few saved outfits and a surprise button |
 | **So that** | I can switch looks quickly and try a new mix |
 
-**Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-052
+**Parent:** F-02.04 · **Priority:** Could · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-052
 
 **Funding:** Tranche 2 - approved, not funded. Value review result: not funded.
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. Estimate stays 3. Depends on DH-052, so the tabs are built once inside the full-screen overlay. Three outfit tabs, and Randomize changes every slot. Tranche 2, not funded. Randomize is not a must-have. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver).
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Moved to Ready on 28 December 2026 (America/Vancouver). Estimate 3 frozen at Ready. Depends on DH-052, so the tabs are built once inside the full-screen overlay. Three outfit tabs labelled 1, 2 and 3. Randomize changes clothes and dyes on the open tab only, and leaves skin. Tranche 2, not funded. Unfunded. Outside the locked 96-run baseline. Andrew accepted the tab, Randomize, save and label decisions on 28 December 2026, 10:35 PM PT (America/Vancouver). Randomize stays in this story. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). DH-052 is not Done on main, so this story is not pulled until DH-052 is Done. Testing is not Done.
 
-**Estimate reason:** Low ambiguity now that there are three tabs and Randomize changes every slot, new overlay controls plus a save field, medium feel, hard to check automatically.
+**Estimate reason:** Low ambiguity now that there are three tabs labelled 1, 2 and 3, and Randomize changes clothes and dyes on the open tab only, new overlay controls plus a save field, medium feel, hard to check automatically.
 
-**Note:** Kid-scaled: three outfit tabs, tiles at least 64 CSS px, one Randomize button. The tabs and Randomize live inside the DH-052 full-screen overlay. Randomize picks from the starter pieces and dyes, not a hidden catalogue, and changes every slot.
+**Note:** Kid-scaled: three outfit tabs labelled 1, 2 and 3, tiles at least 64 CSS px, one Randomize button. The tabs and Randomize live inside the DH-052 full-screen overlay. All three tabs start as the current look. Each tab stores the full look, including skin. Done wears the selected tab, and that tab is saved. Randomize picks from the starter pieces and dyes, not a hidden catalogue, changes clothes and dyes on the open tab only, and leaves skin. An older one-look save copies that look into all three tabs in the same record. Do not add a second store.
 
 #### Open questions
 
 Resolved:
 
-- [x] How many outfit tabs in the first pass, and does Randomize change every slot or only the open slot? Resolved 19 December 2026 (America/Vancouver): three outfit tabs, and Randomize changes every slot. Folded into the acceptance criteria.
+- [x] How many outfit tabs in the first pass, and does Randomize change every slot or only the open slot? Resolved 19 December 2026 (America/Vancouver): three outfit tabs. The 28 December 2026 decision below replaces the earlier Randomize scope: Randomize changes clothes and dyes on the open tab only, and leaves skin. Folded into the acceptance criteria.
+- [x] What do unused tabs hold, and which look does the house wear? Resolved 28 December 2026 (America/Vancouver): all three tabs start as the current look. Done wears the selected tab, and that tab is saved. Folded into the acceptance criteria.
+- [x] Does each outfit tab store skin? Resolved 28 December 2026 (America/Vancouver): each tab stores the full look, including skin. Folded into the acceptance criteria.
+- [x] Does Randomize change only the open tab, and does it change skin? Resolved 28 December 2026 (America/Vancouver): Randomize changes clothes and dyes on the open tab only, and leaves skin. Folded into the acceptance criteria.
+- [x] How do old one-look saves upgrade? Resolved 28 December 2026 (America/Vancouver): copy that look into all three tabs in the same record. Folded into the acceptance criteria.
+- [x] What labels do the three tabs use? Resolved 28 December 2026 (America/Vancouver): labels 1, 2 and 3. Folded into the acceptance criteria.
 
 ```gherkin
 Feature: DH-039 Outfit tabs and randomize
 
   Scenario: Switch outfit tabs
     Given DH-052 has opened the full-screen dress-up overlay
-    And I am in that overlay with three outfit tabs
+    And I am in that overlay with three outfit tabs labelled 1, 2 and 3
+    And all three tabs start as the current look
     And I have dressed tab 1
     When I tap tab 2, change a piece, then tap tab 1 again
     Then tab 1 still has the first outfit
@@ -494,14 +500,32 @@ Feature: DH-039 Outfit tabs and randomize
 
   Scenario: Randomize
     Given the full-screen dress-up overlay is showing
-    When I tap Randomize
-    Then each slot receives a starter piece and dye at random
-    And I can go back to a tab I already liked, or pick pieces again
+    And tab 1 already has an outfit I liked
+    When I open tab 2 and tap Randomize
+    Then each clothing slot on tab 2 receives a starter piece and dye at random
+    And skin on tab 2 stays as it was
+    And tab 1 still has the outfit I liked
+    And I can go back to tab 1, or pick pieces again
+
+  Scenario: Done wears the selected tab
+    Given I have dressed tab 2
+    And tab 2 is selected
+    When I tap Done
+    Then my doll in the house wears the tab 2 look
+    And that selected tab is saved
 
   Scenario: Tabs survive a reload
     Given I have filled two tabs and tapped Done
     When I reload and reopen the overlay from Dress up
     Then both tabs still have the outfits I saved
+    And each saved tab still has its skin, pieces and dyes
+
+  Scenario: An older one-look save fills all three tabs
+    Given the save holds one doll look and no outfit tabs
+    When I open the game and reopen the overlay from Dress up
+    Then all three tabs hold that saved look
+    And the house still loads without crashing
+    And no second store is created
 ```
 
 ---
@@ -589,34 +613,43 @@ Feature: DH-040 Real doll and clothing art (512 px/unit)
 | **I want** | a big dress-up screen for my doll |
 | **So that** | I can see her outfit clearly while I change it |
 
-**Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** 3 · **Depends on:** DH-040, DH-038
+**Parent:** F-02.04 · **Priority:** Could · **State:** Ready · **Estimate:** 5 · **Depends on:** DH-040, DH-038, DH-056
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. State stays Draft. It waits for DH-040 art. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). This overlay uses the 512 px/unit paper-doll masters from DH-040. It opens from the Dress up button in the DH-053 radial menu. A Done button of at least 64 CSS px returns to the house.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Moved to Ready on 28 December 2026 (America/Vancouver). Estimate 5 frozen at Ready. Depends on DH-040, DH-038 and DH-056. Unfunded. Outside the locked 96-run baseline and the 50-run Gray box prototype done milestone. Andrew accepted the overlay layout decisions on 28 December 2026, 10:35 PM PT (America/Vancouver). This overlay uses the DH-056 illustrated 512 px/unit paper-doll masters. It opens from first start, from Dress up in the DH-053 radial menu, and from Start a new house. A Done button of at least 64 CSS px returns to the house. DH-040, DH-038 and DH-056 are Done on main. Testing is not Done.
 
-**Estimate reason:** Medium ambiguity on overlay layout, one new full-screen landscape UI on top of the existing maker, familiar wardrobe slots and dyes, feel-heavy on a tablet, touch size and close-back state are checkable while look-clean needs the Android tablet.
+**Estimate reason:** Layout ambiguity is now decided, one full-screen landscape overlay that replaces the maker, familiar wardrobe slots and dyes, feel-heavy on a tablet because the 768 x 1024 drawing must fit leftover landscape height, touch size and close-back state are checkable while look-clean needs the Android tablet.
 
-**Note:** Full-screen landscape dress-up overlay, inspired by Guild Wars 2 and Final Fantasy XIV Hero and Glamour panels. The layered doll renders at native 512 px/unit (`768 x 1024`) on one side. Large slot tabs, collection tiles, the skin row and dye swatches sit on the other side, each at least 64 CSS px, so kids can see fine outfit detail clearly on a tablet. Opens from the Dress up button in the radial menu (DH-038, DH-053) or from initial doll creation, applies changes live, and a Done button of at least 64 CSS px closes back to the dollhouse with the house camera and placed furniture untouched. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone. Stays Draft until DH-040 art is in.
+**Note:** Full-screen landscape dress-up overlay, inspired by Guild Wars 2 and Final Fantasy XIV Hero and Glamour panels. The layered doll is drawn from the 768 x 1024 masters at 512 px/unit, fitted to leftover landscape height, leaving room for 64 CSS px controls. The doll sits on the left. Slot tabs, collection tiles, the skin row and dye swatches sit on the right, each at least 64 CSS px, so kids can see fine outfit detail clearly on a tablet. One overlay covers first start, Dress up, and Start a new house. The build PR updates old Make your doll heading checks. The overlay shows the standing pose only. Changes update the overlay doll at once. The house doll updates on Done. After Done she keeps her house pose. A Done button of at least 64 CSS px closes back to the dollhouse with the house camera and placed furniture untouched. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
 
 #### Open questions
 
 Resolved:
 
 - [x] What control closes the overlay? Resolved 19 December 2026 (America/Vancouver): a Done button, at least 64 CSS px, returns to the house. Folded into the acceptance criteria.
+- [x] What does native 512 px/unit on a 768 x 1024 canvas mean on a landscape tablet? Resolved 28 December 2026 (America/Vancouver): fit the 768 x 1024 drawing to leftover landscape height, leaving room for 64 CSS px controls. Folded into the acceptance criteria.
+- [x] Does this overlay replace Make your doll, including first start? Resolved 28 December 2026 (America/Vancouver): one overlay for first start, Dress up, and Start a new house, and update old heading checks in the build PR. Folded into the acceptance criteria.
+- [x] Standing pose only in the overlay? Resolved 28 December 2026 (America/Vancouver): standing pose only, and after Done she keeps her house pose. Folded into the acceptance criteria.
+- [x] Do live changes update the house doll before Done? Resolved 28 December 2026 (America/Vancouver): live on the overlay doll only, house doll updates on Done. Folded into the acceptance criteria.
+- [x] Which side holds the doll? Resolved 28 December 2026 (America/Vancouver): doll left, controls right. Folded into the acceptance criteria.
 
 ```gherkin
 Feature: DH-052 Full-screen paper-doll dress-up overlay
 
   Scenario: Opens at native 512 px/unit
-    Given DH-040 illustrated doll art is in the build
+    Given DH-056 illustrated doll art is in the build
     And DH-038 has added the Dress up button in the radial menu
-    When I open the radial menu and tap Dress up, or I start initial doll creation
+    When I open the radial menu and tap Dress up, or I start initial doll creation, or I start a new house
     Then a full-screen landscape dress-up overlay opens
-    And the layered doll is drawn at native 512 px/unit on a 768 x 1024 canvas
+    And the layered doll is drawn from the 768 x 1024 canvas at 512 px/unit
+    And that drawing is fitted to leftover landscape height, leaving room for 64 CSS px controls
+    And the doll sits on the left and the controls sit on the right
+    And the overlay shows the standing pose
 
   Scenario: Live slot and dye preview
     Given the dress-up overlay is open
     When I tap a slot tab, a collection tile, a skin swatch or a dye swatch
-    Then the large doll updates at once
+    Then the large overlay doll updates at once
+    And the doll in the house does not change yet
     And I can see the outfit detail clearly
 
   Scenario: Touch targets are large enough
@@ -630,6 +663,7 @@ Feature: DH-052 Full-screen paper-doll dress-up overlay
     When I tap Done (at least 64 CSS px)
     Then I am back in the dollhouse
     And my doll wears the new look
+    And she keeps the house pose she had before Dress up
     And the house camera is where I left it
     And placed furniture is still in the same places
 
@@ -684,6 +718,53 @@ Feature: DH-056 Swap in approved 512 px/unit illustrated doll and starter wardro
     When I run npm test and npm run smoke
     Then both commands pass
     And an automated test checks that visiting dolls render clothing and shoes in front of the body layer
+```
+
+---
+
+### DH-057 - Doll hair motion
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | my doll's hair to swing when she walks and rest when she stands |
+| **So that** | she looks like she is really moving |
+
+**Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** 5 · **Depends on:** DH-056
+
+Reported by Andrew Rose in Grok Bot chat, Dec 28, 2026, 10:33 PM PT. The hair currently floats up and down on its own, which looks wrong. Proposed estimate 5, not frozen, because TRACKING rows are added only when a story moves to Ready. Unfunded. Outside the locked 96-run baseline. Stays Draft until every hairstyle is re-cut into two layers.
+
+**Estimate reason:** Medium ambiguity on spring feel, every hairstyle re-cut into two 512 px/unit layers plus sitting art, new walk and stop motion on the layered doll, feel-heavy, look-natural needs the Android tablet.
+
+**Note:** Remove the idle hair float. Replace it with a spring sway: split each hairstyle into a fixed top piece that stays locked to the head and a loose back piece (ends or ponytail) that pivots from the head on a soft damped spring, so it lags slightly when the doll starts walking, swings a little in rhythm with her steps, and settles when she stops. Must look natural for kids 5 to 10, with no constant motion while standing. Every hairstyle's art needs re-cutting into two layers at the 512 px/unit paper-doll standard, plus code. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+
+#### Open questions
+
+- [ ] Have every hairstyle's standing and sitting drawings been re-cut into a fixed top piece and a loose back piece at the 512 px/unit paper-doll standard? Default if unanswered: stay Draft until those layers are in the repo. This art work is an open item.
+
+```gherkin
+Feature: DH-057 Doll hair motion
+
+  Scenario: Standing hair stays still
+    Given DH-056 illustrated doll art is in the build
+    And my doll is standing still in a room
+    When I watch her hair
+    Then the hair does not float up and down on its own
+    And the hair stays still while she stands
+
+  Scenario: Hair lags, swings and settles
+    Given my doll is wearing a hairstyle with a fixed top piece and a loose back piece
+    When I tap a floor spot and she starts walking
+    Then the loose back piece lags slightly behind her head
+    And it swings a little in rhythm with her steps
+    When she stops
+    Then the loose back piece settles
+    And the fixed top piece stays locked to her head
+
+  Scenario: Checks stay green
+    Given the two-layer hair motion is in the build
+    When I run npm test and npm run smoke
+    Then both commands pass
 ```
 
 ---
