@@ -649,17 +649,17 @@ Feature: DH-052 Full-screen paper-doll dress-up overlay
 | **I want** | my doll and her starter clothes to use the approved illustrated drawings |
 | **So that** | she looks like the doll we already chose |
 
-**Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** TBD · **Depends on:** DH-040
+**Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** 5 · **Depends on:** DH-040
 
-Requested by Andrew Rose after the DH-040 playtest on 27 December 2026 (America/Vancouver). State stays Draft until the 34 approved 512 px/unit PNGs are pushed into the repo. Unestimated and unfunded. Outside the locked 96-run baseline. Not started. Do not mark Ready until those files are in the repo.
+Requested by Andrew Rose after the DH-040 playtest on 27 December 2026 (America/Vancouver). Andrew approved art prep on 28 December 2026, 8:41 PM PT (America/Vancouver). State stays Draft. It moves to Ready once the 34 approved 512 px/unit PNGs land in `public/assets/doll/` on branch `cursor/dh-056-art-prep`. Unfunded. Outside the locked 96-run baseline. Not started. Do not mark Ready until those files are on this branch.
 
-**Estimate reason:** Unestimated. Not counted in the locked 96-run baseline or in the 50-run Gray box prototype done milestone.
+**Estimate reason:** Medium ambiguity on standing and sitting alignment of the 34 approved layers, player doll plus visiting dolls plus tint and sitting, a familiar DH-040 pipeline but the first illustrated swap, feel-heavy for dyes and visitor layer order, file presence and visitor layer order are checkable while look-clean needs the Android tablet.
 
-**Note:** Replace the simple outlined placeholder doll and wardrobe shapes shipped in DH-040 (PR 67) with the 34 approved 512 px/unit illustrated PNGs (standing and sitting: body, face, 3 hair, 3 top, 3 dress, 3 shoes, 3 accessory) approved by Andrew Rose on Dec 19, 2026. Verify layer alignment, skin-tone/dye tinting with shading preserved, and sitting pose across chair, bed, and sofa. Visiting dolls must render clothing and shoes in front of the body layer. On 27 December 2026 (America/Vancouver) Andrew reported that visiting doll Lila's dress and shoes rendered behind her body. The 34 approved PNGs are already generated and saved on Andrew's assistant computer (/workspace/doll-art-512/public/assets/doll/) and will be handed off into the repo when DH-056 is prepped to Ready. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+**Note:** Replace the simple outlined placeholder doll and wardrobe shapes shipped in DH-040 (PR 67) with the 34 approved 512 px/unit illustrated PNGs (standing and sitting: body, face, 3 hair, 3 top, 3 dress, 3 shoes, 3 accessory) approved by Andrew Rose on Dec 19, 2026. Verify layer alignment, skin-tone/dye tinting with shading preserved, and sitting pose across chair, bed, and sofa. Visiting dolls must render clothing and shoes in front of the body layer. On 27 December 2026 (America/Vancouver) Andrew reported that visiting doll Lila's dress and shoes rendered behind her body. The 34 approved PNGs are already generated and saved on Andrew's assistant computer (/workspace/doll-art-512/public/assets/doll/). Andrew will copy them into `public/assets/doll/` on `cursor/dh-056-art-prep`. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
 
 #### Open questions
 
-- [ ] Have the 34 approved PNGs been handed into the repo? Default if unanswered: stay Draft until those files are in the repo.
+- [ ] Have the 34 approved PNGs landed in `public/assets/doll/` on `cursor/dh-056-art-prep`? Default if unanswered: stay Draft until those files are on this branch.
 
 ```gherkin
 Feature: DH-056 Swap in approved 512 px/unit illustrated doll and starter wardrobe art
