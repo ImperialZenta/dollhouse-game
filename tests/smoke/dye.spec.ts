@@ -47,7 +47,7 @@ async function expectMainSize(buttons: Locator): Promise<void> {
 test('dye one area of a dress, keep it on that piece, and wear it in the house', async ({ page }) => {
   await mkdir('artifacts/smoke', { recursive: true })
   await page.goto('/?stageHook=1')
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dress up' })).toBeVisible()
 
   const bodice = page.getByRole('group', { name: 'Bodice', exact: true })
   const hem = page.getByRole('group', { name: 'Hem', exact: true })
@@ -152,7 +152,7 @@ test('dye one area of a dress, keep it on that piece, and wear it in the house',
   expect(stored.session).toBe(0)
   expect(stored.keys).toEqual([SAVE_STORAGE_KEY])
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Dress up' })).toBeHidden()
   await expect.poll(async () => {
     return page.evaluate(() => {
       const stage = (

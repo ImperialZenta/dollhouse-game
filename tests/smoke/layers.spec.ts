@@ -134,7 +134,7 @@ test('the maker and the house doll share locked clothing layers', async ({ page 
   await mkdir('artifacts/smoke', { recursive: true })
   await page.goto('/?stageHook=1')
 
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dress up' })).toBeVisible()
   for (const part of CLOTHING) {
     const colour = await sample(page, part)
     expect(colour).not.toBe('#000000')

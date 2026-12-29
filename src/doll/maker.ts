@@ -15,7 +15,8 @@ import {
   type LookCatalog,
   type WardrobePiece,
 } from './looks'
-import { loadDollImages } from './art'
+import { DOLL_ART_HEIGHT, DOLL_ART_WIDTH, loadDollImages } from './art'
+import { overlayDollCssSize } from './overlay'
 import { paintDollPreview, paintPieceIcon } from './preview'
 
 const SLOT_LABEL: Record<ClothingSlot, string> = {
@@ -29,7 +30,9 @@ const SLOT_LABEL: Record<ClothingSlot, string> = {
 const TILE_CSS_PX = 96
 
 /**
- * The doll maker covers the house until the child taps Done.
+ * The dress-up overlay covers the house until the child taps Done.
+ * One overlay serves first start, Dress up, and Start a new house.
+ * The overlay doll is the standing 768 x 1024 drawing. The house doll updates on Done.
  * Skin stays a colour row. Each clothing slot shows one grid of pieces.
  * The open piece shows one dye row per named area. Dye choices stay on that piece.
  * Done writes the choice into the tablet save (DH-028).
@@ -38,7 +41,7 @@ const TILE_CSS_PX = 96
  */
 let reopenDollMaker: ((look?: DollLook) => void) | null = null
 
-/** Hide Make your doll. DH-029 calls this when a save is opened. */
+/** Hide the dress-up overlay. DH-029 calls this when a save is opened. */
 export function closeDollMaker(): void {
   const root = document.querySelector<HTMLElement>('#doll-maker')
   if (root) {
@@ -48,7 +51,7 @@ export function closeDollMaker(): void {
 }
 
 /**
- * Show Make your doll. DH-030 calls this with no look after the house is wiped.
+ * Show the dress-up overlay. DH-030 calls this with no look after the house is wiped.
  * DH-038 passes the current look so Dress up opens on what she is wearing.
  */
 export function openDollMaker(look?: DollLook): void {
@@ -133,7 +136,17 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
     show()
   })
 
+  const fitPreview = (): void => {
+    canvas.width = DOLL_ART_WIDTH
+    canvas.height = DOLL_ART_HEIGHT
+    const size = overlayDollCssSize(window.innerWidth, window.innerHeight)
+    canvas.style.width = `${size.width}px`
+    canvas.style.height = `${size.height}px`
+    canvas.dataset.pose = 'stand'
+  }
+
   const show = (): void => {
+    fitPreview()
     for (const button of skinButtons) {
       const colour = button.dataset.colour
       button.setAttribute('aria-pressed', colour === choices.skin ? 'true' : 'false')
@@ -213,6 +226,11 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
 
   renderGrid(openSlot)
   show()
+  window.addEventListener('resize', () => {
+    if (!root.hidden) {
+      show()
+    }
+  })
 
   done.addEventListener('click', () => {
     if (finished) {

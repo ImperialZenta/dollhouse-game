@@ -14,7 +14,7 @@ This repository is the grey-box alpha: coloured rectangles and simple shapes, pl
 
 ## What's in the build today
 
-Play starts on a **Make your doll** screen. Choose a skin colour, then pick pieces for hair, top, dress, shoes, and an accessory from a grid, and dye named areas on the open piece. Tap **Done** to enter the house. That choice is saved on this tablet. A reload opens the saved house and skips Make your doll. Dress up in the plus menu opens the maker on the look she is wearing. A damaged save starts fresh. An older save that only stored skin, hair and dress colours still opens, with default pieces tinted from those colours.
+Play starts on a full-screen **Dress up** overlay. The standing doll is on the left. Choose a skin colour, then pick pieces for hair, top, dress, shoes, and an accessory from a grid, and dye named areas on the open piece. The overlay doll updates at once. Tap **Done** to enter the house. That choice is saved on this tablet. A reload opens the saved house and skips Dress up. Dress up in the plus menu opens the overlay on the look she is wearing. A damaged save starts fresh. An older save that only stored skin, hair and dress colours still opens, with default pieces tinted from those colours.
 
 The house is a two-level cutaway: Living room, Foyer and Kitchen downstairs, Bedroom, Upper Hall and a dimmed, locked Reading Nook upstairs. Room names, colours, sizes, the locked slot, and the stairway come from `src/data/rooms.json`. The house is wider than the screen.
 
@@ -124,7 +124,7 @@ The browser path above still works. Use it when you want a quick refresh from th
 
 ### Start fresh
 
-The house is saved in the browser on that tablet. To start fresh, tap the plus button, then Settings, then press and hold **Start a new house** for three seconds. Make your doll appears, the house is empty, and fame is 0. Lift your finger before three seconds and the saved house stays.
+The house is saved in the browser on that tablet. To start fresh, tap the plus button, then Settings, then press and hold **Start a new house** for three seconds. Dress up appears, the house is empty, and fame is 0. Lift your finger before three seconds and the saved house stays.
 
 ### Tests
 

@@ -70,7 +70,7 @@ test('pick a piece from each slot, then see her in the living room', async ({ pa
 
   const maker = page.locator('#doll-maker')
   await expect(maker).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dress up' })).toBeVisible()
   await expect(page.getByLabel('Your doll')).toBeVisible()
 
   const skin = page.getByRole('group', { name: 'Skin' }).getByRole('button')
@@ -178,7 +178,7 @@ test('pick a piece from each slot, then see her in the living room', async ({ pa
   expect(stored.session).toBe(0)
   expect(stored.keys).toEqual([SAVE_STORAGE_KEY])
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Dress up' })).toBeHidden()
   await expect.poll(async () => readWorn(page)).toMatchObject({
     roomId: 'living-room',
     colours: { skin: skinColour, dress: dressColour, shoes: shoesColour },

@@ -106,6 +106,9 @@ function artPreviewSamples(width: number, height: number): Record<DollLayerId, S
 }
 
 function artPoint(width: number, height: number, point: SamplePoint): SamplePoint {
+  if (width === DOLL_ART_WIDTH && height === DOLL_ART_HEIGHT) {
+    return { x: point.x, y: point.y }
+  }
   const dollHeight = height * 0.86
   const scale = dollHeight / DOLL_ART_STANDING_HEIGHT
   const feetY = height * 0.94
@@ -121,12 +124,13 @@ function paintIllustratedPreview(
   height: number,
   look: DollLook,
 ): void {
+  const native = width === DOLL_ART_WIDTH && height === DOLL_ART_HEIGHT
   const dollHeight = height * 0.86
-  const scale = dollHeight / DOLL_ART_STANDING_HEIGHT
+  const scale = native ? 1 : dollHeight / DOLL_ART_STANDING_HEIGHT
   const drawW = DOLL_ART_WIDTH * scale
   const drawH = DOLL_ART_HEIGHT * scale
-  const left = width / 2 - drawW / 2
-  const top = height * 0.94 - drawH
+  const left = native ? 0 : width / 2 - drawW / 2
+  const top = native ? 0 : height * 0.94 - drawH
   for (const id of DOLL_LAYERS) {
     const image = dollImage(dollArtUrl(id, dollLayerPiece(look, id), 'stand'))
     if (!image) {
