@@ -649,9 +649,9 @@ Feature: DH-052 Full-screen paper-doll dress-up overlay
 | **I want** | my doll and her starter clothes to use the approved illustrated drawings |
 | **So that** | she looks like the doll we already chose |
 
-**Parent:** F-02.04 · **Priority:** Could · **State:** Draft · **Estimate:** 5 · **Depends on:** DH-040
+**Parent:** F-02.04 · **Priority:** Could · **State:** In Progress · **Estimate:** 5 · **Depends on:** DH-040
 
-Requested by Andrew Rose after the DH-040 playtest on 27 December 2026 (America/Vancouver). Andrew approved art prep on 28 December 2026, 8:41 PM PT (America/Vancouver). State stays Draft. It moves to Ready once the 34 approved 512 px/unit PNGs land in `public/assets/doll/` on branch `cursor/dh-056-art-prep`. Unfunded. Outside the locked 96-run baseline. Not started. Do not mark Ready until those files are on this branch.
+Requested by Andrew Rose after the DH-040 playtest on 27 December 2026 (America/Vancouver). Andrew approved art prep on 28 December 2026, 8:41 PM PT (America/Vancouver). The 34 approved 512 px/unit PNGs landed in `public/assets/doll/` on branch `cursor/dh-056-art-prep` at commit `9e050dd`. Moved to Ready on 28 December 2026 (America/Vancouver). Estimate 5 frozen at Ready. Andrew approved the build at 8:57 PM PT (America/Vancouver). Moved to In Progress on 28 December 2026 (America/Vancouver). Unfunded. Outside the locked 96-run baseline.
 
 **Estimate reason:** Medium ambiguity on standing and sitting alignment of the 34 approved layers, player doll plus visiting dolls plus tint and sitting, a familiar DH-040 pipeline but the first illustrated swap, feel-heavy for dyes and visitor layer order, file presence and visitor layer order are checkable while look-clean needs the Android tablet.
 
@@ -659,7 +659,7 @@ Requested by Andrew Rose after the DH-040 playtest on 27 December 2026 (America/
 
 #### Open questions
 
-- [ ] Have the 34 approved PNGs landed in `public/assets/doll/` on `cursor/dh-056-art-prep`? Default if unanswered: stay Draft until those files are on this branch.
+- [x] Have the 34 approved PNGs landed in `public/assets/doll/` on `cursor/dh-056-art-prep`? Resolved 28 December 2026 (America/Vancouver): yes, commit `9e050dd`.
 
 ```gherkin
 Feature: DH-056 Swap in approved 512 px/unit illustrated doll and starter wardrobe art

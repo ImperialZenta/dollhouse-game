@@ -87,11 +87,11 @@ export function visitorLook(visitor: VisitorType, player: DollColours): DollLook
     },
     shapes: { ...visitor.shapes },
     pieces: {
-      hair: `${visitor.id}-hair`,
-      top: `${visitor.id}-top`,
-      dress: `${visitor.id}-dress`,
-      shoes: `${visitor.id}-shoes`,
-      accessory: `${visitor.id}-accessory`,
+      hair: `hair-${visitor.shapes.hair}`,
+      top: `top-${visitor.shapes.top}`,
+      dress: `dress-${visitor.shapes.dress}`,
+      shoes: `shoes-${visitor.shapes.shoes}`,
+      accessory: `accessory-${visitor.shapes.accessory}`,
     },
   }
 }

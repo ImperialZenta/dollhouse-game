@@ -1908,6 +1908,11 @@ export class StageScene extends Phaser.Scene {
     return this.playerDoll?.readLayers() ?? []
   }
 
+  /** Illustrated visitor layers, back to front. The dev stage hook uses this. Gameplay does not call this. */
+  readVisitorArtOrder(): string[] {
+    return this.visitorDoll?.readArtOrder() ?? []
+  }
+
   /** Room labels currently drawn. The dev stage hook uses this to confirm no meters. */
   readLabels(): string[] {
     const labels: string[] = []

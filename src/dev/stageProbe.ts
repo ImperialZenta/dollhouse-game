@@ -92,6 +92,7 @@ interface VisitorReadout {
 
 interface VisitorReader {
   readVisitor: () => VisitorReadout | null
+  readVisitorArtOrder: () => string[]
   setVisitElapsed: (ms: number) => void
   presentVisitor: (id: string) => void
 }
@@ -123,6 +124,7 @@ declare global {
       readCarry: () => CarryReadout | null
       project: (worldX: number, worldY: number) => { x: number; y: number } | null
       readVisitor: () => VisitorReadout | null
+      readVisitorArtOrder: () => string[]
       setVisitElapsed: (ms: number) => void
       presentVisitor: (id: string) => void
       readVisitClock: () => {
@@ -275,6 +277,13 @@ export function installStageProbe(game: Phaser.Game): void {
       }
       return scene.readVisitor()
     },
+    readVisitorArtOrder: () => {
+      const scene = game.scene.getScene('stage')
+      if (!scene || !isVisitorReader(scene)) {
+        return []
+      }
+      return scene.readVisitorArtOrder()
+    },
     setVisitElapsed: (ms: number) => {
       const scene = game.scene.getScene('stage')
       if (!scene || !isVisitorReader(scene)) {
@@ -317,6 +326,7 @@ function isVisitorReader(scene: Phaser.Scene): scene is Phaser.Scene & VisitorRe
   const reader = scene as Partial<VisitorReader>
   return (
     typeof reader.readVisitor === 'function' &&
+    typeof reader.readVisitorArtOrder === 'function' &&
     typeof reader.setVisitElapsed === 'function' &&
     typeof reader.presentVisitor === 'function'
   )
