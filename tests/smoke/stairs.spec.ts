@@ -36,6 +36,7 @@ interface StairShaft {
   y: number
   width: number
   height: number
+  climb: { x: number; y: number }[]
 }
 
 async function readDoll(page: Page): Promise<DollSnapshot> {
@@ -146,10 +147,11 @@ test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays lo
   const foyer = rooms.find((placed) => placed.id === 'foyer')
   const kitchen = rooms.find((placed) => placed.id === 'kitchen')
   const bedroom = rooms.find((placed) => placed.id === 'bedroom')
+  const hall = rooms.find((placed) => placed.id === 'upper-hall')
   const nook = rooms.find((placed) => placed.id === 'reading-nook')
   const stairs = await readStairs(page)
   const flight = stairs[0]
-  if (!living || !foyer || !kitchen || !bedroom || !nook || !flight) {
+  if (!living || !foyer || !kitchen || !bedroom || !hall || !nook || !flight) {
     throw new Error('the house or the stairway is missing')
   }
   expect(stairs).toHaveLength(1)
@@ -158,6 +160,8 @@ test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays lo
   expect(flight.x).toBeGreaterThanOrEqual(living.x + living.width - 2)
   expect(flight.x + flight.width).toBeLessThanOrEqual(kitchen.x + 2)
   expect(nook.locked).toBe(true)
+  expect(flight.y).toBeCloseTo(hall.y + 989, 0)
+  expect(flight.y + flight.height).toBeCloseTo(foyer.y + 989, 0)
 
   const floorTap = async (worldX: number, worldY: number) => {
     const camera = await readCamera(page)
@@ -175,6 +179,7 @@ test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays lo
   const goingUp = await track(page, 45_000)
   expect(goingUp.some((sample) => inShaft(sample, flight))).toBe(true)
   expect(noLeap(goingUp, flight.height)).toBe(true)
+  expect(feetTouchStairs(goingUp, flight)).toBe(true)
   await page.screenshot({ path: 'artifacts/smoke/13-stairs-climb.png' })
   const upstairs = goingUp[goingUp.length - 1]
   if (!upstairs) {
@@ -184,6 +189,7 @@ test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays lo
   expect(upstairs.roomId).toBe('bedroom')
   expect(upstairs.feetX).toBeCloseTo(bedroomX, 0)
   expect(upstairs.feetY).toBeCloseTo(upstairs.floorY, 0)
+  expect(upstairs.floorY).toBeCloseTo(bedroom.y + 989, 0)
   expect(errors).toEqual([])
 
   const nookX = nook.x + nook.width * 0.5
@@ -200,6 +206,7 @@ test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays lo
   const goingDown = await track(page, 45_000)
   expect(goingDown.some((sample) => inShaft(sample, flight))).toBe(true)
   expect(noLeap(goingDown, flight.height)).toBe(true)
+  expect(feetTouchStairs(goingDown, flight)).toBe(true)
   const downstairs = goingDown[goingDown.length - 1]
   if (!downstairs) {
     throw new Error('the descent produced no samples')
@@ -252,9 +259,122 @@ test('she climbs the foyer stairs to the Bedroom while the Reading Nook stays lo
   expect(home.roomId).toBe('living-room')
   expect(home.feetX).toBeCloseTo(livingX, 0)
   expect(home.feetY).toBeCloseTo(home.floorY, 0)
+  expect(home.floorY).toBeCloseTo(living.y + 989, 0)
   expect(errors).toEqual([])
   await page.screenshot({ path: 'artifacts/smoke/15-stairs-retarget.png' })
+
+  const runner = await page.evaluate(() => {
+    const stage = (
+      window as unknown as {
+        __stage?: { readRunner: () => { colour: string; defaultColour: string } | null }
+      }
+    ).__stage
+    return stage?.readRunner() ?? null
+  })
+  expect(runner?.defaultColour).toBe('#8fa88a')
+  expect(runner?.colour).toBe('#8fa88a')
+  await page.evaluate(() => {
+    const stage = (window as unknown as { __stage?: { setRunnerColour: (colour: string) => void } }).__stage
+    stage?.setRunnerColour('#c45c78')
+  })
+  const recoloured = await page.evaluate(() => {
+    const stage = (
+      window as unknown as { __stage?: { readRunner: () => { colour: string } | null } }
+    ).__stage
+    return stage?.readRunner()?.colour ?? null
+  })
+  expect(recoloured).toBe('#c45c78')
 })
+
+test('the upper foyer floor has no railing left of the stair top, and the stair newel stays', async ({ page }) => {
+  await page.goto('/assets/rooms/upper-hall.png')
+  const hall = await samplePng(page, [
+    [500, 1040],
+    [700, 1048],
+    [900, 1020],
+    [414, 1040],
+    [1062, 1040],
+  ])
+  for (const pixel of hall) {
+    expect(pixel.a).toBe(255)
+    // The old balustrade used dark rail and spindle wood around rgb(96,62,34) and rgb(146,98,54).
+    expect(pixel.r).toBeGreaterThan(170)
+    expect(pixel.g).toBeGreaterThan(120)
+  }
+
+  await page.goto('/assets/house/stairs.png')
+  const newel = await samplePng(page, [
+    [1130, 80],
+    [1130, 110],
+  ])
+  for (const pixel of newel) {
+    expect(pixel.a).toBe(255)
+    expect(pixel.r).toBeGreaterThan(90)
+    expect(pixel.g).toBeGreaterThan(60)
+  }
+})
+
+async function samplePng(
+  page: Page,
+  points: readonly (readonly [number, number])[],
+): Promise<{ r: number; g: number; b: number; a: number }[]> {
+  return page.evaluate(async (samplePoints) => {
+    const image = document.querySelector('img')
+    if (!image) {
+      throw new Error('the art image is missing')
+    }
+    if (!image.complete) {
+      await image.decode()
+    }
+    const canvas = document.createElement('canvas')
+    canvas.width = image.naturalWidth
+    canvas.height = image.naturalHeight
+    const context = canvas.getContext('2d')
+    if (!context) {
+      throw new Error('the art canvas is missing')
+    }
+    context.drawImage(image, 0, 0)
+    return samplePoints.map(([x, y]) => {
+      const pixel = context.getImageData(x, y, 1, 1).data
+      return { r: pixel[0] ?? 0, g: pixel[1] ?? 0, b: pixel[2] ?? 0, a: pixel[3] ?? 0 }
+    })
+  }, points)
+}
+
+function feetTouchStairs(samples: readonly DollSnapshot[], flight: StairShaft): boolean {
+  let saw = false
+  for (const sample of samples) {
+    if (!inShaft(sample, flight)) {
+      continue
+    }
+    saw = true
+    if (distanceToClimb(flight.climb, sample.feetX, sample.feetY) > 6) {
+      return false
+    }
+  }
+  return saw
+}
+
+function distanceToClimb(climb: readonly { x: number; y: number }[], x: number, y: number): number {
+  let best = Number.POSITIVE_INFINITY
+  for (let index = 1; index < climb.length; index += 1) {
+    const start = climb[index - 1]
+    const end = climb[index]
+    if (!start || !end) {
+      continue
+    }
+    const dx = end.x - start.x
+    const dy = end.y - start.y
+    const denom = dx * dx + dy * dy
+    let along = 0
+    if (denom > 0.0001) {
+      along = ((x - start.x) * dx + (y - start.y) * dy) / denom
+      along = Math.min(1, Math.max(0, along))
+    }
+    best = Math.min(best, Math.hypot(x - (start.x + dx * along), y - (start.y + dy * along)))
+  }
+  return best
+}
 
 function inShaft(sample: DollSnapshot, flight: StairShaft): boolean {
   const insideX = sample.feetX >= flight.x - 2 && sample.feetX <= flight.x + flight.width + 2

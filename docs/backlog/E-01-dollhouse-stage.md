@@ -457,9 +457,9 @@ Feature: DH-054 Set back furniture and doll floor depth line
 | **I want** | the central foyer staircase to look like a cozy toy stair |
 | **So that** | climbing between floors feels like playing in a real dollhouse |
 
-**Parent:** F-01.05 · **Priority:** Could · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-042
+**Parent:** F-01.05 · **Priority:** Could · **State:** Done · **Estimate:** 3 · **Depends on:** DH-042
 
-Requested by Andrew Rose after the DH-042 playtest on 27 December 2026 (America/Vancouver). Moved to Ready on 27 December 2026 (America/Vancouver). Estimate 3. Unfunded. Outside the locked 96-run baseline. Not started. Do not build until Andrew asks.
+Requested by Andrew Rose after the DH-042 playtest on 27 December 2026 (America/Vancouver). Moved to Ready on 27 December 2026 (America/Vancouver). Estimate 3. Unfunded. Outside the locked 96-run baseline. Moved to In Progress on 27 December 2026 (America/Vancouver). Andrew asked to build DH-055. Moved to Testing on 27 December 2026 (America/Vancouver) after CI passed on PR #72. Moved back to In Progress on 28 December 2026 (America/Vancouver) for the preview rework: remove the Upper Hall railing left of the stair top and keep the single newel post. Moved to Testing on 28 December 2026 (America/Vancouver) after CI passed on the railing rework. Close-out 28 December 2026 (America/Vancouver): Done. Playtest result (pass) on the Android tablet (origin/cursor/dh-055-foyer-staircase-d114, head b000e6f): "The stairway one is now complete. I tested it, took five minutes." Reported by Andrew Rose in Grok Bot chat, Dec 28, 2026, 4:02 PM PT. Playtest time: 5 minutes. Actual runs 2, rework 1, gap -1. Cursor cost: $65.54 list / $0.00 charged, excluding this close-out run. The frozen estimate stays 3.
 
 **Estimate reason:** Medium ambiguity on blending the illustrated staircase into the foyer, stairs art plus a tintable runner layer, door clearance and doll climb, a new illustrated look, feel-heavy on a tablet, door clearance and foot contact are partly checkable while look-clean needs the Android tablet.
 

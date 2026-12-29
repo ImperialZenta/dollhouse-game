@@ -6,6 +6,15 @@ test('Vite serves a file under public/assets', async ({ request }) => {
   expect(await response.text()).toContain('256 px per world unit')
 })
 
+test('Vite serves the foyer stair runner layer', async ({ request }) => {
+  const stairs = await request.get('/assets/house/stairs.png')
+  const runner = await request.get('/assets/house/stairs-runner.png')
+  expect(stairs.ok()).toBe(true)
+  expect(runner.ok()).toBe(true)
+  expect(stairs.headers()['content-type']).toMatch(/png/)
+  expect(runner.headers()['content-type']).toMatch(/png/)
+})
+
 test('Vite serves illustrated furniture art', async ({ request }) => {
   const chair = await request.get('/assets/furniture/chair.png')
   const tint = await request.get('/assets/furniture/chair-tint.png')

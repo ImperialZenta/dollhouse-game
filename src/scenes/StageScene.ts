@@ -32,7 +32,14 @@ import {
   type PixelRect,
   type RoomRecord,
 } from '../house/layout'
-import { STAIR_RAIL_OVERHANG, STAIR_WIDTH_OF_DOLL, stairwaysFor, type Stairway } from '../house/stairs'
+import stairsJson from '../data/stairs.json'
+import {
+  STAIR_RAIL_OVERHANG,
+  STAIR_WIDTH_OF_DOLL,
+  parseStairLook,
+  stairwaysFor,
+  type Stairway,
+} from '../house/stairs'
 import {
   EDGE_OVERSCROLL_OF_NARROWEST_ROOM,
   cameraScrollBounds,
@@ -319,6 +326,9 @@ export class StageScene extends Phaser.Scene {
   /** Floor box of the piece she sat on, so she can stand beside it if it goes. */
   private seatHome: (SeatPiece & { roomId: string }) | null = null
   private stairs: Stairway[] = []
+  private stairLook = parseStairLook(stairsJson)
+  private runnerColour = parseStairLook(stairsJson).runnerColour
+  private runnerSprite: Phaser.GameObjects.Image | null = null
   private dragPress: ScreenPress | null = null
   private dollLook: DollLook | null = null
   private onProgress: ((snapshot: ProgressSnapshot) => void) | null = null
@@ -959,6 +969,7 @@ export class StageScene extends Phaser.Scene {
     this.boundsX = null
     this.boundsY = null
     this.stairs = []
+    this.runnerSprite = null
     this.frontDoor = null
     this.armedItemId = null
     this.placeOnRelease = false
@@ -1079,6 +1090,7 @@ export class StageScene extends Phaser.Scene {
       this.boundsX = null
       this.boundsY = null
       this.stairs = []
+      this.runnerSprite = null
       const message = error instanceof Error ? error.message : 'Could not read rooms.json'
       this.add
         .text(this.scale.width / 2, this.scale.height / 2, message, {
@@ -1688,6 +1700,14 @@ export class StageScene extends Phaser.Scene {
         .setOrigin(0, 0)
         .setDisplaySize(column.width, column.height + STAIR_RAIL_OVERHANG)
         .setDepth(6)
+      if (houseArtReady(this, 'stairs-runner')) {
+        this.runnerSprite = this.add
+          .image(column.x, column.y - STAIR_RAIL_OVERHANG, houseArtKey('stairs-runner'))
+          .setOrigin(0, 0)
+          .setDisplaySize(column.width, column.height + STAIR_RAIL_OVERHANG)
+          .setTint(colourToNumber(this.runnerColour))
+          .setDepth(6.1)
+      }
       return
     }
 
@@ -1728,7 +1748,16 @@ export class StageScene extends Phaser.Scene {
   }
 
   /** Read-only stair shafts for the dev stage hook. Gameplay does not call this. */
-  readStairs(): { id: string; lowerId: string; upperId: string; x: number; y: number; width: number; height: number }[] {
+  readStairs(): {
+    id: string
+    lowerId: string
+    upperId: string
+    x: number
+    y: number
+    width: number
+    height: number
+    climb: { x: number; y: number }[]
+  }[] {
     return this.stairs.map((stair) => ({
       id: stair.id,
       lowerId: stair.lowerId,
@@ -1737,7 +1766,26 @@ export class StageScene extends Phaser.Scene {
       y: stair.column.y,
       width: stair.column.width,
       height: stair.column.height,
+      climb: stair.climb.map((point) => ({ x: point.x, y: point.y })),
     }))
+  }
+
+  /** Read-only runner layer for the dev stage hook. Gameplay does not call this. */
+  readRunner(): { colour: string; art: string; defaultColour: string } {
+    return {
+      colour: this.runnerColour,
+      art: this.stairLook.runnerArt,
+      defaultColour: this.stairLook.runnerColour,
+    }
+  }
+
+  /** Swap the runner tint. Used by the stage hook so a test can change the colour. */
+  setRunnerColour(colour: string): void {
+    if (!/^#[0-9a-fA-F]{6}$/.test(colour)) {
+      return
+    }
+    this.runnerColour = colour.toLowerCase()
+    this.runnerSprite?.setTint(colourToNumber(this.runnerColour))
   }
 
   /** Read-only doll snapshot for the dev stage hook. Gameplay does not call this. */
