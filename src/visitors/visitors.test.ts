@@ -1,7 +1,10 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import dollJson from '../data/doll.json'
 import visitorsJson from '../data/visitors.json'
+import { dollArtUrl } from '../doll/art'
 import { parseDoll } from '../doll/doll'
+import { DOLL_LAYERS } from '../doll/layers'
 import { coloursUnlike, parseVisitors, visitorLook } from './visitors'
 
 describe('visitors.json', () => {
@@ -36,6 +39,26 @@ describe('visitors.json', () => {
       expect(look.colours.shoes).not.toBe(player.shoes)
       expect(look.colours.accessory).not.toBe(player.accessory)
       expect(look.dyes.dress).toEqual([look.colours.dress])
+    }
+  })
+
+  it('dresses visiting dolls in starter art with clothes and shoes in front of the body', () => {
+    expect(DOLL_LAYERS.indexOf('body')).toBeLessThan(DOLL_LAYERS.indexOf('dress'))
+    expect(DOLL_LAYERS.indexOf('body')).toBeLessThan(DOLL_LAYERS.indexOf('shoes'))
+    for (const visitor of rules.visitors) {
+      const look = visitorLook(visitor, player)
+      expect(look.pieces).toEqual({
+        hair: `hair-${visitor.shapes.hair}`,
+        top: `top-${visitor.shapes.top}`,
+        dress: `dress-${visitor.shapes.dress}`,
+        shoes: `shoes-${visitor.shapes.shoes}`,
+        accessory: `accessory-${visitor.shapes.accessory}`,
+      })
+      for (const pose of ['stand', 'sit'] as const) {
+        expect(existsSync(`public${dollArtUrl('body', null, pose)}`)).toBe(true)
+        expect(existsSync(`public${dollArtUrl('dress', look.pieces.dress, pose)}`)).toBe(true)
+        expect(existsSync(`public${dollArtUrl('shoes', look.pieces.shoes, pose)}`)).toBe(true)
+      }
     }
   })
 

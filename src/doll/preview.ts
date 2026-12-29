@@ -20,11 +20,11 @@ const ART_SAMPLES: Record<DollLayerId, SamplePoint> = {
   shoes: { x: 338, y: 986 },
   top: { x: 384, y: 560 },
   hair: { x: 384, y: 300 },
-  face: { x: 384, y: 430 },
-  accessory: { x: 268, y: 308 },
+  face: { x: 421, y: 362 },
+  accessory: { x: 320, y: 300 },
 }
 
-const ART_HEM_SAMPLE = { x: 384, y: 950 }
+const ART_HEM_SAMPLE = { x: 384, y: 810 }
 
 export interface SamplePoint {
   x: number

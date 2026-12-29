@@ -23,7 +23,7 @@ export const DOLL_ART_STANDING_HEIGHT = 784
 export const DOLL_ART_SIT_SEAT_ROW = 744
 
 /** Dress hem dye starts this far down the skirt on the master canvas. */
-export const DOLL_ART_HEM_ROW = 902
+export const DOLL_ART_HEM_ROW = 780
 
 export type DollPoseKind = 'stand' | 'sit'
 

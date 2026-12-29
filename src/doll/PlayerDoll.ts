@@ -45,6 +45,8 @@ export interface PlayerDollView {
   read(): DollSnapshot
   /** World position of one point on each layer. Gameplay does not call this. */
   readLayers(): LayerPoint[]
+  /** Illustrated layers that are showing, back to front. Gameplay does not call this. */
+  readArtOrder(): DollLayerId[]
   destroy(): void
 }
 
@@ -113,6 +115,7 @@ export function createPlayerDoll(
         graphics?.setVisible(true)
       }
     }
+    stackIllustratedLayers(container, sprites)
   }
 
   showPose('stand')
@@ -195,6 +198,16 @@ export function createPlayerDoll(
         return { id: mark.id, x: point.x, y: point.y }
       })
     },
+    readArtOrder(): DollLayerId[] {
+      return DOLL_LAYERS.filter((id) => sprites.get(id)?.visible === true).sort((left, right) => {
+        const leftSprite = sprites.get(left)
+        const rightSprite = sprites.get(right)
+        if (!leftSprite || !rightSprite) {
+          return 0
+        }
+        return container.getIndex(leftSprite) - container.getIndex(rightSprite)
+      })
+    },
     destroy(): void {
       container.destroy(true)
     },
@@ -255,6 +268,18 @@ function placeSprite(sprite: Phaser.GameObjects.Image, pose: DollPoseKind): void
   }
   sprite.setOrigin(0.5, 1)
   sprite.setPosition(0, 0)
+}
+
+function stackIllustratedLayers(
+  container: Phaser.GameObjects.Container,
+  sprites: Map<DollLayerId, Phaser.GameObjects.Image>,
+): void {
+  for (const id of DOLL_LAYERS) {
+    const sprite = sprites.get(id)
+    if (sprite?.visible) {
+      container.bringToTop(sprite)
+    }
+  }
 }
 
 function bobSprites(sprites: Map<DollLayerId, Phaser.GameObjects.Image>, bob: number): void {
