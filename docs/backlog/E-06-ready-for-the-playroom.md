@@ -395,13 +395,13 @@ Feature: DH-050 Kids Category Parental Gate
 
 **Parent:** F-06.03 · **Priority:** Could · **State:** Ready · **Estimate:** 5 · **Depends on:** DH-048, DH-049, DH-050
 
-Decided by Andrew Rose in Grok Bot chat, Dec 30, 2026, 1:19 to 1:35 PM PT. Renamed from In-App Purchases and Restore Purchases. Moved to Ready on 30 December 2026 (America/Vancouver). Estimate 5 frozen at Ready. Unfunded. Outside the locked 96-run baseline. Depends on DH-048 (still Testing), DH-049 and DH-050. Testing is not Done, so this story is not pulled until those three are Done. Android/Google Play only. iOS later.
+Decided by Andrew Rose in Grok Bot chat, Dec 30, 2026, 1:19 to 1:35 PM PT. Renamed from In-App Purchases and Restore Purchases. Moved to Ready on 30 December 2026 (America/Vancouver). Estimate 5 frozen at Ready. Unfunded. Outside the locked 96-run baseline. Depends on DH-048 (still Testing), DH-049 and DH-050. Testing is not Done, so this story is not pulled until those three are Done. Android/Google Play only. iOS later. Addition from Andrew Rose, Dec 30, 2026, 1:42 PM PT, corrected at 1:43 PM PT: the public name is Buttonwood Dollhouse, and the permanent Android package is com.buttonwoodhouse.game. The frozen estimate stays 5.
 
 **Estimate reason:** Medium ambiguity on RevenueCat Capacitor billing and Play Console setup, a new native purchase path on the DH-048 shell, several systems, low feel, and the tablet tip purchase needs Play Console prerequisites.
 
-**Note:** Use RevenueCat via its Capacitor plugin (@revenuecat/purchases-capacitor), Android/Google Play only. One consumable tip product per pack, about $1.99 each, labelled like 'Help make the Beach House' and 'Help make the Pet Store'. The tip counts per product are the demand signal. Show the tips on a grown-up Thank you screen behind the DH-050 gate, with this message: 'Thank you for playing! This game is free with no ads. If you'd like more houses, furniture and outfits, leave a tip for the pack you want. If enough families do, new packs will come for a small fee.' No paywall, no subscriptions, no entitlements gating play, and no Customer Center. Restore Purchases is not needed for consumable tips, so it is dropped. The RevenueCat SDK key must come from build config or an env var, never committed. RevenueCat must be declared in the Google Play Data safety / Families forms. No server, no website, no domain, no email waitlist, and no analytics or personal data. Unfunded. A change-controlled addition outside the locked 96.
+**Note:** The public name is Buttonwood Dollhouse. Use it for the store listing title and the Capacitor appName. The permanent Android app ID / package name is com.buttonwoodhouse.game. It replaces the placeholder com.dollhouse.game and can never change after the first Play upload. DH-051's build updates capacitor.config appId and appName to these values, along with the Android project's applicationId. Use RevenueCat via its Capacitor plugin (@revenuecat/purchases-capacitor), Android/Google Play only. Andrew's RevenueCat project is "Forxia Industries Corp.". It has only the default Test Store app so far, with no Google Play app yet. The docs do not record an account email or SDK key. One consumable tip product per pack, about $1.99 each, labelled like 'Help make the Beach House' and 'Help make the Pet Store'. The tip counts per product are the demand signal. Show the tips on a grown-up Thank you screen behind the DH-050 gate, with this message: 'Thank you for playing! This game is free with no ads. If you'd like more houses, furniture and outfits, leave a tip for the pack you want. If enough families do, new packs will come for a small fee.' No paywall, no subscriptions, no entitlements gating play, and no Customer Center. Restore Purchases is not needed for consumable tips, so it is dropped. The RevenueCat SDK key must come from build config or an env var, never committed. RevenueCat must be declared in the Google Play Data safety / Families forms. No server, no website, no domain, no email waitlist, and no analytics or personal data. Unfunded. A change-controlled addition outside the locked 96.
 
-Prerequisites Andrew must do before the DH-051 tablet test: a Google Play Console developer account, the app's internal testing track, the tip products created in Play Console, and a RevenueCat project linked to the Google Play app.
+Prerequisites Andrew must do before the DH-051 tablet test: a Google Play Console developer account, the Play Console app created with package com.buttonwoodhouse.game and store listing title Buttonwood Dollhouse, the app's internal testing track, the tip products created in Play Console, and a RevenueCat project linked to the Google Play app. The RevenueCat project "Forxia Industries Corp." currently has only the default Test Store app, so the Google Play app still needs to be added and linked.
 
 #### Open questions
 
@@ -410,9 +410,18 @@ Resolved:
 - [x] Is launch a shop or paid unlock? Resolved 30 December 2026 (America/Vancouver): launch free with no ads. There is no shop and no paid content at launch. Demand is tested with in-app PACK TIPS only. Folded into the acceptance criteria.
 - [x] Which store and SDK? Resolved 30 December 2026 (America/Vancouver): RevenueCat via @revenuecat/purchases-capacitor, Android/Google Play only. iOS later. Folded into the acceptance criteria.
 - [x] Is Restore Purchases needed? Resolved 30 December 2026 (America/Vancouver): Restore Purchases is not needed for consumable tips, so drop it. Folded into the acceptance criteria.
+- [x] What are the public name and Android package? Resolved 30 December 2026 (America/Vancouver): Buttonwood Dollhouse, and com.buttonwoodhouse.game. Corrected at 1:43 PM PT. Folded into the acceptance criteria.
 
 ```gherkin
 Feature: DH-051 Pack tips through Google Play
+
+  Scenario: Store listing and Android package
+    Given the Play Console app is created with package com.buttonwoodhouse.game
+    When DH-051's build updates the Android app
+    Then capacitor.config appId is com.buttonwoodhouse.game
+    And capacitor.config appName is Buttonwood Dollhouse
+    And the Android project's applicationId is com.buttonwoodhouse.game
+    And the store listing title is Buttonwood Dollhouse
 
   Scenario: Thank you screen behind the gate
     Given DH-050 has passed the grown-up check

@@ -1,4 +1,4 @@
-# Dollhouse Game - 2D Illustrated Asset Standard
+# Buttonwood Dollhouse - 2D Illustrated Asset Standard
 
 This is the working art standard for the house, rooms, doll, wardrobe layers, and furniture. It is written for an illustrator and for an AI asset workflow. Every size below is taken from the grey-box game on `main`: `src/data/rooms.json`, `src/data/doll.json`, `src/data/items.json`, `src/house/layout.ts`, `src/house/stairs.ts`, `src/doll/figure.ts`, `src/doll/layers.ts`, `src/doll/sit.ts`, and `src/doll/paint.ts`.
 

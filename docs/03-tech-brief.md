@@ -1,4 +1,4 @@
-# Dollhouse Game — Tech Brief for the Alpha
+# Buttonwood Dollhouse - Tech Brief for the Alpha
 
 Drafted 26 November 2026, and updated the same day once the age range, landscape layout, and tablet targets were confirmed. This brief is for Cursor cloud agents and Grok Bot, and for Andrew steering them. Andrew is not expected to be an expert programmer. The first goal is a grey-box alpha that opens on a tablet and can be playtested with his daughter.
 
