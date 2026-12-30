@@ -10,13 +10,20 @@ import {
   lookFromChoices,
   parseLooks,
   startingChoices,
-  type DollLook,
   type LookChoices,
   type LookCatalog,
   type WardrobePiece,
 } from './looks'
 import { DOLL_ART_HEIGHT, DOLL_ART_WIDTH, loadDollImages } from './art'
 import { overlayDollCssSize } from './overlay'
+import {
+  OUTFIT_TAB_LABELS,
+  copyChoices,
+  outfitBookFromLook,
+  randomizeChoices,
+  type OutfitBook,
+  type OutfitTabIndex,
+} from './outfits'
 import { paintDollPreview, paintPieceIcon } from './preview'
 
 const SLOT_LABEL: Record<ClothingSlot, string> = {
@@ -39,7 +46,7 @@ const TILE_CSS_PX = 96
  * DH-029 hides this screen when that save is already on the tablet. Done is the tap that enters a new house.
  * DH-030 shows it again, with the starting choices, after the save is wiped.
  */
-let reopenDollMaker: ((look?: DollLook) => void) | null = null
+let reopenDollMaker: ((book?: OutfitBook) => void) | null = null
 
 /** Hide the dress-up overlay. DH-029 calls this when a save is opened. */
 export function closeDollMaker(): void {
@@ -54,11 +61,11 @@ export function closeDollMaker(): void {
  * Show the dress-up overlay. DH-030 calls this with no look after the house is wiped.
  * DH-038 passes the current look so Dress up opens on what she is wearing.
  */
-export function openDollMaker(look?: DollLook): void {
-  reopenDollMaker?.(look)
+export function openDollMaker(book?: OutfitBook): void {
+  reopenDollMaker?.(book)
 }
 
-export function installDollMaker(onDone: (look: DollLook) => void): void {
+export function installDollMaker(onDone: (book: OutfitBook) => void): void {
   const root = document.querySelector<HTMLElement>('#doll-maker')
   const rows = document.querySelector<HTMLElement>('#look-rows')
   const slotRow = document.querySelector<HTMLElement>('#slot-row')
@@ -66,17 +73,66 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
   const dyeRows = document.querySelector<HTMLElement>('#dye-rows')
   const canvas = document.querySelector<HTMLCanvasElement>('#doll-preview')
   const done = document.querySelector<HTMLButtonElement>('#doll-maker-done')
-  if (!root || !rows || !slotRow || !grid || !dyeRows || !canvas || !done) {
+  const tabRow = document.querySelector<HTMLElement>('#outfit-tabs')
+  const randomize = document.querySelector<HTMLButtonElement>('#outfit-randomize')
+  if (!root || !rows || !slotRow || !grid || !dyeRows || !canvas || !done || !tabRow || !randomize) {
     throw new Error('the doll maker is missing from the page')
   }
 
   const catalog = parseLooks(looksJson)
   let choices = startingChoices(catalog, dollJson.colours)
+  let tabChoices: [LookChoices, LookChoices, LookChoices] = [
+    copyChoices(choices),
+    copyChoices(choices),
+    copyChoices(choices),
+  ]
+  let selectedTab: OutfitTabIndex = 0
   let openSlot: ClothingSlot = 'dress'
   let finished = false
   const skinButtons: HTMLButtonElement[] = []
   const slotButtons = new Map<ClothingSlot, HTMLButtonElement>()
+  const tabButtons: HTMLButtonElement[] = []
   const tiles: HTMLButtonElement[] = []
+
+  const storeOpenTab = (): void => {
+    tabChoices[selectedTab] = copyChoices(choices)
+  }
+
+  const currentBook = (): OutfitBook => {
+    storeOpenTab()
+    return {
+      selected: selectedTab,
+      tabs: [
+        lookFromChoices(tabChoices[0], catalog, dollJson.colours.body),
+        lookFromChoices(tabChoices[1], catalog, dollJson.colours.body),
+        lookFromChoices(tabChoices[2], catalog, dollJson.colours.body),
+      ],
+    }
+  }
+
+  OUTFIT_TAB_LABELS.forEach((label, index) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'outfit-tab'
+    button.id = `outfit-tab-${label}`
+    button.textContent = label
+    button.style.minWidth = `${LOOK_BUTTON_CSS_PX}px`
+    button.style.minHeight = `${LOOK_BUTTON_CSS_PX}px`
+    button.setAttribute('aria-label', `Outfit ${label}`)
+    button.addEventListener('click', () => {
+      const next = index as OutfitTabIndex
+      if (selectedTab === next) {
+        return
+      }
+      storeOpenTab()
+      selectedTab = next
+      choices = copyChoices(tabChoices[selectedTab])
+      renderGrid(openSlot)
+      show()
+    })
+    tabButtons.push(button)
+    tabRow.append(button)
+  })
 
   rows.append(skinRow(catalog, skinButtons, () => choices, (next) => {
     choices = next
@@ -147,6 +203,9 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
 
   const show = (): void => {
     fitPreview()
+    tabButtons.forEach((button, index) => {
+      button.setAttribute('aria-pressed', index === selectedTab ? 'true' : 'false')
+    })
     for (const button of skinButtons) {
       const colour = button.dataset.colour
       button.setAttribute('aria-pressed', colour === choices.skin ? 'true' : 'false')
@@ -216,8 +275,15 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
     }
   }
 
-  const resetChoices = (look?: DollLook): void => {
-    choices = look ? choicesFromLook(look, catalog) : startingChoices(catalog, dollJson.colours)
+  const resetChoices = (book?: OutfitBook): void => {
+    const start = book ?? outfitBookFromLook(lookFromChoices(startingChoices(catalog, dollJson.colours), catalog, dollJson.colours.body))
+    tabChoices = [
+      choicesFromLook(start.tabs[0], catalog),
+      choicesFromLook(start.tabs[1], catalog),
+      choicesFromLook(start.tabs[2], catalog),
+    ]
+    selectedTab = start.selected
+    choices = copyChoices(tabChoices[selectedTab])
     openSlot = 'dress'
     finished = false
     renderGrid(openSlot)
@@ -232,18 +298,25 @@ export function installDollMaker(onDone: (look: DollLook) => void): void {
     }
   })
 
+  randomize.addEventListener('click', () => {
+    choices = randomizeChoices(choices, catalog)
+    storeOpenTab()
+    renderGrid(openSlot)
+    show()
+  })
+
   done.addEventListener('click', () => {
     if (finished) {
       return
     }
     finished = true
-    onDone(lookFromChoices(choices, catalog, dollJson.colours.body))
+    onDone(currentBook())
     root.hidden = true
     document.documentElement.classList.remove('making-doll')
   })
 
-  reopenDollMaker = (look) => {
-    resetChoices(look)
+  reopenDollMaker = (book) => {
+    resetChoices(book)
     root.hidden = false
     document.documentElement.classList.add('making-doll')
   }

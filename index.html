@@ -170,14 +170,18 @@
       }
 
       .slot-row,
-      .piece-grid {
+      .piece-grid,
+      .outfit-tabs,
+      .outfit-actions {
         display: flex;
         flex-wrap: wrap;
         gap: 12px;
       }
 
       .slot-button,
-      .piece-tile {
+      .piece-tile,
+      .outfit-tab,
+      #outfit-randomize {
         box-sizing: border-box;
         min-width: 64px;
         min-height: 64px;
@@ -196,8 +200,21 @@
         padding: 8px;
       }
 
+      .outfit-tab {
+        width: 64px;
+        height: 64px;
+        padding: 0;
+        font: 600 28px Georgia, "Palatino Linotype", serif;
+      }
+
+      #outfit-randomize {
+        min-width: 160px;
+        min-height: 64px;
+      }
+
       .slot-button[aria-pressed='true'],
-      .piece-tile[aria-pressed='true'] {
+      .piece-tile[aria-pressed='true'],
+      .outfit-tab[aria-pressed='true'] {
         background: #e7d3b0;
         box-shadow:
           0 0 0 4px #d9d3c7,
@@ -996,11 +1013,15 @@
       </div>
       <div class="doll-maker-copy">
         <h1>Dress up</h1>
+        <div id="outfit-tabs" class="outfit-tabs" role="group" aria-label="Outfit tabs"></div>
         <div id="look-rows"></div>
         <div id="slot-row" class="slot-row" role="group" aria-label="Outfit parts"></div>
         <div id="piece-grid" class="piece-grid" role="group" aria-label="Dress pieces"></div>
         <div id="dye-rows"></div>
-        <button id="doll-maker-done" type="button">Done</button>
+        <div class="outfit-actions">
+          <button id="outfit-randomize" type="button">Randomize</button>
+          <button id="doll-maker-done" type="button">Done</button>
+        </div>
       </div>
     </div>
     <div id="game"></div>

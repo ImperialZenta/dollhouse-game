@@ -5,6 +5,13 @@
  * DH-029 reads it back. A damaged record starts fresh and does not crash.
  */
 import { copyLook, parseSavedLook, type DollLook, type LookCatalog } from '../doll/looks'
+import {
+  copyOutfitBook,
+  outfitBookFromLook,
+  parseSavedOutfits,
+  selectedLook,
+  type OutfitBook,
+} from '../doll/outfits'
 import type { Facing } from '../doll/walk'
 
 /** The only browser-storage key the game writes. */
@@ -66,6 +73,7 @@ export interface SaveRecord {
   version: typeof SAVE_VERSION
   doll: {
     looks: DollLook
+    outfits: OutfitBook
     spot: SavedSpot
   }
   pieces: SavedPiece[]
@@ -76,6 +84,7 @@ export interface SaveRecord {
 
 export interface ProgressSnapshot {
   looks: DollLook
+  outfits?: OutfitBook
   spot: SavedSpot
   pieces: readonly SavedPiece[]
   fame: number
@@ -128,10 +137,14 @@ export function toSaveRecord(snapshot: ProgressSnapshot): SaveRecord {
   const fame = Number.isInteger(snapshot.fame) && snapshot.fame > 0 ? snapshot.fame : 0
   const upgrade = snapshot.upgrade.filter((id) => id.length > 0)
 
+  const outfits = snapshot.outfits ? copyOutfitBook(snapshot.outfits) : outfitBookFromLook(snapshot.looks)
+  const looks = copyLook(selectedLook(outfits))
+
   return {
     version: SAVE_VERSION,
     doll: {
-      looks: copyLook(snapshot.looks),
+      looks,
+      outfits,
       spot: {
         room: snapshot.spot.room,
         along: roundSpot(snapshot.spot.along),
@@ -201,6 +214,7 @@ export function canonicalSaveText(record: SaveRecord): string {
   return JSON.stringify(
     toSaveRecord({
       looks: record.doll.looks,
+      outfits: record.doll.outfits,
       spot: record.doll.spot,
       pieces: record.pieces,
       fame: record.fame,
@@ -279,8 +293,9 @@ function readDoll(
   upgrade: readonly string[],
 ): SaveRecord['doll'] | null {
   const looks = parseSavedLook(value.looks, world.catalog, world.body)
+  const outfits = looks ? parseSavedOutfits(value.outfits, looks, world.catalog, world.body) : null
   const spot = value.spot
-  if (!looks || !isRecord(spot) || typeof spot.room !== 'string') {
+  if (!looks || !outfits || !isRecord(spot) || typeof spot.room !== 'string') {
     return null
   }
   if (!openRoom(world, spot.room, upgrade)) {
@@ -295,7 +310,8 @@ function readDoll(
     return null
   }
   return {
-    looks,
+    looks: copyLook(selectedLook(outfits)),
+    outfits,
     spot: { room: spot.room, along, facing },
   }
 }

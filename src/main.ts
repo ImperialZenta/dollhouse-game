@@ -24,7 +24,7 @@ import {
   type SaveRecord,
 } from './save/progress';
 import { gameSaveWorld } from './save/world';
-import type { DollLook } from './doll/looks';
+import type { OutfitBook } from './doll/outfits';
 import { mountSaveSignals } from './save/saveView';
 import { installSidewaysPlay, startSidewaysPlay } from './stage/sidewaysPlay';
 
@@ -108,9 +108,9 @@ const putAway = installPutAway(
 let houseOpen = false;
 
 installDressUp(houseMenu, () => {
-  const look = stageScene()?.currentLook();
-  if (look) {
-    openDollMaker(look);
+  const outfits = stageScene()?.currentOutfits();
+  if (outfits) {
+    openDollMaker(outfits);
   }
 });
 
@@ -156,7 +156,7 @@ installNewHouse(houseMenu, () => {
   openDollMaker();
 });
 
-function bindHouse(scene: StageScene, look: DollLook, restored: SaveRecord | null): void {
+function bindHouse(scene: StageScene, book: OutfitBook, restored: SaveRecord | null): void {
   startSidewaysPlay();
   scene.watchProgress(saveProgress);
   scene.attachPutAway(putAway);
@@ -176,7 +176,7 @@ function bindHouse(scene: StageScene, look: DollLook, restored: SaveRecord | nul
     scene.restoreProgress(restored);
     return;
   }
-  scene.showHouse(look);
+  scene.wearOutfits(book);
 }
 
 function whenStageReady(run: (scene: StageScene) => void): void {
@@ -204,16 +204,16 @@ function whenStageReady(run: (scene: StageScene) => void): void {
 
 closeDollMaker();
 
-installDollMaker((look) => {
+installDollMaker((book) => {
   const scene = stageScene();
   if (!scene) {
     return;
   }
   if (houseOpen) {
-    scene.wearLook(look);
+    scene.wearOutfits(book);
     return;
   }
-  bindHouse(scene, look, null);
+  bindHouse(scene, book, null);
 });
 
 if (savedProgress) {
@@ -222,7 +222,7 @@ if (savedProgress) {
   whenStageReady((scene) => {
     scene.whenFurnitureReady(() => {
       houseOpen = true;
-      bindHouse(scene, savedProgress.doll.looks, savedProgress);
+      bindHouse(scene, savedProgress.doll.outfits, savedProgress);
     });
   });
 } else {

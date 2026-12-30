@@ -104,6 +104,10 @@ describe('progress save', () => {
     expect(record.doll.looks.colours.skin).toBe('#e8b896')
     expect(record.doll.looks.pieces.dress).toBe('dress-flare')
     expect(record.doll.looks.dyes.dress).toEqual(['#c45c78', '#8d4a62'])
+    expect(record.doll.outfits.tabs).toHaveLength(3)
+    expect(record.doll.outfits.tabs[0]).toEqual(record.doll.looks)
+    expect(record.doll.outfits.tabs[1]).toEqual(record.doll.looks)
+    expect(record.doll.outfits.tabs[2]).toEqual(record.doll.looks)
     expect(record.doll.spot).toEqual({ room: 'kitchen', along: 0.1235, facing: -1 })
     expect(record.pieces).toEqual([
       { type: 'chair', room: 'bedroom', spot: 1.25, colour: '#3d6f99' },
@@ -191,7 +195,6 @@ describe('progress save', () => {
     const older = {
       ...current,
       doll: {
-        ...current.doll,
         looks: {
           colours: {
             skin: '#c68642',
@@ -200,6 +203,7 @@ describe('progress save', () => {
             dress: '#3d6f99',
           },
         },
+        spot: current.doll.spot,
       },
     }
     const record = readSaveRecord(JSON.stringify(older), world)
@@ -208,8 +212,30 @@ describe('progress save', () => {
     expect(record?.doll.looks.pieces.dress).toBe('dress-straight')
     expect(record?.doll.looks.dyes.hair).toEqual(['#a33b24'])
     expect(record?.doll.looks.dyes.dress).toEqual(['#3d6f99', '#3d6f99'])
+    expect(record?.doll.outfits.tabs[0]).toEqual(record?.doll.looks)
+    expect(record?.doll.outfits.tabs[1]).toEqual(record?.doll.looks)
+    expect(record?.doll.outfits.tabs[2]).toEqual(record?.doll.looks)
     expect(record?.fame).toBe(15)
     expect(record?.pieces.map((piece) => piece.type)).toEqual(['chair', 'lamp'])
+  })
+
+  it('copies an older one-look save into all three outfit tabs in the same record', () => {
+    const world = gameSaveWorld()
+    const current = toSaveRecord(snapshot({ looks: savedLook() }))
+    const oneLook = {
+      ...current,
+      doll: {
+        looks: current.doll.looks,
+        spot: current.doll.spot,
+      },
+    }
+    const record = readSaveRecord(JSON.stringify(oneLook), world)
+    expect(record).not.toBeNull()
+    expect(record?.doll.outfits.selected).toBe(0)
+    expect(record?.doll.outfits.tabs[0]).toEqual(savedLook())
+    expect(record?.doll.outfits.tabs[1]).toEqual(savedLook())
+    expect(record?.doll.outfits.tabs[2]).toEqual(savedLook())
+    expect(Object.keys(record ?? {})).toEqual(['version', 'doll', 'pieces', 'fame', 'upgrade'])
   })
 
   it('starts fresh when the record is damaged or storage will not give it back', () => {

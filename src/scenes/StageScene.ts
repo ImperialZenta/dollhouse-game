@@ -5,6 +5,13 @@ import itemsJson from '../data/items.json'
 import visitorsJson from '../data/visitors.json'
 import { placeDoll, type DollSnapshot } from '../doll/doll'
 import { copyLook, type DollLook } from '../doll/looks'
+import {
+  copyOutfitBook,
+  outfitBookFromLook,
+  selectedLook,
+  withSelectedLook,
+  type OutfitBook,
+} from '../doll/outfits'
 import type { ProgressSnapshot, SaveRecord, SavedPiece } from '../save/progress'
 import type { LayerPoint } from '../doll/layers'
 import { createPlayerDoll, type DollPose, type PlayerDollView } from '../doll/PlayerDoll'
@@ -331,6 +338,7 @@ export class StageScene extends Phaser.Scene {
   private runnerSprite: Phaser.GameObjects.Image | null = null
   private dragPress: ScreenPress | null = null
   private dollLook: DollLook | null = null
+  private dollOutfits: OutfitBook | null = null
   private onProgress: ((snapshot: ProgressSnapshot) => void) | null = null
   private wallet: FameWallet = createWallet()
   private fameView: ((fame: number) => void) | null = null
@@ -867,6 +875,9 @@ export class StageScene extends Phaser.Scene {
    */
   showHouse(look: DollLook): void {
     this.dollLook = copyLook(look)
+    if (!this.dollOutfits) {
+      this.dollOutfits = outfitBookFromLook(look)
+    }
     if (isUpright(window.innerWidth, window.innerHeight)) {
       return
     }
@@ -878,11 +889,26 @@ export class StageScene extends Phaser.Scene {
     return this.dollLook ? copyLook(this.dollLook) : null
   }
 
+  /** The three outfit tabs, or null before the house is shown. */
+  currentOutfits(): OutfitBook | null {
+    if (this.dollOutfits) {
+      return copyOutfitBook(this.dollOutfits)
+    }
+    return this.dollLook ? outfitBookFromLook(this.dollLook) : null
+  }
+
   /**
    * Put a new look on the doll already in the house.
    * Furniture, camera, fame and her spot stay as they were.
    */
   wearLook(look: DollLook): void {
+    this.wearOutfits(this.dollOutfits ? withSelectedLook(this.dollOutfits, look) : outfitBookFromLook(look))
+  }
+
+  /** Wear the selected tab and keep the other two tabs. */
+  wearOutfits(book: OutfitBook): void {
+    this.dollOutfits = copyOutfitBook(book)
+    const look = selectedLook(book)
     if (!this.dollLook) {
       this.showHouse(look)
       return
@@ -930,6 +956,7 @@ export class StageScene extends Phaser.Scene {
     this.visitOffsetMs = 0
     this.houseShownAt = null
     this.sparkleShown = false
+    this.dollOutfits = copyOutfitBook(record.doll.outfits)
     this.showHouse(record.doll.looks)
   }
 
@@ -952,6 +979,7 @@ export class StageScene extends Phaser.Scene {
     this.seatHome = null
     this.dollPlace = null
     this.dollLook = null
+    this.dollOutfits = null
     this.heldRoomId = null
     this.heldView = null
     this.walkPlan = null
@@ -2947,6 +2975,7 @@ export class StageScene extends Phaser.Scene {
 
     listener({
       looks: copyLook(look),
+      outfits: this.dollOutfits ? copyOutfitBook(this.dollOutfits) : outfitBookFromLook(look),
       spot: { room: place.roomId, along: place.along, facing: place.facing },
       pieces,
       fame: this.wallet.fame,
