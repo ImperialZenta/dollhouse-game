@@ -465,11 +465,11 @@ Feature: DH-038 Save my look
 | **I want** | a few saved outfits and a surprise button |
 | **So that** | I can switch looks quickly and try a new mix |
 
-**Parent:** F-02.04 · **Priority:** Could · **State:** In Progress · **Estimate:** 3 · **Depends on:** DH-052
+**Parent:** F-02.04 · **Priority:** Could · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-052
 
 **Funding:** Tranche 2 - approved, not funded. Value review result: not funded.
 
-The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Moved to Ready on 28 December 2026 (America/Vancouver). Estimate 3 frozen at Ready. Depends on DH-052, so the tabs are built once inside the full-screen overlay. Three outfit tabs labelled 1, 2 and 3. Randomize changes clothes and dyes on the open tab only, and leaves skin. Tranche 2, not funded. Unfunded. Outside the locked 96-run baseline. Andrew accepted the tab, Randomize, save and label decisions on 28 December 2026, 10:35 PM PT (America/Vancouver). Randomize stays in this story. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). DH-052 is Done after PR 76 merged. Moved to In Progress on 29 December 2026 (America/Vancouver). Andrew asked to build DH-039. Testing is not Done.
+The Gray box prototype done milestone is complete (11 December 2026, America/Vancouver), so the post-milestone deferral gate is lifted. Moved to Ready on 28 December 2026 (America/Vancouver). Estimate 3 frozen at Ready. Depends on DH-052, so the tabs are built once inside the full-screen overlay. Three outfit tabs labelled 1, 2 and 3. Randomize changes clothes and dyes on the open tab only, and leaves skin. Tranche 2, not funded. Unfunded. Outside the locked 96-run baseline. Andrew accepted the tab, Randomize, save and label decisions on 28 December 2026, 10:35 PM PT (America/Vancouver). Randomize stays in this story. Decided by Andrew Rose in Grok Bot chat, Dec 19, 2026 (America/Vancouver). DH-052 is Done after PR 76 merged. Moved to In Progress on 29 December 2026 (America/Vancouver). Andrew asked to build DH-039. Moved to Testing on 29 December 2026 (America/Vancouver) after CI passed on PR #77 and the stacked smoke PR #78. Testing is not Done.
 
 **Estimate reason:** Low ambiguity now that there are three tabs labelled 1, 2 and 3, and Randomize changes clothes and dyes on the open tab only, new overlay controls plus a save field, medium feel, hard to check automatically.
 
