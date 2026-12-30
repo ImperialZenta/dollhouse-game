@@ -237,7 +237,7 @@ test('a change writes one save and flashes a check, with no network request', as
   const beforeReload = await readSave(page)
   await page.reload()
   await expect(page.locator('#doll-maker')).toBeHidden()
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Dress up' })).toBeHidden()
   await expect.poll(async () => {
     const pieces = await readPieces(page)
     const doll = await page.evaluate(() => {
@@ -322,7 +322,7 @@ test('a damaged save starts fresh without crashing', async ({ page }) => {
     errors.push(error.message)
   })
   await page.goto('/?stageHook=1')
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dress up' })).toBeVisible()
   await finishDollMaker(page)
   await expect(page.locator('#radial-toggle')).toBeVisible()
   expect(errors).toEqual([])

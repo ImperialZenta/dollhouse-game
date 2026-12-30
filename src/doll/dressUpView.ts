@@ -1,5 +1,5 @@
 /**
- * Dress up sits in the radial menu. It reopens the doll maker on the look
+ * Dress up sits in the radial menu. It reopens the dress-up overlay on the look
  * the doll is wearing. Done puts that look back on her in the house.
  */
 import type { RadialMenu } from '../hud/radialMenu'

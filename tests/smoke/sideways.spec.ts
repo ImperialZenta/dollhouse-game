@@ -126,7 +126,7 @@ test('opening upright never shows a portrait house', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect(page.getByRole('status')).toBeHidden()
   await expect(page.locator('#game')).toHaveCSS('visibility', 'visible')
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dress up' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Tap to play' })).toBeHidden()
   await page.waitForFunction(() => {
     const stage = (window as unknown as { __stage?: { read: () => { zoom: number } | null } }).__stage

@@ -58,7 +58,7 @@ test('wardrobe pieces and dyes stay in the one save after a reload', async ({ pa
 
   await page.reload()
   await expect(page.locator('#doll-maker')).toBeHidden()
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Dress up' })).toBeHidden()
   await expect.poll(async () => {
     const worn = await readWorn(page)
     return worn.pieces.hair === 'hair-bun' && worn.pieces.dress === 'dress-straight' && worn.dyes.hair[0] === '#3d6f99'
@@ -94,7 +94,7 @@ test('an older colour save opens a wearable doll without the maker', async ({ pa
   })
   await page.goto('/?stageHook=1')
   await expect(page.locator('#doll-maker')).toBeHidden()
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Dress up' })).toBeHidden()
   await expect.poll(async () => {
     const worn = await readWorn(page)
     return worn.colours.skin === '#c68642' && worn.colours.hair === '#a33b24' && worn.pieces.dress === 'dress-straight'
@@ -123,7 +123,7 @@ test('Dress up reopens the maker on the current look and Done keeps the house', 
   expect(box.height).toBeGreaterThanOrEqual(64)
   await dress.tap()
   await expect(page.locator('#doll-maker')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dress up' })).toBeVisible()
 
   await expect(page.locator('#piece-grid [data-piece="dress-flare"]')).toHaveAttribute('aria-pressed', 'true')
   await page.locator('#slot-hair').tap()

@@ -52,12 +52,12 @@ test('a three-second hold clears the save and a short hold does not', async ({ p
   await expect(page.locator('#fame-readout')).toHaveAttribute('aria-label', 'Fame 12')
 
   await hold(page, cdp, point, 3400)
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dress up' })).toBeVisible()
   expect(await savedFame(page)).toBeNull()
   await expect(page.locator('#fame-readout')).toHaveAttribute('aria-label', 'Fame 0')
 
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Make your doll' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dress up' })).toBeVisible()
   expect(await savedFame(page)).toBeNull()
 
   await finishDollMaker(page)
