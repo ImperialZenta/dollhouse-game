@@ -1,0 +1,100 @@
+{
+  "option": "B",
+  "description": "Generous split: everything below about ear level moves as one loose back piece.",
+  "canvas": {
+    "width": 768,
+    "height": 1024
+  },
+  "coordinates": "pixels on the 768x1024 master canvas, origin top-left",
+  "drawOrder": "back to front: body, dress, shoes, top, hair back piece(s), hair top piece, face, accessory. The back piece sits UNDER the top piece; each back piece carries an overlap that extends up under the top piece.",
+  "poses": {
+    "stand": {
+      "bob": {
+        "top": "hair-bob-top.png",
+        "pieces": [
+          {
+            "file": "hair-bob-back.png",
+            "pivot": {
+              "x": 372,
+              "y": 350
+            },
+            "overlapPx": 28
+          }
+        ],
+        "restMaxDiffPremultiplied": 0.0
+      },
+      "bun": {
+        "top": "hair-bun-top.png",
+        "pieces": [
+          {
+            "file": "hair-bun-back.png",
+            "pivot": {
+              "x": 340,
+              "y": 372
+            },
+            "overlapPx": 10
+          }
+        ],
+        "restMaxDiffPremultiplied": 0.0
+      },
+      "ponytail": {
+        "top": "hair-ponytail-top.png",
+        "pieces": [
+          {
+            "file": "hair-ponytail-back.png",
+            "pivot": {
+              "x": 318,
+              "y": 318
+            },
+            "overlapPx": 26
+          }
+        ],
+        "restMaxDiffPremultiplied": 0.0
+      }
+    },
+    "sit": {
+      "bob": {
+        "top": "sit/hair-bob-top.png",
+        "pieces": [
+          {
+            "file": "sit/hair-bob-back.png",
+            "pivot": {
+              "x": 385,
+              "y": 312
+            },
+            "overlapPx": 28
+          }
+        ],
+        "restMaxDiffPremultiplied": 0.0
+      },
+      "bun": {
+        "top": "sit/hair-bun-top.png",
+        "pieces": [
+          {
+            "file": "sit/hair-bun-back.png",
+            "pivot": {
+              "x": 330,
+              "y": 372
+            },
+            "overlapPx": 10
+          }
+        ],
+        "restMaxDiffPremultiplied": 0.0
+      },
+      "ponytail": {
+        "top": "sit/hair-ponytail-top.png",
+        "pieces": [
+          {
+            "file": "sit/hair-ponytail-back.png",
+            "pivot": {
+              "x": 440,
+              "y": 318
+            },
+            "overlapPx": 26
+          }
+        ],
+        "restMaxDiffPremultiplied": 0.0
+      }
+    }
+  }
+}
