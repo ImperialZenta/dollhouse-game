@@ -1,0 +1,45 @@
+--- /workspace/dh-house-mock/src/house/art.ts	2026-12-31 12:44:12.744449193 -0700
++++ /workspace/door-art-c/scratch/repo/src/house/art.ts	2026-12-31 13:48:29.388379660 -0700
+@@ -10,6 +10,9 @@
+ 
+ export const ROOM_ART_IDS = ['living-room', 'foyer', 'kitchen', 'bedroom', 'upper-hall', 'reading-nook'] as const
+ 
++/** Upper hall with the reading-nook doorway hint drawn from the unlocked nook wallpaper. */
++export const UPPER_HALL_NOOK_OPEN_ID = 'upper-hall-nook-open'
++
+ export const HOUSE_ART_IDS = [
+   'stairs',
+   'stairs-runner',
+@@ -58,6 +61,7 @@
+   for (const roomId of ROOM_ART_IDS) {
+     jobs.push(addLoadedImage(scene, roomArtKey(roomId), roomArtUrl(roomId)))
+   }
++  jobs.push(addLoadedImage(scene, roomArtKey(UPPER_HALL_NOOK_OPEN_ID), roomArtUrl(UPPER_HALL_NOOK_OPEN_ID)))
+   for (const piece of HOUSE_ART_IDS) {
+     jobs.push(addLoadedImage(scene, houseArtKey(piece), houseArtUrl(piece)))
+   }
+--- /workspace/dh-house-mock/src/scenes/StageScene.ts	2026-12-31 12:44:12.744449193 -0700
++++ /workspace/door-art-c/scratch/repo/src/scenes/StageScene.ts	2026-12-31 13:48:36.040453650 -0700
+@@ -94,6 +94,7 @@
+   houseArtReady,
+   loadHouseTextures,
+   roomArtKey,
++  UPPER_HALL_NOOK_OPEN_ID,
+   roomArtReady,
+ } from '../house/art'
+ import {
+@@ -1309,8 +1310,12 @@
+     const floorDepth = roomFloorDepth(rect.height)
+     const doorTop = roomFloorLine(rect) - doorwayAboveFloor(rect.height)
+ 
+-    if (roomArtReady(this, room.id)) {
+-      const picture = this.add.image(rect.x, rect.y, roomArtKey(room.id)).setOrigin(0, 0).setDisplaySize(rect.width, rect.height)
++    const nookOpen = this.placement?.rooms.some((placed) => placed.room.id === 'reading-nook' && !placed.room.locked) ?? false
++    const artId = room.id === 'upper-hall' && nookOpen && roomArtReady(this, UPPER_HALL_NOOK_OPEN_ID)
++      ? UPPER_HALL_NOOK_OPEN_ID
++      : room.id
++    if (roomArtReady(this, artId)) {
++      const picture = this.add.image(rect.x, rect.y, roomArtKey(artId)).setOrigin(0, 0).setDisplaySize(rect.width, rect.height)
+       picture.setDepth(1)
+       picture.setAlpha(alpha)
+     } else {

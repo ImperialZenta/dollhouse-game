@@ -507,6 +507,67 @@ Feature: DH-055 Foyer staircase visual art update
 
 ---
 
+### DH-060 - Install Option C single-door seam art across the dollhouse
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | each room join to show one doorway, with the next room hinted through it |
+| **So that** | walking between rooms feels like moving through a real dollhouse |
+
+**Parent:** F-01.05 · **Priority:** Could · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-042, DH-027
+
+The Option C single-door seam art landed on branch `cursor/option-c-seam-art-prep-8c00`. Six room backgrounds were replaced in place, and `public/assets/rooms/upper-hall-nook-open.png` was added. Moved to Ready on 31 December 2026 (America/Vancouver). Estimate 3 frozen at Ready. Depends on DH-042 and DH-027. Unfunded. Outside the locked 96-run baseline. DH-060 is Ready, not In Progress and not Done. Do not start the build.
+
+**Estimate reason:** Low ambiguity because the approved Option C PNGs and the unlock-hint patch are already in the repo, room art plus a small upper-hall texture swap, a familiar DH-042 art path, medium feel on four seams and the locked or unlocked nook hint, PNG sizes are checkable while look-clean needs the Android tablet.
+
+**Note:** Option C keeps only the doorway on the left of each 68 px cutaway pillar. The room on the right of the pillar uses that room's own wallpaper, baseboard and floor, filled without mirroring. The kept doorway shows a darkened hint of the next room. Seam pillar and threshold sprites stay unchanged. Room PNG sizes stay 2560/1434/1664 x 1178, RGBA, origin 0,0. The later build loads `upper-hall-nook-open` in `loadHouseTextures` and draws it for upper-hall when the reading nook is unlocked. That texture is not added to `ROOM_ART_IDS`. The reference patch is `docs/art/option-c-seams/reference/nook-unlock-hint.patch`. This art-prep PR does not apply that code change. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+
+#### Open questions
+
+Resolved:
+
+- [x] Has the Option C single-door seam art landed in `public/assets/rooms/`? Resolved 31 December 2026 (America/Vancouver): yes. The six replacement backgrounds and `upper-hall-nook-open.png` landed on branch `cursor/option-c-seam-art-prep-8c00`.
+
+```gherkin
+Feature: DH-060 Install Option C single-door seam art across the dollhouse
+
+  Scenario: Each interior seam shows one doorway
+    Given the house is open on the tablet in landscape
+    When I look at the four interior seams listed in src/house/seams.ts
+    Then each seam shows exactly one doorway, on the left of the pillar
+    And the right side of each pillar is that room's wallpaper, with baseboard and floor continuing to the pillar
+    And no mirrored sprig pair sits beside a pillar
+
+  Scenario: Kept doorways hint the next room
+    Given the house is open on the tablet in landscape
+    And the Reading Nook is still locked
+    When I look through each kept doorway
+    Then the bedroom doorway shows a darkened hint of the upper hall
+    And the living room doorway shows a darkened hint of the foyer
+    And the foyer doorway shows a darkened hint of the kitchen
+    And the upper hall doorway shows a darkened hint of the grey locked nook
+
+  Scenario: Buying the nook updates the upper-hall hint
+    Given the Reading Nook is locked
+    When I buy the Reading Nook
+    Then the upper-hall hint shows the blue nook wallpaper
+
+  Scenario: Unchanged house pieces and room sizes
+    Given the Option C room art is in the build
+    When I look at the foyer, the seams and the room files
+    Then the foyer stairs and front door are unchanged
+    And the seam pillar and threshold sprites are unchanged
+    And the room PNG sizes stay 2560, 1434 or 1664 by 1178
+
+  Scenario: Checks stay green
+    Given the Option C seam art is in the build
+    When I run npm test and npm run smoke
+    Then both commands pass
+```
+
+---
+
 ## F-01.06 - Fixed pixel-art world scale
 
 Keep the Phaser world at 32 pixels per world unit so later sprite stories can drop art in at native size. This is stage prep for pixel art, separate from room background art (DH-042).
