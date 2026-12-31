@@ -1,6 +1,6 @@
-# Dollhouse
+# Buttonwood Dollhouse
 
-A cozy landscape-tablet dollhouse for children ages 5-10. A child designs a doll, explores a cutaway house, and, as the alpha grows, furnishes rooms and welcomes visitors - with no timers, ads, or pressure.
+A cozy landscape-tablet dollhouse for children ages 5-10. The public name is Buttonwood Dollhouse. A child designs a doll, explores a cutaway house, and, as the alpha grows, furnishes rooms and welcomes visitors - with no timers, ads, or pressure.
 
 ![Concept art of the finished pixel art dollhouse](docs/concept-art.jpg)
 

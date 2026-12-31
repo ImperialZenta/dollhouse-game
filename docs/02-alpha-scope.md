@@ -1,4 +1,4 @@
-# Dollhouse Game — Alpha Scope
+# Buttonwood Dollhouse - Alpha Scope
 
 Drafted 26 November 2026, and updated the same day once the age range, landscape layout, and tablet targets were confirmed. This is the first playable grey-box build: simple shapes and colours instead of real art, just enough systems to try the core loops on a tablet.
 

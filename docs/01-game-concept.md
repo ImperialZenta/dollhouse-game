@@ -1,4 +1,4 @@
-# Dollhouse Game — One-Page Concept
+# Buttonwood Dollhouse - One-Page Concept
 
 Drafted 26 November 2026 from Andrew's design conversations, and updated the same day once the age range, landscape layout, and tablet targets were confirmed. This is a living document, not a locked design bible. Open questions are listed at the end.
 
