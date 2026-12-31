@@ -78,6 +78,29 @@ export function clampScroll(scroll: number, bounds: ScrollBounds): number {
 }
 
 /**
+ * A house redraw keeps the camera where it was when the view size and zoom
+ * have not changed. Rebuilding scroll from a centre fraction can move the
+ * camera by one float step, which is enough to fail an exact restore check.
+ */
+export function scrollAfterRedraw(
+  rememberedScroll: number | null,
+  rememberedViewPixels: number,
+  rememberedZoom: number,
+  viewPixels: number,
+  zoom: number,
+  redrawnScroll: number,
+): number {
+  if (
+    rememberedScroll !== null &&
+    rememberedViewPixels === viewPixels &&
+    rememberedZoom === zoom
+  ) {
+    return rememberedScroll
+  }
+  return redrawnScroll
+}
+
+/**
  * `fingerDx` is the finger's movement in screen pixels, positive to the right.
  * The house under the finger moves that same screen distance.
  */

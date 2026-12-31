@@ -325,10 +325,12 @@ test('tap a piece, then tap a free floor spot, and ignore a bad spot', async ({ 
   expect(await readPieces(page)).toHaveLength(2)
 
   await tapHouseAction(page, 'Furniture')
+  await expect(tray).toBeVisible()
   await piece('table').tap()
   await expect(furniture).toHaveAttribute('data-placing', 'table')
   await tapHouseAction(page, 'Furniture')
-  await page.getByRole('button', { name: 'Close' }).tap()
+  await expect(tray).toBeVisible()
+  await page.locator('#furniture-close').tap()
   await expect(tray).toBeHidden()
   await expect(furniture).not.toHaveAttribute('data-placing')
   await tap(page, cdp, await project(page, chairSpot.x, chairSpot.y))

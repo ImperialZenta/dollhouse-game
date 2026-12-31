@@ -4,6 +4,7 @@ import {
   glideAfterFlick,
   horizontalScrollBounds,
   scrollAfterDrag,
+  scrollAfterRedraw,
 } from './scroll'
 
 const wideBounds = horizontalScrollBounds(0, 2000, 1000, 400)
@@ -75,5 +76,22 @@ describe('flick', () => {
 
     expect(glide?.to).toBe(wideBounds.min)
     expect(glide?.durationMs).toBeLessThanOrEqual(450)
+  })
+})
+
+describe('redraw', () => {
+  it('keeps the exact camera scroll when the view size and zoom stay the same', () => {
+    const held = 1936.0416666666672
+    const houseWidth = 6170
+    const viewWidth = 1280
+    const fraction = (held + viewWidth / 2) / houseWidth
+    const redrawn = houseWidth * fraction - viewWidth / 2
+
+    expect(redrawn).not.toBe(held)
+    expect(scrollAfterRedraw(held, viewWidth, 0.27507163323782235, viewWidth, 0.27507163323782235, redrawn)).toBe(held)
+  })
+
+  it('uses the redrawn scroll when the view size changes', () => {
+    expect(scrollAfterRedraw(100, 1280, 1, 1024, 1, 140)).toBe(140)
   })
 })

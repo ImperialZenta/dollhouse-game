@@ -111,6 +111,16 @@ test('an upright tablet covers the house and pauses it', async ({ page }) => {
   expect(resumed.scrollX).toBe(frozen.scrollX)
   expect(resumed.scrollY).toBe(frozen.scrollY)
   expect(resumed.zoom).toBe(frozen.zoom)
+
+  // A later landscape resize redraws the house. The camera must stay on the
+  // same scroll, including the exact float the pause held.
+  await page.evaluate(() => window.dispatchEvent(new Event('resize')))
+  await page.waitForTimeout(200)
+  const redrawn = await readCamera(page)
+  expect(redrawn.scrollX).toBe(frozen.scrollX)
+  expect(redrawn.scrollY).toBe(frozen.scrollY)
+  expect(redrawn.zoom).toBe(frozen.zoom)
+
   await drag(page, cdp, center, { x: center.x - 140, y: center.y }, 300)
   const after = await readCamera(page)
   expect(after.scrollX).toBeGreaterThan(resumed.scrollX + 20)

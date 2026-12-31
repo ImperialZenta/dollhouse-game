@@ -54,6 +54,7 @@ import {
   easeOutCubic,
   glideAfterFlick,
   scrollAfterDrag,
+  scrollAfterRedraw,
   type ScrollBounds,
 } from '../house/scroll'
 import {
@@ -309,6 +310,11 @@ export class StageScene extends Phaser.Scene {
   private zoomLimit: ZoomLimits = { min: 1, max: 1 }
   private focusFractionX = 0.5
   private focusFractionY = 0.5
+  private focusScrollX: number | null = null
+  private focusScrollY: number | null = null
+  private focusViewWidth = 0
+  private focusViewHeight = 0
+  private focusZoom = 1
   private draggingId: number | null = null
   private lastPointerX = 0
   private lastPointerY = 0
@@ -1141,6 +1147,11 @@ export class StageScene extends Phaser.Scene {
     const centerY = this.cameras.main.scrollY + this.scale.height / 2
     this.focusFractionX = (centerX - this.placement.house.x) / this.placement.house.width
     this.focusFractionY = (centerY - this.placement.house.y) / this.placement.house.height
+    this.focusScrollX = this.cameras.main.scrollX
+    this.focusScrollY = this.cameras.main.scrollY
+    this.focusViewWidth = this.scale.width
+    this.focusViewHeight = this.scale.height
+    this.focusZoom = this.cameras.main.zoom || 1
   }
 
   private applyFocus(): void {
@@ -1148,10 +1159,33 @@ export class StageScene extends Phaser.Scene {
       return
     }
 
+    const zoom = this.cameras.main.zoom || 1
     const centerX = this.placement.house.x + this.focusFractionX * this.placement.house.width
     const centerY = this.placement.house.y + this.focusFractionY * this.placement.house.height
-    this.cameras.main.scrollX = clampScroll(centerX - this.scale.width / 2, this.boundsX)
-    this.cameras.main.scrollY = clampScroll(centerY - this.scale.height / 2, this.boundsY)
+    const redrawnX = clampScroll(centerX - this.scale.width / 2, this.boundsX)
+    const redrawnY = clampScroll(centerY - this.scale.height / 2, this.boundsY)
+    this.cameras.main.scrollX = clampScroll(
+      scrollAfterRedraw(
+        this.focusScrollX,
+        this.focusViewWidth,
+        this.focusZoom,
+        this.scale.width,
+        zoom,
+        redrawnX,
+      ),
+      this.boundsX,
+    )
+    this.cameras.main.scrollY = clampScroll(
+      scrollAfterRedraw(
+        this.focusScrollY,
+        this.focusViewHeight,
+        this.focusZoom,
+        this.scale.height,
+        zoom,
+        redrawnY,
+      ),
+      this.boundsY,
+    )
   }
 
   private refreshBounds(): void {

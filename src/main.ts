@@ -26,6 +26,7 @@ import {
 import { gameSaveWorld } from './save/world';
 import type { OutfitBook } from './doll/outfits';
 import { mountSaveSignals } from './save/saveView';
+import { softwareWebGLAntialias } from './stage/renderer';
 import { installSidewaysPlay, startSidewaysPlay } from './stage/sidewaysPlay';
 
 function keepPageGesturesOffTheGame(): void {
@@ -56,6 +57,7 @@ const game = new Phaser.Game({
   banner: false,
   pixelArt: false,
   roundPixels: false,
+  antialiasGL: softwareWebGLAntialias(),
   disableContextMenu: true,
   input: {
     activePointers: 2,

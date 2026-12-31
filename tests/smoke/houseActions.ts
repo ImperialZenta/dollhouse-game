@@ -14,4 +14,5 @@ export async function openHouseActions(page: Page): Promise<void> {
 export async function tapHouseAction(page: Page, name: string): Promise<void> {
   await openHouseActions(page)
   await page.getByRole('button', { name, exact: true }).tap()
+  await expect(page.locator('#radial-toggle')).toHaveAttribute('aria-expanded', 'false')
 }
