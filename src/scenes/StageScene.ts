@@ -90,10 +90,12 @@ import {
   loadFurnitureTextures,
 } from '../furniture/art'
 import {
+  drawnRoomArtId,
   houseArtKey,
   houseArtReady,
   loadHouseTextures,
   roomArtKey,
+  UPPER_HALL_NOOK_OPEN_ID,
   roomArtReady,
 } from '../house/art'
 import {
@@ -1309,8 +1311,10 @@ export class StageScene extends Phaser.Scene {
     const floorDepth = roomFloorDepth(rect.height)
     const doorTop = roomFloorLine(rect) - doorwayAboveFloor(rect.height)
 
-    if (roomArtReady(this, room.id)) {
-      const picture = this.add.image(rect.x, rect.y, roomArtKey(room.id)).setOrigin(0, 0).setDisplaySize(rect.width, rect.height)
+    const nookOpen = this.placement?.rooms.some((placed) => placed.room.id === 'reading-nook' && !placed.room.locked) ?? false
+    const artId = drawnRoomArtId(room.id, nookOpen, roomArtReady(this, UPPER_HALL_NOOK_OPEN_ID))
+    if (roomArtReady(this, artId)) {
+      const picture = this.add.image(rect.x, rect.y, roomArtKey(artId)).setOrigin(0, 0).setDisplaySize(rect.width, rect.height)
       picture.setDepth(1)
       picture.setAlpha(alpha)
     } else {
