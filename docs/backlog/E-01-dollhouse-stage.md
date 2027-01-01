@@ -515,9 +515,9 @@ Feature: DH-055 Foyer staircase visual art update
 | **I want** | each room join to show one doorway, with the next room hinted through it |
 | **So that** | walking between rooms feels like moving through a real dollhouse |
 
-**Parent:** F-01.05 · **Priority:** Could · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-042, DH-027
+**Parent:** F-01.05 · **Priority:** Could · **State:** Testing · **Estimate:** 3 · **Depends on:** DH-042, DH-027
 
-The Option C single-door seam art landed on branch `cursor/option-c-seam-art-prep-8c00`. Six room backgrounds were replaced in place, and `public/assets/rooms/upper-hall-nook-open.png` was added. Moved to Ready on 31 December 2026 (America/Vancouver). Estimate 3 frozen at Ready. Depends on DH-042 and DH-027. Unfunded. Outside the locked 96-run baseline. DH-060 is Ready, not In Progress and not Done. Do not start the build.
+The Option C single-door seam art landed on branch `cursor/option-c-seam-art-prep-8c00`. Six room backgrounds were replaced in place, and `public/assets/rooms/upper-hall-nook-open.png` was added. Moved to Ready on 31 December 2026 (America/Vancouver). Estimate 3 frozen at Ready. Depends on DH-042 and DH-027. Unfunded. Outside the locked 96-run baseline. Andrew approved the build on 31 December 2026 at 3:20 PM PT (America/Vancouver). Moved to In Progress on 31 December 2026 (America/Vancouver). Moved to Testing on 31 December 2026 (America/Vancouver) after CI passed on PR #85. Playtest result (pass): "The new art works. I tested for 5 minutes." Reported by Andrew Rose on 31 December 2026, 4:50 PM PT (America/Vancouver). Playtest time: 5 minutes. No rework. Ready to merge. DH-060 is Testing, not Done. Andrew merges.
 
 **Estimate reason:** Low ambiguity because the approved Option C PNGs and the unlock-hint patch are already in the repo, room art plus a small upper-hall texture swap, a familiar DH-042 art path, medium feel on four seams and the locked or unlocked nook hint, PNG sizes are checkable while look-clean needs the Android tablet.
 

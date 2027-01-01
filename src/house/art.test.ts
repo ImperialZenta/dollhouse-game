@@ -4,6 +4,8 @@ import { resolve } from 'node:path'
 import {
   HOUSE_ART_IDS,
   ROOM_ART_IDS,
+  UPPER_HALL_NOOK_OPEN_ID,
+  drawnRoomArtId,
   houseArtKey,
   houseArtUrl,
   roomArtKey,
@@ -43,6 +45,29 @@ describe('room and house-trim art files', () => {
       expect(existsSync(path)).toBe(true)
       expect(pngSize(path)).toEqual(ROOM_CANVAS[roomId])
     }
+  })
+
+  it('loads the unlocked upper-hall hint without treating it as a seventh room', () => {
+    expect(UPPER_HALL_NOOK_OPEN_ID).toBe('upper-hall-nook-open')
+    expect(ROOM_ART_IDS).not.toContain(UPPER_HALL_NOOK_OPEN_ID)
+    expect(roomArtUrl(UPPER_HALL_NOOK_OPEN_ID)).toBe('/assets/rooms/upper-hall-nook-open.png')
+    expect(roomArtKey(UPPER_HALL_NOOK_OPEN_ID)).toBe('room-art-upper-hall-nook-open')
+    const path = resolve('public/assets/rooms', `${UPPER_HALL_NOOK_OPEN_ID}.png`)
+    expect(existsSync(path)).toBe(true)
+    expect(pngSize(path)).toEqual({ width: 1434, height: 1178 })
+    const artSource = readFileSync(resolve('src/house/art.ts'), 'utf8')
+    expect(artSource).toContain('roomArtKey(UPPER_HALL_NOOK_OPEN_ID)')
+    expect(artSource).toContain('roomArtUrl(UPPER_HALL_NOOK_OPEN_ID)')
+  })
+
+  it('draws the unlocked upper-hall hint only after the reading nook is open', () => {
+    expect(drawnRoomArtId('upper-hall', false, true)).toBe('upper-hall')
+    expect(drawnRoomArtId('upper-hall', true, false)).toBe('upper-hall')
+    expect(drawnRoomArtId('upper-hall', true, true)).toBe(UPPER_HALL_NOOK_OPEN_ID)
+    expect(drawnRoomArtId('bedroom', true, true)).toBe('bedroom')
+    expect(drawnRoomArtId('reading-nook', true, true)).toBe('reading-nook')
+    const sceneSource = readFileSync(resolve('src/scenes/StageScene.ts'), 'utf8')
+    expect(sceneSource).toContain('drawnRoomArtId(room.id, nookOpen, roomArtReady(this, UPPER_HALL_NOOK_OPEN_ID))')
   })
 
   it('ships stairs, the front door and house trim', () => {

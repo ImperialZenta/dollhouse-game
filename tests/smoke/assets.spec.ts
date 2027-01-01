@@ -15,6 +15,15 @@ test('Vite serves the foyer stair runner layer', async ({ request }) => {
   expect(runner.headers()['content-type']).toMatch(/png/)
 })
 
+test('Vite serves the unlocked upper-hall room art', async ({ request }) => {
+  const hall = await request.get('/assets/rooms/upper-hall.png')
+  const openHint = await request.get('/assets/rooms/upper-hall-nook-open.png')
+  expect(hall.ok()).toBe(true)
+  expect(openHint.ok()).toBe(true)
+  expect(hall.headers()['content-type']).toMatch(/png/)
+  expect(openHint.headers()['content-type']).toMatch(/png/)
+})
+
 test('Vite serves illustrated furniture art', async ({ request }) => {
   const chair = await request.get('/assets/furniture/chair.png')
   const tint = await request.get('/assets/furniture/chair-tint.png')

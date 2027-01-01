@@ -10,6 +10,9 @@ import { loadHtmlImage, type TextureSink } from '../furniture/art'
 
 export const ROOM_ART_IDS = ['living-room', 'foyer', 'kitchen', 'bedroom', 'upper-hall', 'reading-nook'] as const
 
+/** Upper hall with the reading-nook doorway hint drawn from the unlocked nook wallpaper. */
+export const UPPER_HALL_NOOK_OPEN_ID = 'upper-hall-nook-open'
+
 export const HOUSE_ART_IDS = [
   'stairs',
   'stairs-runner',
@@ -58,6 +61,7 @@ export async function loadHouseTextures(scene: TextureSink): Promise<void> {
   for (const roomId of ROOM_ART_IDS) {
     jobs.push(addLoadedImage(scene, roomArtKey(roomId), roomArtUrl(roomId)))
   }
+  jobs.push(addLoadedImage(scene, roomArtKey(UPPER_HALL_NOOK_OPEN_ID), roomArtUrl(UPPER_HALL_NOOK_OPEN_ID)))
   for (const piece of HOUSE_ART_IDS) {
     jobs.push(addLoadedImage(scene, houseArtKey(piece), houseArtUrl(piece)))
   }
@@ -66,6 +70,14 @@ export async function loadHouseTextures(scene: TextureSink): Promise<void> {
 
 export function roomArtReady(scene: TextureSink, roomId: string): boolean {
   return scene.textures.exists(roomArtKey(roomId))
+}
+
+/** Texture id for a room picture. Upper hall uses the unlocked-nook hint when that file is ready. */
+export function drawnRoomArtId(roomId: string, readingNookOpen: boolean, nookOpenArtReady: boolean): string {
+  if (roomId === 'upper-hall' && readingNookOpen && nookOpenArtReady) {
+    return UPPER_HALL_NOOK_OPEN_ID
+  }
+  return roomId
 }
 
 export function houseArtReady(scene: TextureSink, piece: HouseArtId): boolean {
