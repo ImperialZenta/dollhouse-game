@@ -9,6 +9,7 @@ import {
 } from './art'
 import { dyeDollLayer } from './dyeArt'
 import { figureLayout, type FigureLayout } from './figure'
+import { hairLayerUrl } from './hairPivots'
 import { DOLL_LAYERS, layerMarks, type ClothingSlot, type DollLayerId, type LayerMark } from './layers'
 import type { DollLook, PieceShapes, SlotDyes } from './looks'
 import { dressHemLocalY, paintLayer, type Pen } from './paint'
@@ -132,6 +133,9 @@ function paintIllustratedPreview(
   const left = native ? 0 : width / 2 - drawW / 2
   const top = native ? 0 : height * 0.94 - drawH
   for (const id of DOLL_LAYERS) {
+    if (id === 'hair' && paintHairLayers(ctx, look, left, top, drawW, drawH)) {
+      continue
+    }
     const image = dollImage(dollArtUrl(id, dollLayerPiece(look, id), 'stand'))
     if (!image) {
       continue
@@ -143,6 +147,32 @@ function paintIllustratedPreview(
     })
     ctx.drawImage(dyed, left, top, drawW, drawH)
   }
+}
+
+/** Overlay hair stays at rest: back piece under the fixed top piece. */
+function paintHairLayers(
+  ctx: CanvasRenderingContext2D,
+  look: DollLook,
+  left: number,
+  top: number,
+  drawW: number,
+  drawH: number,
+): boolean {
+  const pieceId = look.pieces.hair
+  const back = dollImage(hairLayerUrl(pieceId, 'back', 'stand'))
+  const crown = dollImage(hairLayerUrl(pieceId, 'top', 'stand'))
+  if (!back || !crown) {
+    return false
+  }
+  for (const image of [back, crown]) {
+    const dyed = dyeDollLayer(image, {
+      layer: 'hair',
+      skin: look.colours.skin,
+      dyes: look.dyes.hair,
+    })
+    ctx.drawImage(dyed, left, top, drawW, drawH)
+  }
+  return true
 }
 
 const ICON_SCALE: Record<ClothingSlot, number> = {
