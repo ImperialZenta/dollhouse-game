@@ -136,6 +136,68 @@ Feature: DH-009 Walk up and down between levels
 
 ---
 
+### DH-061 - Face the way the stairs go
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | my doll to face the way each stair flight goes |
+| **So that** | she climbs and comes down without turning around on every step |
+
+**Parent:** F-02.02 · **Priority:** Should · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-009
+
+Reported by Andrew Rose. When the doll walks up or down the stairs, she flips facing direction back and forth on each riser, so her whole body and head bounce left and right step by step. He wants her to follow the stairs' direction. Andrew confirmed the centre line on 31 December 2026, 10:42 PM PT (America/Vancouver). Moved to Ready on 31 December 2026 (America/Vancouver). Estimate 3 frozen at Ready. Depends on DH-009. Unfunded. Outside the locked 96-run baseline. DH-061 is Ready, not In Progress and not Done. Do not start the build.
+
+**Estimate reason:** Low ambiguity after the centre-line confirmation, stair climb points plus walk facing, a familiar DH-009 path, feel-heavy on the tablet, facing is unit-testable.
+
+**Note:** The climb path in `src/house/stairs.ts` `addFlight` is a staircase of vertical risers and horizontal treads. `sampleWalk` in `src/doll/walk.ts` sets facing from the current segment `dx`. A vertical riser has `dx` of 0, so `segmentFacing` falls back to `facingAlong`, the first horizontal direction of the whole walk. On a flight whose treads go the other way, she faces the tread on each step and the walk's start direction on each riser. `PlayerDoll.setPose` then flips the whole body. Visitors use the same `sampleWalk` facing. The confirmed path is a straight line from the middle of the bottom step to the middle of the top step of each flight. Feet follow that line. Facing matches its direction for the whole flight until she steps onto the landing or floor. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+
+#### Open questions
+
+Resolved:
+
+- [x] Should her feet follow a straight line from the middle of the bottom step to the middle of the top step of each flight, facing that line until the landing or floor? Resolved 31 December 2026 (America/Vancouver): yes. Folded into the acceptance criteria.
+
+```gherkin
+Feature: DH-061 Face the way the stairs go
+
+  Scenario: One facing going up each flight
+    Given the doll is downstairs
+    When I tap a floor spot upstairs
+    Then she walks the centre line of each flight, from the middle of the bottom step to the middle of the top step
+    And on each flight she faces that line's direction for the whole flight
+    And she does not flip facing on each riser
+
+  Scenario: One facing going down each flight
+    Given the doll is upstairs
+    When I tap a floor spot downstairs
+    Then she walks the same centre line of each flight
+    And on each flight she faces that line's direction for the whole flight
+    And she does not flip facing on each riser
+
+  Scenario: Facing resumes on landings and floors
+    Given the doll is on the stairs
+    When she steps onto a landing or a floor
+    Then she faces the way she is walking there
+    And a landing may turn her once toward the next flight
+    And she does not walk out and back on a landing
+
+  Scenario: Stair trips still work
+    Given the foyer stairs are in the house
+    When I send her upstairs, downstairs, or tap a new spot while she is on the stairs
+    Then she still climbs, descends, and finishes to the nearer end before the new spot
+    And she never floats through a floor or a wall
+
+  Scenario: Checks stay green
+    Given the centre-line stair walk is in the build
+    When I run npm test and npm run smoke
+    Then both commands pass
+    And the existing stair and walking tests still pass
+    And a smoke or unit test fails if facing flips on each riser
+```
+
+---
+
 ## F-02.03 — Design my doll
 
 A very simple doll maker.
