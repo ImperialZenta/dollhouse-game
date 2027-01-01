@@ -13,6 +13,8 @@ import {
 } from './art'
 import { dyeDollLayer } from './dyeArt'
 import { figureLayout } from './figure'
+import { hairDrive, restHairSpring, stepHairSpring, type HairSpring } from './hairMotion'
+import { hairLayerKey, hairLayerUrl, hairPivot, hairPivotLocal } from './hairPivots'
 import { idlePose, usingPose } from './idle'
 import { SIT_FACING, SIT_HEIGHT_SCALE } from './sit'
 import { DOLL_LAYERS, layerMarks, layerParent, type DollLayerId, type LayerPoint } from './layers'
@@ -74,6 +76,8 @@ export function createPlayerDoll(
   const marks = layerMarks(layout)
   const nodes = new Map<DollLayerId, Phaser.GameObjects.Graphics>()
   const sprites = new Map<DollLayerId, Phaser.GameObjects.Image>()
+  let hairBack: Phaser.GameObjects.Image | null = null
+  let hairTop: Phaser.GameObjects.Image | null = null
   const head = scene.add.container(0, layout.head.cy)
   head.setName('doll-layer-head')
 
@@ -102,11 +106,26 @@ export function createPlayerDoll(
   let using = false
   let looking = false
   let sitting = false
+  let poseKind: DollPoseKind = 'stand'
+  let hairSpring: HairSpring = restHairSpring()
+  let lastIdleMs = -1
+  let lastFeetX = stand.feetX
+  let lastSpeedX = 0
 
   const showPose = (next: DollPoseKind): void => {
+    poseKind = next
     for (const id of DOLL_LAYERS) {
-      const sprite = ensureSprite(scene, container, sprites, worn, id, next, objectName)
       const graphics = nodes.get(id)
+      if (id === 'hair' && showHairLayers(scene, container, worn, next, objectName)) {
+        graphics?.setVisible(false)
+        sprites.get('hair')?.setVisible(false)
+        continue
+      }
+      if (id === 'hair') {
+        hairBack?.setVisible(false)
+        hairTop?.setVisible(false)
+      }
+      const sprite = ensureSprite(scene, container, sprites, worn, id, next, objectName)
       if (sprite) {
         graphics?.setVisible(false)
         sprite.setVisible(true)
@@ -115,7 +134,31 @@ export function createPlayerDoll(
         graphics?.setVisible(true)
       }
     }
-    stackIllustratedLayers(container, sprites)
+    stackIllustratedLayers(container, sprites, hairBack, hairTop)
+  }
+
+  const showHairLayers = (
+    host: Phaser.Scene,
+    root: Phaser.GameObjects.Container,
+    current: DollLook,
+    pose: DollPoseKind,
+    name: string,
+  ): boolean => {
+    const pieceId = current.pieces.hair
+    const backKey = dyedHairKey(host, current, pieceId, 'back', pose, name)
+    const topKey = dyedHairKey(host, current, pieceId, 'top', pose, name)
+    const pivot = hairPivot(pieceId, pose)
+    if (!backKey || !topKey || !pivot) {
+      return false
+    }
+    hairBack = ensureNamedSprite(host, root, hairBack, backKey, `${name}-hair-back`)
+    hairTop = ensureNamedSprite(host, root, hairTop, topKey, `${name}-hair-top`)
+    hairBack.setVisible(true)
+    hairTop.setVisible(true)
+    placeHairBack(hairBack, pivot, pose, hairSpring.angle)
+    placeSprite(hairTop, pose)
+    hairTop.setRotation(0)
+    return true
   }
 
   showPose('stand')
@@ -143,19 +186,20 @@ export function createPlayerDoll(
       container.setAlpha(alpha)
     },
     applyIdle(timeMs: number): void {
+      stepHair(timeMs)
       if (using && !walking) {
         const pose = usingPose(timeMs)
         sway = pose.swayRadians
         container.setRotation(pose.swayRadians)
         head.setY(headRestY + pose.headBob * height)
-        bobSprites(sprites, pose.headBob * height)
+        bobSprites(sprites, hairTop, pose.headBob * height)
         return
       }
       if (walking) {
         sway = 0
         container.setRotation(0)
         head.setY(headRestY)
-        bobSprites(sprites, 0)
+        bobSprites(sprites, hairTop, 0)
         return
       }
       const pose = idlePose(timeMs)
@@ -163,7 +207,7 @@ export function createPlayerDoll(
       container.setRotation(sway)
       const bob = sitting ? 0 : pose.headBob * height
       head.setY(headRestY + bob)
-      bobSprites(sprites, bob)
+      bobSprites(sprites, hairTop, bob)
     },
     read(): DollSnapshot {
       return {
@@ -177,6 +221,7 @@ export function createPlayerDoll(
         facing: facingNow,
         walking,
         sitting,
+        hairAngle: hairSpring.angle,
         colours: { ...worn.colours },
         pieces: { ...worn.pieces },
         dyes: {
@@ -199,9 +244,15 @@ export function createPlayerDoll(
       })
     },
     readArtOrder(): DollLayerId[] {
-      return DOLL_LAYERS.filter((id) => sprites.get(id)?.visible === true).sort((left, right) => {
-        const leftSprite = sprites.get(left)
-        const rightSprite = sprites.get(right)
+      const artSprite = (id: DollLayerId): Phaser.GameObjects.Image | undefined => {
+        if (id === 'hair' && hairTop?.visible) {
+          return hairTop
+        }
+        return sprites.get(id)
+      }
+      return DOLL_LAYERS.filter((id) => artSprite(id)?.visible === true).sort((left, right) => {
+        const leftSprite = artSprite(left)
+        const rightSprite = artSprite(right)
         if (!leftSprite || !rightSprite) {
           return 0
         }
@@ -214,7 +265,35 @@ export function createPlayerDoll(
   }
 
   function spritesHaveSit(current: DollLook): boolean {
-    return DOLL_LAYERS.every((id) => dollImage(dollArtUrl(id, dollLayerPiece(current, id), 'sit')) !== null)
+    const layers = DOLL_LAYERS.every((id) => dollImage(dollArtUrl(id, dollLayerPiece(current, id), 'sit')) !== null)
+    const hair =
+      dollImage(hairLayerUrl(current.pieces.hair, 'top', 'sit')) !== null &&
+      dollImage(hairLayerUrl(current.pieces.hair, 'back', 'sit')) !== null
+    return layers && hair
+  }
+
+  function stepHair(timeMs: number): void {
+    const dtMs = lastIdleMs < 0 ? 0 : Math.max(0, timeMs - lastIdleMs)
+    lastIdleMs = timeMs
+    const dt = dtMs / 1000
+    const speedX = dt > 0 ? (container.x - lastFeetX) / dt : 0
+    const accelX = dt > 0 ? (speedX - lastSpeedX) / dt : 0
+    lastFeetX = container.x
+    lastSpeedX = speedX
+    const drive = hairDrive({
+      walking: walking && !sitting,
+      timeMs,
+      accelX,
+      facing: facingNow,
+    })
+    hairSpring = stepHairSpring(hairSpring, dt, drive)
+    if (hairBack?.visible) {
+      const pivot = hairPivot(worn.pieces.hair, poseKind)
+      if (pivot) {
+        placeHairBack(hairBack, pivot, poseKind, hairSpring.angle)
+      }
+    }
+    hairTop?.setRotation(0)
   }
 }
 
@@ -273,8 +352,15 @@ function placeSprite(sprite: Phaser.GameObjects.Image, pose: DollPoseKind): void
 function stackIllustratedLayers(
   container: Phaser.GameObjects.Container,
   sprites: Map<DollLayerId, Phaser.GameObjects.Image>,
+  hairBack: Phaser.GameObjects.Image | null,
+  hairTop: Phaser.GameObjects.Image | null,
 ): void {
   for (const id of DOLL_LAYERS) {
+    if (id === 'hair' && hairBack?.visible && hairTop?.visible) {
+      container.bringToTop(hairBack)
+      container.bringToTop(hairTop)
+      continue
+    }
     const sprite = sprites.get(id)
     if (sprite?.visible) {
       container.bringToTop(sprite)
@@ -282,13 +368,77 @@ function stackIllustratedLayers(
   }
 }
 
-function bobSprites(sprites: Map<DollLayerId, Phaser.GameObjects.Image>, bob: number): void {
+function bobSprites(
+  sprites: Map<DollLayerId, Phaser.GameObjects.Image>,
+  hairTop: Phaser.GameObjects.Image | null,
+  bob: number,
+): void {
   for (const id of DOLL_LAYERS) {
-    if (layerParent(id) !== 'head') {
+    if (layerParent(id) !== 'head' || id === 'hair') {
       continue
     }
     sprites.get(id)?.setY(bob)
   }
+  hairTop?.setY(0)
+}
+
+function dyedHairKey(
+  scene: Phaser.Scene,
+  look: DollLook,
+  pieceId: string,
+  part: 'top' | 'back',
+  pose: DollPoseKind,
+  objectName: string,
+): string | null {
+  const sourceKey = hairLayerKey(pieceId, part, pose)
+  if (!scene.textures.exists(sourceKey)) {
+    return null
+  }
+  const dyes = [...look.dyes.hair]
+  const dyedKey = `${objectName}-${sourceKey}-${dyes.join('-')}-${look.colours.skin}`
+  if (!scene.textures.exists(dyedKey)) {
+    const source = scene.textures.get(sourceKey).getSourceImage()
+    if (!(source instanceof HTMLImageElement) && !(source instanceof HTMLCanvasElement)) {
+      return null
+    }
+    const dyed = dyeDollLayer(source, {
+      layer: 'hair',
+      skin: look.colours.skin,
+      dyes: look.dyes.hair,
+    })
+    scene.textures.addCanvas(dyedKey, dyed)
+  }
+  return dyedKey
+}
+
+function ensureNamedSprite(
+  scene: Phaser.Scene,
+  container: Phaser.GameObjects.Container,
+  current: Phaser.GameObjects.Image | null,
+  key: string,
+  name: string,
+): Phaser.GameObjects.Image {
+  if (!current) {
+    const sprite = scene.add.image(0, 0, key)
+    sprite.setName(name)
+    container.add(sprite)
+    return sprite
+  }
+  current.setTexture(key)
+  return current
+}
+
+function placeHairBack(
+  sprite: Phaser.GameObjects.Image,
+  pivot: { x: number; y: number },
+  pose: DollPoseKind,
+  angle: number,
+): void {
+  sprite.setDisplaySize(DOLL_ART_WIDTH * DOLL_ART_HOUSE_SCALE, DOLL_ART_HEIGHT * DOLL_ART_HOUSE_SCALE)
+  sprite.setOrigin(pivot.x / DOLL_ART_WIDTH, pivot.y / DOLL_ART_HEIGHT)
+  const local = hairPivotLocal(pivot, pose)
+  sprite.setPosition(local.x, local.y)
+  sprite.setRotation(angle)
 }
 
 function penFor(g: Phaser.GameObjects.Graphics): Pen {

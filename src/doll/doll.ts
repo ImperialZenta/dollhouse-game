@@ -47,6 +47,8 @@ export interface DollSnapshot {
   walking: boolean
   /** True while she sits on a chair, sofa or bed. */
   sitting: boolean
+  /** Loose back-hair swing in radians. Zero while the hair is at rest. */
+  hairAngle: number
   colours: DollColours
   pieces: Record<ClothingSlot, string>
   /** Dye colours in area order for the piece worn in each slot. */
