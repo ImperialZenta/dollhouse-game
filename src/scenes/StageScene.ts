@@ -41,7 +41,10 @@ import {
 } from '../house/layout'
 import stairsJson from '../data/stairs.json'
 import {
+  STAIR_FLIGHTS,
   STAIR_RAIL_OVERHANG,
+  STAIR_RISE_PX,
+  STAIR_RISERS_PER_FLIGHT,
   STAIR_WIDTH_OF_DOLL,
   parseStairLook,
   stairwaysFor,
@@ -1759,7 +1762,7 @@ export class StageScene extends Phaser.Scene {
   }
 
   private drawStair(stair: Stairway): void {
-    const { column, climb } = stair
+    const { column } = stair
     if (houseArtReady(this, 'stairs')) {
       this.add
         .image(column.x, column.y - STAIR_RAIL_OVERHANG, houseArtKey('stairs'))
@@ -1793,10 +1796,13 @@ export class StageScene extends Phaser.Scene {
     const steps = this.add.graphics()
     steps.setDepth(2)
     steps.fillStyle(STAIR_TREAD, 1)
-    const gaps = Math.max(climb.length - 1, 1)
-    const slab = Math.max(worldClamp(4), (column.height / gaps) * 0.42)
-    for (const point of climb) {
-      steps.fillRect(column.x + rail, point.y, Math.max(0, column.width - rail * 2), slab)
+    const slab = Math.max(worldClamp(4), (STAIR_RISE_PX * 0.42))
+    const lowerY = column.y + column.height
+    for (let flight = 0; flight < STAIR_FLIGHTS; flight += 1) {
+      for (let step = 1; step <= STAIR_RISERS_PER_FLIGHT; step += 1) {
+        const y = lowerY - (flight * STAIR_RISERS_PER_FLIGHT + step) * STAIR_RISE_PX
+        steps.fillRect(column.x + rail, y, Math.max(0, column.width - rail * 2), slab)
+      }
     }
   }
 

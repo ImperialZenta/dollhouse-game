@@ -164,6 +164,7 @@ export function sampleWalk(
   const travelled = smoothstep(t) * total
   let remaining = travelled
   let prev = start
+  let held = turned
   for (let index = 1; index < path.length; index += 1) {
     const next = path[index]
     if (!next) {
@@ -176,13 +177,14 @@ export function sampleWalk(
       prev = next
       continue
     }
+    held = segmentFacing(dx, held)
     if (remaining <= length) {
       const along = remaining / length
       return {
         x: prev.x + dx * along,
         y: prev.y + dy * along,
         roomId: along === 0 ? prev.roomId : next.roomId,
-        facing: segmentFacing(dx, turned),
+        facing: held,
         walking: true,
       }
     }

@@ -248,7 +248,8 @@ describe('stairs', () => {
     const hem = figureLayout(living.rect.height * doll.heightOfRoom).dress.hemWidth
     expect(flight.column.width).toBeGreaterThan(hem * 2)
     expect(flight.width).toBeGreaterThan(hem)
-    expect(flight.climb.length).toBeGreaterThanOrEqual(27)
+    expect(flight.climb.length).toBeGreaterThanOrEqual(5)
+    expect(flight.climb.length).toBeLessThan(27)
 
     expect(flight.column.x).toBeCloseTo(foyer.rect.x)
     expect(flight.column.x + flight.column.width).toBeCloseTo(foyer.rect.x + foyer.rect.width)
@@ -328,6 +329,15 @@ describe('stairs', () => {
     const upArrived = sampleWalk(upFirst, 20_000, speed, 1)
     expect(upArrived.roomId).toBe('kitchen')
     expect(upArrived.y).toBeCloseTo(kitchenSpot.y)
+  })
+
+  it('faces each flight centre line without flipping on each riser', () => {
+    const from = spot(living, 0.36)
+    const upstairs = spot(bedroom, 0.62)
+    const speed = walkSpeed(living.rect.width)
+    expect(facingFlipsOnAFlight(walkPath(from, upstairs, placement.rooms, stairs), flight, speed, 1, 'up')).toBe(false)
+    expect(facingFlipsOnAFlight(walkPath(upstairs, from, placement.rooms, stairs), flight, speed, -1, 'down')).toBe(false)
+    expect(landingTurnsOnce(walkPath(from, upstairs, placement.rooms, stairs), flight, speed, 1)).toBe(true)
   })
 })
 
@@ -432,6 +442,101 @@ function sampleOnFlight(
     previous = sample
   }
   throw new Error(`no sample at ${fraction} of the flight`)
+}
+
+function facingFlipsOnAFlight(
+  path: readonly WalkPoint[],
+  stair: Stairway,
+  speed: number,
+  startFacing: 1 | -1,
+  direction: 'up' | 'down',
+): boolean {
+  const flights = flightBands(stair)
+  for (const band of flights) {
+    const expected = direction === 'up' ? band.facing : band.facing === 1 ? -1 : 1
+    const seen = new Set<number>()
+    for (let time = 0; time <= 30_000; time += 20) {
+      const sample = sampleWalk(path, time, speed, startFacing)
+      if (!sample.walking) {
+        if (time > 0) {
+          break
+        }
+        continue
+      }
+      if (sample.y >= band.top + 8 && sample.y <= band.bottom - 8 && pointOnClimb(stair, sample)) {
+        seen.add(sample.facing)
+      }
+    }
+    if (seen.size !== 1) {
+      return true
+    }
+    const only = [...seen][0]
+    if (only !== expected) {
+      return true
+    }
+  }
+  return false
+}
+
+function landingTurnsOnce(
+  path: readonly WalkPoint[],
+  stair: Stairway,
+  speed: number,
+  startFacing: 1 | -1,
+): boolean {
+  const landings = landingYs(stair)
+  for (const y of landings) {
+    const facings: number[] = []
+    for (let time = 0; time <= 30_000; time += 20) {
+      const sample = sampleWalk(path, time, speed, startFacing)
+      if (!sample.walking) {
+        if (time > 0) {
+          break
+        }
+        continue
+      }
+      if (Math.abs(sample.y - y) <= 2 && pointOnClimb(stair, sample)) {
+        if (facings[facings.length - 1] !== sample.facing) {
+          facings.push(sample.facing)
+        }
+      }
+    }
+    if (facings.length > 2) {
+      return false
+    }
+  }
+  return landings.length >= 2
+}
+
+function flightBands(stair: Stairway): { top: number; bottom: number; facing: 1 | -1 }[] {
+  const bands: { top: number; bottom: number; facing: 1 | -1 }[] = []
+  for (let index = 1; index < stair.climb.length; index += 1) {
+    const start = stair.climb[index - 1]
+    const end = stair.climb[index]
+    if (!start || !end) {
+      continue
+    }
+    if (Math.abs(end.y - start.y) < 8) {
+      continue
+    }
+    bands.push({
+      top: Math.min(start.y, end.y),
+      bottom: Math.max(start.y, end.y),
+      facing: end.x >= start.x ? 1 : -1,
+    })
+  }
+  return bands
+}
+
+function landingYs(stair: Stairway): number[] {
+  const ys = new Set<number>()
+  for (let index = 1; index < stair.climb.length - 1; index += 1) {
+    const point = stair.climb[index]
+    if (point) {
+      ys.add(point.y)
+    }
+  }
+  return [...ys]
 }
 
 function reachesEndBeforeLeaving(path: readonly WalkPoint[], stair: Stairway, end: 'lower' | 'upper'): boolean {
