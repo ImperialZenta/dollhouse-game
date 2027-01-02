@@ -47,7 +47,7 @@ export interface Stairway {
   width: number
   /** The shaft from the upper floor line down to the lower floor line. */
   column: PixelRect
-  /** Foot on the lower floor, then each riser and tread, ending on the upper floor. */
+  /** Centre line of each flight, from the middle of the bottom step to the middle of the top step, with one walk across each landing. */
   climb: StairPoint[]
 }
 
@@ -97,7 +97,9 @@ function placeStair(rooms: readonly PlacedPixelRoom[], connector: StairConnector
 }
 
 /**
- * 27 risers: up-right, landing, up-left, landing, up-right.
+ * 3-flight switchback: up-right, landing, up-left, landing, up-right.
+ * Each flight is one straight centre line from the middle of the bottom step
+ * to the middle of the top step. A landing is one walk toward the next flight.
  * Flight 1 starts just right of the foyer front door.
  * Landing 2 stays right of that door. Both landings stay inset from the interior doorways.
  */
@@ -108,43 +110,28 @@ function switchbackClimb(left: number, _width: number, lowerY: number, upperY: n
   const arriveX = left + STAIR_ARRIVE_ALONG
   const landing1Y = lowerY - STAIR_FLIGHT_RISE_PX
   const landing2Y = landing1Y - STAIR_FLIGHT_RISE_PX
-  const climb: StairPoint[] = [{ x: startX, y: lowerY }]
+  const climb: StairPoint[] = []
 
   addFlight(climb, startX, landing1X, lowerY, landing1Y)
-  addLanding(climb, landing1X, landing1X + STAIR_LANDING_SPAN * 0.35, landing1Y)
-
   addFlight(climb, landing1X, landing2X, landing1Y, landing2Y)
-  addLanding(climb, landing2X, landing2X - STAIR_LANDING_SPAN * 0.35, landing2Y)
-
   addFlight(climb, landing2X, arriveX, landing2Y, upperY)
-  const last = climb[climb.length - 1]
-  if (last) {
-    last.x = arriveX
-    last.y = upperY
-  }
   return climb
 }
 
-function addLanding(climb: StairPoint[], fromX: number, toX: number, y: number): void {
-  const last = climb[climb.length - 1]
-  if (!last || last.x !== fromX || last.y !== y) {
-    climb.push({ x: fromX, y })
-  }
-  if (toX !== fromX) {
-    climb.push({ x: toX, y })
-    climb.push({ x: fromX, y })
-  }
+/** Middle of a step that runs from `fromX` toward `toX` by `step` of `steps`. */
+function stepMiddle(fromX: number, toX: number, step: number, steps: number): number {
+  const tread = (toX - fromX) / steps
+  return fromX + tread * (step - 0.5)
 }
 
 function addFlight(climb: StairPoint[], fromX: number, toX: number, fromY: number, toY: number): void {
-  const rise = (fromY - toY) / STAIR_RISERS_PER_FLIGHT
-  for (let step = 1; step <= STAIR_RISERS_PER_FLIGHT; step += 1) {
-    const x0 = fromX + ((toX - fromX) * (step - 1)) / STAIR_RISERS_PER_FLIGHT
-    const x1 = fromX + ((toX - fromX) * step) / STAIR_RISERS_PER_FLIGHT
-    const y = fromY - rise * step
-    climb.push({ x: x0, y })
-    climb.push({ x: x1, y })
+  const bottom = { x: stepMiddle(fromX, toX, 1, STAIR_RISERS_PER_FLIGHT), y: fromY }
+  const top = { x: stepMiddle(fromX, toX, STAIR_RISERS_PER_FLIGHT, STAIR_RISERS_PER_FLIGHT), y: toY }
+  const last = climb[climb.length - 1]
+  if (!last || last.x !== bottom.x || last.y !== bottom.y) {
+    climb.push(bottom)
   }
+  climb.push(top)
 }
 
 /** Painted solids for the flights, landings, rails and newels, in world pixels. */

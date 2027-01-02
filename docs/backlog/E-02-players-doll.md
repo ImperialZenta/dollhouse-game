@@ -144,9 +144,9 @@ Feature: DH-009 Walk up and down between levels
 | **I want** | my doll to face the way each stair flight goes |
 | **So that** | she climbs and comes down without turning around on every step |
 
-**Parent:** F-02.02 · **Priority:** Should · **State:** Ready · **Estimate:** 3 · **Depends on:** DH-009
+**Parent:** F-02.02 · **Priority:** Should · **State:** In Progress · **Estimate:** 3 · **Depends on:** DH-009
 
-Reported by Andrew Rose. When the doll walks up or down the stairs, she flips facing direction back and forth on each riser, so her whole body and head bounce left and right step by step. He wants her to follow the stairs' direction. Andrew confirmed the centre line on 31 December 2026, 10:42 PM PT (America/Vancouver). Moved to Ready on 31 December 2026 (America/Vancouver). Estimate 3 frozen at Ready. Depends on DH-009. Unfunded. Outside the locked 96-run baseline. DH-061 is Ready, not In Progress and not Done. Do not start the build.
+Reported by Andrew Rose. When the doll walks up or down the stairs, she flips facing direction back and forth on each riser, so her whole body and head bounce left and right step by step. He wants her to follow the stairs' direction. Andrew confirmed the centre line on 31 December 2026, 10:42 PM PT (America/Vancouver). Moved to Ready on 31 December 2026 (America/Vancouver). Estimate 3 frozen at Ready. Depends on DH-009. Unfunded. Outside the locked 96-run baseline. Andrew asked to build DH-061. Moved to In Progress on 1 January 2027 at 9:41 PM PT (America/Vancouver). DH-061 is In Progress, not Done.
 
 **Estimate reason:** Low ambiguity after the centre-line confirmation, stair climb points plus walk facing, a familiar DH-009 path, feel-heavy on the tablet, facing is unit-testable.
 

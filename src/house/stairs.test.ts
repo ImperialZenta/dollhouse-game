@@ -41,12 +41,15 @@ describe('foyer staircase look', () => {
     if (!flight || !foyer) {
       throw new Error('the foyer stairs are missing')
     }
-    expect(flight.climb.length).toBeGreaterThanOrEqual(27)
-    expect(flight.climb[0]?.x).toBe(foyer.rect.x + STAIR_START_ALONG)
+    expect(flight.climb.length).toBeGreaterThanOrEqual(5)
+    expect(flight.climb.length).toBeLessThan(27)
+    expect(flight.climb[0]?.y).toBe(roomFloorLine(foyer.rect))
+    expect(flight.climb[0]?.x).toBeGreaterThan(foyer.rect.x + STAIR_START_ALONG)
     const landingYs = new Set(
       flight.climb.filter((_point, index) => index > 0 && index < flight.climb.length - 1).map((entry) => entry.y),
     )
     expect(landingYs.size).toBeGreaterThanOrEqual(2)
+    expect(walksOutAndBack(flight.climb)).toBe(false)
   })
 
   it('keeps flights and mid-landings clear of the interior doorways and the front door', () => {
@@ -88,7 +91,7 @@ describe('foyer staircase look', () => {
     expect(flight.column.y + flight.column.height).toBe(roomFloorLine(foyer.rect))
   })
 
-  it('keeps the doll on the stair treads while she climbs and descends', () => {
+  it('keeps the doll on the stair centre line while she climbs and descends', () => {
     if (!living || !bedroom || !foyer) {
       throw new Error('the house rooms are missing')
     }
@@ -137,4 +140,22 @@ function onTreads(
     }
   }
   return sawStair
+}
+
+function walksOutAndBack(climb: readonly { x: number; y: number }[]): boolean {
+  for (let index = 2; index < climb.length; index += 1) {
+    const a = climb[index - 2]
+    const b = climb[index - 1]
+    const c = climb[index]
+    if (!a || !b || !c) {
+      continue
+    }
+    if (Math.abs(a.y - b.y) > 1 || Math.abs(b.y - c.y) > 1) {
+      continue
+    }
+    if ((b.x - a.x) * (c.x - b.x) < 0) {
+      return true
+    }
+  }
+  return false
 }
