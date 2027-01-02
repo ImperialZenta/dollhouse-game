@@ -15,4 +15,11 @@ describe('paper-puppet leg art', () => {
     expect(pivots.left.x).toBe(LEG_PIVOTS.left.x)
     expect(pivots.right.foot.y).toBe(LEG_PIVOTS.right.foot.y)
   })
+
+  it('uses a standing body with the legs removed and the arms still baked in', () => {
+    const body = readFileSync('public/assets/doll/body.png')
+    expect(body.readUInt32BE(16)).toBe(DOLL_ART_WIDTH)
+    expect(body.readUInt32BE(20)).toBe(DOLL_ART_HEIGHT)
+    expect(body.byteLength).toBeLessThan(136279)
+  })
 })

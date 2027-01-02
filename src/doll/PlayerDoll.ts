@@ -16,6 +16,8 @@ import { figureLayout } from './figure'
 import { hairDrive, restHairSpring, stepHairSpring, type HairSpring } from './hairMotion'
 import { hairLayerKey, hairLayerUrl, hairPivot, hairPivotLocal } from './hairPivots'
 import { idlePose, usingPose } from './idle'
+import { legArtKey, legPivotLocal, splitShoeCanvas, type LegSide } from './legArt'
+import { restGait, sampleGait, type FootPose } from './legWalk'
 import { SIT_FACING, SIT_HEIGHT_SCALE } from './sit'
 import { DOLL_LAYERS, layerMarks, layerParent, type DollLayerId, type LayerPoint } from './layers'
 import { copyLook, type DollLook } from './looks'
@@ -78,6 +80,8 @@ export function createPlayerDoll(
   const sprites = new Map<DollLayerId, Phaser.GameObjects.Image>()
   let hairBack: Phaser.GameObjects.Image | null = null
   let hairTop: Phaser.GameObjects.Image | null = null
+  const legs = new Map<LegSide, Phaser.GameObjects.Image>()
+  const shoeHalves = new Map<LegSide, Phaser.GameObjects.Image>()
   const head = scene.add.container(0, layout.head.cy)
   head.setName('doll-layer-head')
 
@@ -111,6 +115,11 @@ export function createPlayerDoll(
   let lastIdleMs = -1
   let lastFeetX = stand.feetX
   let lastSpeedX = 0
+  let gaitDistance = 0
+  let lastGaitX = stand.feetX
+  let lastGaitY = stand.feetY
+  let gaitDirX: number = facing
+  let gaitDirY = 0
 
   const showPose = (next: DollPoseKind): void => {
     poseKind = next
@@ -162,6 +171,7 @@ export function createPlayerDoll(
   }
 
   showPose('stand')
+  applyLegs()
 
   return {
     setPose(pose: DollPose): void {
@@ -174,6 +184,7 @@ export function createPlayerDoll(
       shoes?.setY(scaleY > 0 ? drop / scaleY : 0)
       showPose(illustratedSit ? 'sit' : 'stand')
       walking = pose.walking
+      applyLegs()
       using = pose.using === true
       looking = pose.looking === true
       roomId = pose.roomId
@@ -187,6 +198,7 @@ export function createPlayerDoll(
     },
     applyIdle(timeMs: number): void {
       stepHair(timeMs)
+      applyLegs()
       if (using && !walking) {
         const pose = usingPose(timeMs)
         sway = pose.swayRadians
@@ -250,9 +262,27 @@ export function createPlayerDoll(
         }
         return sprites.get(id)
       }
-      return DOLL_LAYERS.filter((id) => artSprite(id)?.visible === true).sort((left, right) => {
-        const leftSprite = artSprite(left)
-        const rightSprite = artSprite(right)
+      const shoeHalf = (): Phaser.GameObjects.Image | undefined => {
+        let front: Phaser.GameObjects.Image | undefined
+        for (const half of shoeHalves.values()) {
+          if (!half.visible) {
+            continue
+          }
+          if (!front || container.getIndex(half) > container.getIndex(front)) {
+            front = half
+          }
+        }
+        return front
+      }
+      const layerSprite = (id: DollLayerId): Phaser.GameObjects.Image | undefined => {
+        if (id === 'shoes' && shoeHalf()) {
+          return shoeHalf()
+        }
+        return artSprite(id)
+      }
+      return DOLL_LAYERS.filter((id) => layerSprite(id)?.visible === true).sort((left, right) => {
+        const leftSprite = layerSprite(left)
+        const rightSprite = layerSprite(right)
         if (!leftSprite || !rightSprite) {
           return 0
         }
@@ -294,6 +324,256 @@ export function createPlayerDoll(
       }
     }
     hairTop?.setRotation(0)
+  }
+
+  function applyLegs(): void {
+    const standing = !sitting && poseKind === 'stand'
+    const leftKey = dyedLegKey(scene, worn, 'left', objectName)
+    const rightKey = dyedLegKey(scene, worn, 'right', objectName)
+    if (!standing || !leftKey || !rightKey) {
+      hideLegSprites(legs, shoeHalves)
+      gaitDistance = 0
+      lastGaitX = container.x
+      lastGaitY = container.y
+      return
+    }
+    ensureLegSprite(scene, container, legs, 'left', leftKey, `${objectName}-leg-left`)
+    ensureLegSprite(scene, container, legs, 'right', rightKey, `${objectName}-leg-right`)
+    const shoeKeys = dyedShoeHalfKeys(scene, worn, objectName)
+    if (shoeKeys) {
+      ensureLegSprite(scene, container, shoeHalves, 'left', shoeKeys.left, `${objectName}-shoe-left`)
+      ensureLegSprite(scene, container, shoeHalves, 'right', shoeKeys.right, `${objectName}-shoe-right`)
+      sprites.get('shoes')?.setVisible(false)
+    }
+
+    const dx = container.x - lastGaitX
+    const dy = container.y - lastGaitY
+    const moved = Math.hypot(dx, dy)
+    if (walking && moved > 0.01) {
+      gaitDistance += moved
+      gaitDirX = dx
+      gaitDirY = dy
+    }
+    if (!walking) {
+      gaitDistance = 0
+    }
+    lastGaitX = container.x
+    lastGaitY = container.y
+
+    const gait =
+      walking && gaitDistance > 0
+        ? sampleGait({
+            distance: gaitDistance,
+            feetX: container.x,
+            feetY: container.y,
+            facing: facingNow,
+            dirX: gaitDirX,
+            dirY: gaitDirY,
+          })
+        : restGait(container.x, container.y, facingNow)
+
+    placeLeg(legs.get('left'), 'left', gait.left, facingNow, container)
+    placeLeg(legs.get('right'), 'right', gait.right, facingNow, container)
+    placeLeg(shoeHalves.get('left'), 'left', gait.left, facingNow, container)
+    placeLeg(shoeHalves.get('right'), 'right', gait.right, facingNow, container)
+    stackStandingLegs(container, sprites, legs, shoeHalves, hairBack, hairTop)
+  }
+}
+
+function dyedLegKey(
+  scene: Phaser.Scene,
+  look: DollLook,
+  side: LegSide,
+  objectName: string,
+): string | null {
+  const sourceKey = legArtKey(side)
+  if (!scene.textures.exists(sourceKey)) {
+    return null
+  }
+  const dyedKey = `${objectName}-${sourceKey}-${look.colours.skin}`
+  if (!scene.textures.exists(dyedKey)) {
+    const source = scene.textures.get(sourceKey).getSourceImage()
+    if (!(source instanceof HTMLImageElement) && !(source instanceof HTMLCanvasElement)) {
+      return null
+    }
+    const dyed = dyeDollLayer(source, {
+      layer: 'body',
+      skin: look.colours.skin,
+      dyes: [look.colours.skin],
+    })
+    scene.textures.addCanvas(dyedKey, dyed)
+  }
+  return dyedKey
+}
+
+function dyedShoeHalfKeys(
+  scene: Phaser.Scene,
+  look: DollLook,
+  objectName: string,
+): { left: string; right: string } | null {
+  const piece = look.pieces.shoes
+  const sourceKey = dollArtKey('shoes', piece, 'stand')
+  if (!scene.textures.exists(sourceKey)) {
+    return null
+  }
+  const dyedKey = `${objectName}-${sourceKey}-${look.dyes.shoes.join('-')}-${look.colours.skin}`
+  if (!scene.textures.exists(dyedKey)) {
+    const source = scene.textures.get(sourceKey).getSourceImage()
+    if (!(source instanceof HTMLImageElement) && !(source instanceof HTMLCanvasElement)) {
+      return null
+    }
+    const dyed = dyeDollLayer(source, {
+      layer: 'shoes',
+      skin: look.colours.skin,
+      dyes: look.dyes.shoes,
+    })
+    scene.textures.addCanvas(dyedKey, dyed)
+  }
+  const leftKey = `${dyedKey}-left`
+  const rightKey = `${dyedKey}-right`
+  if (!scene.textures.exists(leftKey) || !scene.textures.exists(rightKey)) {
+    const dyed = scene.textures.get(dyedKey).getSourceImage()
+    if (!(dyed instanceof HTMLCanvasElement)) {
+      return null
+    }
+    if (!scene.textures.exists(leftKey)) {
+      scene.textures.addCanvas(leftKey, splitShoeCanvas(dyed, 'left'))
+    }
+    if (!scene.textures.exists(rightKey)) {
+      scene.textures.addCanvas(rightKey, splitShoeCanvas(dyed, 'right'))
+    }
+  }
+  return { left: leftKey, right: rightKey }
+}
+
+function ensureLegSprite(
+  scene: Phaser.Scene,
+  container: Phaser.GameObjects.Container,
+  sprites: Map<LegSide, Phaser.GameObjects.Image>,
+  side: LegSide,
+  key: string,
+  name: string,
+): void {
+  let sprite = sprites.get(side)
+  if (!sprite) {
+    sprite = scene.add.image(0, 0, key)
+    sprite.setName(name)
+    sprites.set(side, sprite)
+    container.add(sprite)
+  } else {
+    sprite.setTexture(key)
+  }
+  sprite.setVisible(true)
+}
+
+function hideLegSprites(
+  legs: Map<LegSide, Phaser.GameObjects.Image>,
+  shoes: Map<LegSide, Phaser.GameObjects.Image>,
+): void {
+  for (const sprite of legs.values()) {
+    sprite.setVisible(false)
+  }
+  for (const sprite of shoes.values()) {
+    sprite.setVisible(false)
+  }
+}
+
+function placeLeg(
+  sprite: Phaser.GameObjects.Image | undefined,
+  side: LegSide,
+  foot: FootPose,
+  facing: Facing,
+  container: Phaser.GameObjects.Container,
+): void {
+  if (!sprite?.visible) {
+    return
+  }
+  const pivot = legPivotLocal(side)
+  sprite.setDisplaySize(DOLL_ART_WIDTH * DOLL_ART_HOUSE_SCALE, DOLL_ART_HEIGHT * DOLL_ART_HOUSE_SCALE)
+  sprite.setOrigin(legOriginX(side), legOriginY(side))
+  sprite.setPosition(pivot.x, pivot.y)
+  sprite.setRotation(facing * foot.angle)
+  // Keep the sole on the gait point if the rigid swing leaves a small gap.
+  const sole = soleWorld(sprite, side, facing, container)
+  const slipX = foot.x - sole.x
+  const slipY = foot.y - sole.y
+  const slip = Math.hypot(slipX, slipY)
+  if (slip > 0.4 && slip <= 2) {
+    sprite.setPosition(pivot.x + facing * slipX, pivot.y + slipY)
+  }
+}
+
+function legOriginX(side: LegSide): number {
+  const pivot = legPivotLocal(side)
+  return 0.5 + pivot.x / (DOLL_ART_WIDTH * DOLL_ART_HOUSE_SCALE)
+}
+
+function legOriginY(side: LegSide): number {
+  const pivot = legPivotLocal(side)
+  return 1 + pivot.y / (DOLL_ART_HEIGHT * DOLL_ART_HOUSE_SCALE)
+}
+
+function soleWorld(
+  sprite: Phaser.GameObjects.Image,
+  side: LegSide,
+  facing: Facing,
+  container: Phaser.GameObjects.Container,
+): { x: number; y: number } {
+  const pivot = legPivotLocal(side)
+  const local = {
+    x: ((side === 'left' ? 359 : 454) - DOLL_ART_WIDTH / 2) * DOLL_ART_HOUSE_SCALE,
+    y: ((side === 'left' ? 1023 : 1014) - DOLL_ART_HEIGHT) * DOLL_ART_HOUSE_SCALE,
+  }
+  const dx = local.x - pivot.x
+  const dy = local.y - pivot.y
+  const cos = Math.cos(sprite.rotation)
+  const sin = Math.sin(sprite.rotation)
+  const rx = dx * cos - dy * sin
+  const ry = dx * sin + dy * cos
+  return {
+    x: container.x + facing * (sprite.x + rx),
+    y: container.y + sprite.y + ry,
+  }
+}
+
+function stackStandingLegs(
+  container: Phaser.GameObjects.Container,
+  sprites: Map<DollLayerId, Phaser.GameObjects.Image>,
+  legs: Map<LegSide, Phaser.GameObjects.Image>,
+  shoes: Map<LegSide, Phaser.GameObjects.Image>,
+  hairBack: Phaser.GameObjects.Image | null,
+  hairTop: Phaser.GameObjects.Image | null,
+): void {
+  const body = sprites.get('body')
+  if (body?.visible) {
+    container.bringToTop(body)
+  }
+  for (const side of ['left', 'right'] as const) {
+    const leg = legs.get(side)
+    if (leg?.visible) {
+      container.bringToTop(leg)
+    }
+  }
+  const dress = sprites.get('dress')
+  if (dress?.visible) {
+    container.bringToTop(dress)
+  }
+  for (const side of ['left', 'right'] as const) {
+    const shoe = shoes.get(side)
+    if (shoe?.visible) {
+      container.bringToTop(shoe)
+    }
+  }
+  for (const id of ['top', 'hair', 'face', 'accessory'] as const) {
+    if (id === 'hair' && hairBack?.visible && hairTop?.visible) {
+      container.bringToTop(hairBack)
+      container.bringToTop(hairTop)
+      continue
+    }
+    const sprite = sprites.get(id)
+    if (sprite?.visible) {
+      container.bringToTop(sprite)
+    }
   }
 }
 
