@@ -8,6 +8,7 @@ import {
   dollLayerPiece,
 } from './art'
 import { dyeDollLayer } from './dyeArt'
+import { legArtUrl } from './legArt'
 import { figureLayout, type FigureLayout } from './figure'
 import { hairLayerUrl } from './hairPivots'
 import { DOLL_LAYERS, layerMarks, type ClothingSlot, type DollLayerId, type LayerMark } from './layers'
@@ -136,6 +137,9 @@ function paintIllustratedPreview(
     if (id === 'hair' && paintHairLayers(ctx, look, left, top, drawW, drawH)) {
       continue
     }
+    if (id === 'body') {
+      paintStandingLegs(ctx, look, left, top, drawW, drawH)
+    }
     const image = dollImage(dollArtUrl(id, dollLayerPiece(look, id), 'stand'))
     if (!image) {
       continue
@@ -144,6 +148,29 @@ function paintIllustratedPreview(
       layer: id,
       skin: look.colours.skin,
       dyes: id === 'body' || id === 'face' ? [look.colours.skin] : look.dyes[id],
+    })
+    ctx.drawImage(dyed, left, top, drawW, drawH)
+  }
+}
+
+/** Standing legs sit under the legless body, at rest, in the dress-up overlay. */
+function paintStandingLegs(
+  ctx: CanvasRenderingContext2D,
+  look: DollLook,
+  left: number,
+  top: number,
+  drawW: number,
+  drawH: number,
+): void {
+  for (const side of ['left', 'right'] as const) {
+    const image = dollImage(legArtUrl(side))
+    if (!image) {
+      continue
+    }
+    const dyed = dyeDollLayer(image, {
+      layer: 'body',
+      skin: look.colours.skin,
+      dyes: [look.colours.skin],
     })
     ctx.drawImage(dyed, left, top, drawW, drawH)
   }
