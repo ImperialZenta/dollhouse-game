@@ -198,6 +198,71 @@ Feature: DH-061 Face the way the stairs go
 
 ---
 
+### DH-062 - Walk with paper-puppet legs
+
+| | |
+|---|---|
+| **As a** | child |
+| **I want** | my doll's legs to step like a paper puppet when she walks |
+| **So that** | she looks like she is walking, not sliding |
+
+**Parent:** F-02.02 · **Priority:** Should · **State:** In Progress · **Estimate:** 2 · **Depends on:** DH-061
+
+Andrew set the paper-puppet legs walking story on 1 January 2027 (America/Vancouver). Moved to Ready on 1 January 2027 (America/Vancouver). Estimate 2 frozen at Ready. Depends on DH-061, because the build stacks on that branch. Unfunded. Outside the locked 96-run baseline. Andrew asked on 1 January 2027 to build it after the story, stacked on DH-061. Moved to In Progress on 1 January 2027 at 10:05 PM PT (America/Vancouver). DH-062 is In Progress, not Done. The Testing cap is 2, and DH-048 and DH-061 are Testing, so DH-062 stays In Progress.
+
+**Estimate reason:** Low ambiguity after Andrew's decisions, a leg split on the layered doll plus walk swing, a familiar DH-057 layer path, feel-heavy on the tablet, swing direction and planted-foot slip are unit-testable.
+
+**Note:** Split the doll's legs into separate art pieces. The arms stay baked into the body and do not swing. The current standing body `public/assets/doll/body.png` is 768 x 1024 at 512 px/unit, with the legs baked in. The art work is a standing body with the legs removed, plus separate left and right leg pieces, on that same 768 x 1024 canvas at 512 px/unit, with a hip pivot so each leg can swing. Shoes stay their own layer and follow the swinging foot. The sitting body stays the seated drawing. The swinging foot leads in the direction of travel: forward and up onto the next tread going upstairs, forward and down going downstairs, forward on the floor in both directions. The planted foot stays locked to the floor or tread with no visible slip, within 1 to 2 px. Step rate comes from travel speed divided by stride length, so the feet never move faster or slower than the body. The swing is subtle, about plus or minus 8 to 10 degrees, with a small foot lift, just enough to read as walking. It must work with DH-061's stair centre-line movement. It applies to visiting dolls too if they share the walk code. Unfunded. A change-controlled addition outside the locked 96, not funded from banked runs, and not in the 20-story Gray box prototype done milestone.
+
+```gherkin
+Feature: DH-062 Walk with paper-puppet legs
+
+  Scenario: Legs are separate pieces
+    Given the doll is standing in a room
+    When I look at her
+    Then her legs are separate art pieces
+    And her arms stay baked into the body
+    And her arms do not swing
+
+  Scenario: The swinging foot leads on the floor
+    Given the doll is on a floor
+    When I tap a floor spot to her left or to her right
+    Then the swinging foot leads forward in the direction of travel
+    And the planted foot stays locked to the floor with no visible slip, within 1 to 2 px
+
+  Scenario: The swinging foot leads upstairs
+    Given the doll is downstairs
+    When I tap a floor spot upstairs
+    Then she walks DH-061's stair centre line
+    And the swinging foot leads forward and up onto the next tread
+    And the planted foot stays locked to the tread with no visible slip, within 1 to 2 px
+
+  Scenario: The swinging foot leads downstairs
+    Given the doll is upstairs
+    When I tap a floor spot downstairs
+    Then she walks DH-061's stair centre line
+    And the swinging foot leads forward and down onto the next tread
+    And the planted foot stays locked to the tread with no visible slip, within 1 to 2 px
+
+  Scenario: Steps match her travel
+    Given the doll is walking
+    When I watch her feet
+    Then the step rate comes from travel speed divided by stride length
+    And the feet never move faster or slower than the body
+    And the swing is subtle, about plus or minus 8 to 10 degrees, with a small foot lift
+    And the swing is just enough to read as walking
+
+  Scenario: Visiting dolls walk the same way
+    Given a visiting doll shares the walk code
+    When she walks on a floor or on the stairs
+    Then her legs step with the same paper-puppet walk
+
+  Scenario: Checks stay green
+    Given the paper-puppet leg walk is in the build
+    When I run npm test and npm run smoke
+
+---
+
 ## F-02.03 — Design my doll
 
 A very simple doll maker.

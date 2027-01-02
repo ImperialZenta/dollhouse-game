@@ -1,6 +1,7 @@
 import { loadHtmlImage, type TextureSink } from '../furniture/art'
 import { CLOTHING_SLOTS, type ClothingSlot, type DollLayerId } from './layers'
 import { hairLayerFiles, hairLayerKey } from './hairPivots'
+import { legArtFiles, legArtKey } from './legArt'
 import type { DollLook } from './looks'
 
 /** Paper-doll masters are 512 px per world unit. */
@@ -101,6 +102,7 @@ export async function loadDollImages(): Promise<void> {
   await Promise.all([
     ...dollArtFiles().map((file) => loadDollImage(file.url)),
     ...hairLayerFiles().map((file) => loadDollImage(file.url)),
+    ...legArtFiles().map((file) => loadDollImage(file.url)),
   ])
 }
 
@@ -119,6 +121,17 @@ export async function loadDollTextures(scene: TextureSink): Promise<void> {
   }
   for (const file of hairLayerFiles()) {
     const key = hairLayerKey(file.pieceId, file.part, file.pose)
+    if (scene.textures.exists(key)) {
+      continue
+    }
+    const image = dollImage(file.url)
+    if (!image) {
+      continue
+    }
+    scene.textures.addImage(key, image)
+  }
+  for (const file of legArtFiles()) {
+    const key = legArtKey(file.side)
     if (scene.textures.exists(key)) {
       continue
     }
