@@ -208,7 +208,7 @@ Feature: DH-061 Face the way the stairs go
 
 **Parent:** F-02.02 · **Priority:** Should · **State:** Ready · **Estimate:** 2 · **Depends on:** DH-061
 
-Andrew set the paper-puppet legs walking story on 1 January 2027 (America/Vancouver). Moved to Ready on 1 January 2027 (America/Vancouver). Estimate 2 frozen at Ready. Depends on DH-061, because the build stacks on that branch. Unfunded. Outside the locked 96-run baseline. DH-062 is Ready, not In Progress and not Done. Do not start the build.
+Andrew set the paper-puppet legs walking story on 1 January 2027 (America/Vancouver). Moved to Ready on 1 January 2027 (America/Vancouver). Estimate 2 frozen at Ready. Depends on DH-061, because the build stacks on that branch. Unfunded. Outside the locked 96-run baseline. DH-062 is Ready, not In Progress and not Done. Andrew asked on 1 January 2027 to build it after the story, stacked on DH-061.
 
 **Estimate reason:** Low ambiguity after Andrew's decisions, a leg split on the layered doll plus walk swing, a familiar DH-057 layer path, feel-heavy on the tablet, swing direction and planted-foot slip are unit-testable.
 
